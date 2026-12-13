@@ -662,9 +662,10 @@
                     <div class="garmin-cal-wrap">
                         <!-- Верхняя панель управления календарём -->
                         <div class="garmin-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-                            <div style="display:flex; align-items:center; gap:10px;">
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                 <button class="garmin-btn-today" id="todayBtn">Сегодня</button>
                                 <span id="calHeaderTodayDate" style="font-size:14px; font-weight:600; color:#4b5563; background:#f3f4f6; padding:4px 10px; border-radius:4px;">12 декабря</span>
+                                <span id="calLiveClock" title="Текущее время" style="font-size:14px; font-weight:700; color:#111827; background:#f3f4f6; padding:4px 10px; border-radius:4px; font-variant-numeric:tabular-nums; min-width:68px; text-align:center;">--:--:--</span>
                                 <span class="garmin-month-title" id="monthLabel">Декабрь 2026</span>
                             </div>
 
@@ -1082,10 +1083,16 @@
             renderHomeToday();
         }
 
-        setInterval(() => {
+        // Часы: в верхней панели (ЧЧ:ММ) и в панели календаря (ЧЧ:ММ:СС)
+        function updateLiveClocks() {
+            const now = new Date();
             const el = document.getElementById('gcLiveClock');
-            if (el) el.textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-        }, 1000);
+            if (el) el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+            const cal = document.getElementById('calLiveClock');
+            if (cal) cal.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        updateLiveClocks();
+        setInterval(updateLiveClocks, 1000);
          let draggedNavIndex = null;
 
         function applySavedMenuOrder() {
