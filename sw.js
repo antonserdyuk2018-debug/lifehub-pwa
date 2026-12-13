@@ -1,7 +1,7 @@
 /* LifeHub — Service Worker: приложение открывается и без интернета.
    HTML: сначала сеть (всегда свежая версия), при отсутствии сети — копия из кэша.
    Остальное (иконки, фон, шрифты): из кэша, а в фоне обновляется. */
-const CACHE = 'lifehub-v1';
+const CACHE = 'lifehub-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png'];
@@ -37,7 +37,8 @@ self.addEventListener('fetch', (event) => {
   if (req.mode === 'navigate' || (sameOrigin && url.pathname.endsWith('.html'))) {
     event.respondWith((async () => {
       try {
-        const fresh = await fetch(req);
+        // cache: 'no-cache' — всегда спрашиваем сервер, не берём устаревшую копию из HTTP-кэша браузера
+        const fresh = await fetch(sameOrigin ? new Request(req.url, { cache: 'no-cache' }) : req);
         const cache = await caches.open(CACHE);
         cache.put(sameOrigin && req.mode === 'navigate' ? './index.html' : req, fresh.clone());
         return fresh;
