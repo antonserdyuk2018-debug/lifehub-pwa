@@ -622,27 +622,15 @@
            <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
             <section id="homeView" class="module-view active">
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 520px; justify-content: flex-start; gap: 16px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:12px; flex-wrap:wrap; gap:8px;">
-                        <div>
-                            <div style="font-size:12px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Сегодняшний день</div>
-                            <h2 style="margin:4px 0 0; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
-                        </div>
-                        <button class="garmin-btn-today" onclick="openModule({ id: 'calendar', label: 'Календарь', icon: '📅' })">📅 Открыть весь календарь</button>
-                    </div>
-
-                    <!-- Пост, глас и праздник дня -->
-                    <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:6px; padding:12px 14px;">
-                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                            <span id="homeTodayFasting" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#fef3c7; color:#92400e;"></span>
-                            <span id="homeTodayTone" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#e5e7eb; color:#374151;"></span>
-                        </div>
-                        <div id="homeTodayFeast" style="font-size:13px; color:#374151; line-height:1.45;"></div>
+                    <!-- Рамка с датой и временем -->
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; border:2px solid #d1d5db; border-radius:10px; padding:14px 20px; background:#f9fafb;">
+                        <h2 style="margin:0; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
+                        <div id="homeTodayClock" title="Текущее время" style="font-size:28px; font-weight:700; color:#111827; font-variant-numeric:tabular-nums;">--:--:--</div>
                     </div>
 
                     <!-- Быстрое добавление заметки на сегодня -->
                     <div class="sin-form" style="margin:0;">
-                        <input type="text" id="homeQuickNoteInput" class="sin-input" placeholder="Добавить задачу или заметку на сегодня...">
-                        <button class="garmin-btn-today" onclick="addHomeTodayNote()">+ На сегодня</button>
+                        <input type="text" id="homeQuickNoteInput" class="sin-input" enterkeyhint="done" placeholder="Добавить задачу или заметку на сегодня и нажать Enter..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addHomeTodayNote(); }" style="width:100%; box-sizing:border-box;">
                     </div>
 
                     <!-- Список событий и расписания на сегодняшний день -->
@@ -1005,16 +993,6 @@
                 titleEl.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
             }
 
-            if (typeof getOrthodoxDayInfo === 'function') {
-                const info = getOrthodoxDayInfo(now);
-                const fEl = document.getElementById('homeTodayFasting');
-                const tEl = document.getElementById('homeTodayTone');
-                const feastEl = document.getElementById('homeTodayFeast');
-                if (fEl) fEl.textContent = info.fasting || 'Постный / обычный день';
-                if (tEl) tEl.textContent = info.tone || '';
-                if (feastEl) feastEl.textContent = info.feast || '';
-            }
-
             const listEl = document.getElementById('homeTodayEventsList');
             if (listEl && typeof getNotesForDate === 'function') {
                 const todayEvents = getNotesForDate(now);
@@ -1061,13 +1039,19 @@
             const inp = document.getElementById('homeQuickNoteInput');
             if (!inp || !inp.value.trim()) return;
             const now = new Date();
-            const key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
-            if (typeof notesData !== 'undefined') {
-                if (!notesData[key]) notesData[key] = [];
-                notesData[key].push({ id: Date.now(), text: inp.value.trim(), repeat: 'once' });
-                localStorage.setItem('lifehub_notes_v2', JSON.stringify(notesData));
-            }
+            // Та же структура, что у заметок календаря (calNotes), поэтому запись видна и на главной, и в календаре
+            calNotes.push({
+                id: Date.now(),
+                text: inp.value.trim(),
+                startDate: fmtISO(now),
+                dow: now.getDay(),
+                day: now.getDate(),
+                month: now.getMonth() + 1,
+                repeat: 'once',
+                doneDates: []
+            });
             inp.value = '';
+            saveCalNotes();
             renderHomeToday();
         }
 
@@ -1078,6 +1062,12 @@
             if (el) el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
             const cal = document.getElementById('calLiveClock');
             if (cal) cal.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const home = document.getElementById('homeTodayClock');
+            if (home) home.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            // Наступил новый день: обновляем дату и список на главной
+            const dayKey = now.toDateString();
+            if (window.__lhDay && window.__lhDay !== dayKey && typeof renderHomeToday === 'function') renderHomeToday();
+            window.__lhDay = dayKey;
         }
         updateLiveClocks();
         setInterval(updateLiveClocks, 1000);
