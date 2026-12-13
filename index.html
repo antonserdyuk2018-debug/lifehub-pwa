@@ -625,7 +625,6 @@
                     <!-- Рамка с датой и временем -->
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; border:2px solid #d1d5db; border-radius:10px; padding:14px 20px; background:#f9fafb;">
                         <h2 style="margin:0; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
-                        <div id="homeTodayClock" title="Текущее время" style="font-size:28px; font-weight:700; color:#111827; font-variant-numeric:tabular-nums;">--:--:--</div>
                     </div>
 
                     <!-- Добавление задачи: текст, дата и кнопка -->
@@ -633,6 +632,7 @@
                         <div class="sin-form" style="margin:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                             <input type="text" id="homeQuickNoteInput" class="sin-input" enterkeyhint="done" placeholder="Новая задача или заметка..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addHomeTodayNote(); }" style="flex:1 1 220px; min-width:0; box-sizing:border-box;">
                             <input type="date" id="homeQuickNoteDate" class="sin-input" title="Дата задачи" onchange="this.dataset.autoToday = '0'" style="flex:0 0 auto; box-sizing:border-box;">
+                            <input type="time" id="homeQuickNoteTime" class="sin-input" title="Время задачи (необязательно)" style="flex:0 0 auto; box-sizing:border-box;">
                             <button type="button" class="garmin-btn-today" onclick="addHomeTodayNote()">Добавить задачу</button>
                         </div>
                         <div id="homeQuickNoteStatus" style="font-size:13px; color:#16a34a; min-height:18px; margin-top:6px;"></div>
@@ -658,7 +658,6 @@
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                                 <button class="garmin-btn-today" id="todayBtn">Сегодня</button>
                                 <span id="calHeaderTodayDate" style="font-size:14px; font-weight:600; color:#4b5563; background:#f3f4f6; padding:4px 10px; border-radius:4px;">12 декабря</span>
-                                <span id="calLiveClock" title="Текущее время" style="font-size:14px; font-weight:700; color:#111827; background:#f3f4f6; padding:4px 10px; border-radius:4px; font-variant-numeric:tabular-nums; min-width:68px; text-align:center;">--:--:--</span>
                                 <span class="garmin-month-title" id="monthLabel">Декабрь 2026</span>
                             </div>
 
@@ -1048,8 +1047,10 @@
         function addHomeTodayNote() {
             const inp = document.getElementById('homeQuickNoteInput');
             const dateInp = document.getElementById('homeQuickNoteDate');
+            const timeInp = document.getElementById('homeQuickNoteTime');
             const status = document.getElementById('homeQuickNoteStatus');
             if (!inp || !inp.value.trim()) return;
+            const taskTime = (timeInp && timeInp.value) ? timeInp.value : '';
 
             // Дата задачи: выбранная в поле, а если пусто, то сегодня
             const today = new Date();
@@ -1061,7 +1062,7 @@
             // Та же структура, что у заметок календаря (calNotes): запись видна и на главной, и в календаре
             calNotes.push({
                 id: Date.now(),
-                text: inp.value.trim(),
+                text: (taskTime ? taskTime + ' • ' : '') + inp.value.trim(),
                 startDate: fmtISO(target),
                 dow: target.getDay(),
                 day: target.getDate(),
@@ -1070,28 +1071,26 @@
                 doneDates: []
             });
             inp.value = '';
+            if (timeInp) timeInp.value = '';
             const isToday = fmtISO(target) === fmtISO(today);
             if (dateInp) { dateInp.value = fmtISO(today); dateInp.dataset.autoToday = '1'; }
             saveCalNotes();
             renderHomeToday();
             if (status) {
+                const atTime = taskTime ? ' в ' + taskTime : '';
                 status.textContent = isToday
-                    ? '✓ Задача добавлена на сегодня'
-                    : '✓ Задача добавлена на ' + target.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + ' (смотрите в календаре)';
+                    ? '✓ Задача добавлена на сегодня' + atTime
+                    : '✓ Задача добавлена на ' + target.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }) + atTime + ' (смотрите в календаре)';
                 clearTimeout(addHomeTodayNote._t);
                 addHomeTodayNote._t = setTimeout(() => { status.textContent = ''; }, 5000);
             }
         }
 
-        // Часы: в верхней панели (ЧЧ:ММ) и в панели календаря (ЧЧ:ММ:СС)
+        // Часы в верхней панели сайта и проверка смены дня
         function updateLiveClocks() {
             const now = new Date();
             const el = document.getElementById('gcLiveClock');
             if (el) el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-            const cal = document.getElementById('calLiveClock');
-            if (cal) cal.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            const home = document.getElementById('homeTodayClock');
-            if (home) home.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             // Наступил новый день: обновляем дату и список на главной
             const dayKey = now.toDateString();
             if (window.__lhDay && window.__lhDay !== dayKey && typeof renderHomeToday === 'function') renderHomeToday();
