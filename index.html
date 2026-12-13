@@ -1,0 +1,2947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#262626">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="LifeHub">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <title>LifeHub — Персональный хаб</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+     /* Полупрозрачный плюсик в правом верхнем углу ячейки при наведении */
+        .garmin-day-cell {
+            position: relative;
+        }
+        .cal-cell-add-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid #9ca3af;
+            background: rgba(255, 255, 255, 0.85);
+            color: #374151;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.18s ease, background 0.15s ease, color 0.15s ease;
+            z-index: 6;
+            
+        }
+        .garmin-day-cell:hover .cal-cell-add-btn {
+            opacity: 0.55;
+        }
+        .cal-cell-add-btn:hover {
+            opacity: 1 !important;
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+        .module-view { display: none; }
+     .module-view.active { display: block; }
+
+       :root {
+            --bg-main: #f4f5f7;
+            --sidebar-bg: #262626;
+            --sidebar-hover: #363636;
+            --sidebar-active: #111111;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+            --accent: #1d70b8;
+            --orthodox: #b91c1c;
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: var(--bg-main) url('./b.jpg') center center / cover no-repeat fixed;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+        }
+
+         /* Левый тёмный сайдбар: сам открывается при наведении мыши */
+        .gc-sidebar {
+            width: 60px;
+            background: var(--sidebar-bg);
+            color: #d1d5db;
+            min-height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 500;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.22s ease;
+            overflow-x: hidden;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.18);
+        }
+        .gc-sidebar:hover {
+            width: 240px;
+        }
+
+        .gc-brand {
+            height: 56px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            border-bottom: 1px solid #374151;
+            cursor: pointer;
+            gap: 14px;
+            flex-shrink: 0;
+        }
+        .gc-logo-ring {
+            width: 26px; height: 26px; border: 3px solid #fff; border-radius: 50%;
+            flex-shrink: 0; position: relative;
+        }
+        .gc-logo-ring::after {
+            content: ''; position: absolute; right: -4px; top: 7px;
+            width: 7px; height: 6px; background: var(--sidebar-bg);
+        }
+        .gc-brand-title { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; }
+
+        .gc-nav-list { flex: 1; padding: 8px 0; overflow-y: auto; }
+        .gc-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 11px 18px;
+            color: #9ca3af;
+            cursor: pointer;
+            white-space: nowrap;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s;
+            font-size: 14px;
+        }
+        .gc-nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+        .gc-nav-item.active {
+            background: var(--sidebar-active);
+            color: #fff;
+            border-left-color: #3b82f6;
+            font-weight: 500;
+        }
+        .gc-nav-icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+        .gc-nav-badge {
+            margin-left: auto; font-size: 10px; background: #374151; color: #9ca3af;
+            padding: 2px 6px; border-radius: 10px;
+        }
+        .gc-nav-item.ready .gc-nav-badge { background: #1d4ed8; color: #fff; }
+
+        /* Основная правая область */
+        .gc-main {
+            margin-left: 60px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            transition: margin-left 0.22s ease;
+        }
+        .gc-sidebar:hover ~ .gc-main {
+            margin-left: 240px;
+        }
+        .gc-sidebar.expanded ~ .gc-main { margin-left: 235px; }
+
+        /* Верхняя белая панель как в Garmin Connect */
+        .gc-topbar {
+            height: 56px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 300;
+        }
+        .gc-toggle-btn {
+            width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db;
+            background: #fff; color: #374151; cursor: pointer; display: inline-flex;
+            align-items: center; justify-content: center; font-size: 14px;
+        }
+        .gc-toggle-btn:hover { background: #f3f4f6; }
+
+        .gc-content { padding: 24px; max-width: 1320px; width: 100%; margin: 0 auto; }
+
+        /* Квадратная центральная рамка для календаря на главной */
+        .gc-home-square-frame {
+            max-width: 960px;
+            min-height: 680px;
+            margin: 0 auto;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+ /* Стили календаря в стиле Garmin Connect (высокие ячейки + чистые иконки) */
+        .garmin-cal-wrap { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: visible; }
+        .garmin-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; gap: 12px; }
+        .garmin-btn-today { background: #60a5fa; color: #fff; border: none; border-radius: 4px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .garmin-btn-today:hover { background: #3b82f6; }
+        .garmin-btn-ghost { background: #e5e7eb; color: #374151; }
+        .garmin-btn-ghost:hover { background: #d1d5db; }
+        .garmin-nav-arrow { background: none; border: none; font-size: 18px; color: #6b7280; cursor: pointer; padding: 4px 8px; }
+        .garmin-nav-arrow:hover { color: #111827; }
+        .garmin-month-title { font-size: 20px; font-weight: 400; color: #374151; }
+        .garmin-view-switch { display: inline-flex; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden; }
+        .garmin-view-btn { background: #fff; border: none; border-right: 1px solid #d1d5db; padding: 6px 14px; font-size: 13px; color: #374151; cursor: pointer; }
+        .garmin-view-btn:last-child { border-right: none; }
+        .garmin-view-btn.active { background: #6b7280; color: #fff; font-weight: 500; }
+
+        /* Сетка: 7 продолговатых колонок дней + правая колонка итогов */
+        .garmin-grid-header { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 165px; background: #fff; border-bottom: 1px solid #d1d5db; }
+        .garmin-th { padding: 10px 4px; text-align: center; font-size: 13px; font-weight: 500; color: #374151; border-right: 1px solid #e5e7eb; }
+        .garmin-th-summary { padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 500; color: #fff; background: #6b7280; line-height: 1.25; }
+
+        .garmin-week-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 165px; border-bottom: 1px solid #e5e7eb; position: relative; }
+        .garmin-day-cell {
+            min-height: 148px; padding: 7px 8px; border-right: 1px solid #e5e7eb; background: #fff;
+            position: relative; cursor: pointer; transition: background 0.15s, box-shadow 0.15s;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .garmin-day-cell:hover { background: #f3f6fb; box-shadow: inset 0 0 0 1px #93c5fd; z-index: 5; }
+        .garmin-day-cell.other-month { background: #fafafa; color: #9ca3af; }
+        .garmin-day-cell.today-cell { box-shadow: inset 0 0 0 2px #1f2937; }
+        .garmin-day-cell.selected-cell { box-shadow: inset 0 0 0 2px #2563eb; }
+
+        .garmin-day-num { font-size: 13px; font-weight: 400; color: #374151; display: flex; justify-content: space-between; align-items: center; }
+        .garmin-day-cell.other-month .garmin-day-num { color: #9ca3af; }
+        .garmin-add-hint { opacity: 0; font-size: 12px; font-weight: 700; color: #2563eb; background: #dbeafe; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: opacity 0.15s; }
+        .garmin-day-cell:hover .garmin-add-hint { opacity: 1; }
+
+       /* Контейнер чистых иконок внутри продолговатой ячейки */
+        .garmin-circles-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+        .garmin-circle-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 20px; line-height: 1; position: relative; cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+        .garmin-circle-badge:hover {
+            transform: scale(1.25);
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
+            z-index: 30;
+        }
+
+        /* Всплывающая подсказка при наведении на иконку */
+        .garmin-circle-tooltip {
+            display: none; position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+            background: #1f2937; color: #fff; padding: 7px 10px; border-radius: 6px;
+            font-size: 12px; line-height: 1.35; white-space: nowrap; z-index: 120;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25); pointer-events: none;
+        }
+        .garmin-circle-tooltip::after {
+            content: ''; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+            border-width: 5px; border-style: solid; border-color: #1f2937 transparent transparent transparent;
+        }
+        .garmin-circle-badge:hover .garmin-circle-tooltip { display: block; }
+
+        /* Всплывающая сводка дня при наведении на саму ячейку */
+        .garmin-day-hover-card {
+            display: none; position: absolute; top: 28px; left: 6px; min-width: 210px; max-width: 260px;
+            background: rgba(255,255,255,0.98); border: 1px solid #cbd5e1; border-radius: 6px;
+            padding: 8px 10px; font-size: 12px; color: #1f2937; box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+            z-index: 90; pointer-events: none;
+        }
+        .garmin-day-cell:hover .garmin-day-hover-card { display: block; }
+        .garmin-day-cell:has(.garmin-circle-badge:hover) .garmin-day-hover-card,
+        .garmin-day-cell:has(.garmin-popup) .garmin-day-hover-card { display: none; }
+
+        .garmin-week-summary { background: #6b7280; color: #fff; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-bottom: 1px solid #9ca3af; }
+        .garmin-sum-label { color: #e5e7eb; font-size: 11px; }
+        .garmin-sum-val { font-size: 14px; font-weight: 500; color: #fff; }
+
+        /* Всплывающее окно "Добавить" как на скриншоте Garmin */
+        .garmin-popup {
+            position: absolute; top: 28px; left: 10px; width: 225px; background: #fff;
+            border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.16);
+            z-index: 200; padding: 12px 0; cursor: default;
+        }
+        .garmin-popup-header { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; border-bottom: 1px solid #f3f4f6; font-size: 15px; font-weight: 400; color: #374151; }
+        .garmin-popup-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; font-size: 13px; color: #374151; cursor: pointer; }
+        .garmin-popup-item:hover { background: #f3f4f6; color: #111827; }
+@media (max-width: 920px) { .radial-arena { height: auto; flex-direction: column; gap: 12px; padding: 20px 0; } .center-circle { width: 240px; height: 240px; margin-bottom: 16px; } .hub-node { position: static; transform: none !important; width: 100%; max-width: 340px; } .calendar-layout, .sins-stats { grid-template-columns: 1fr; } }
+ /* Стили карточек генеалогического древа */
+        .tree-generation {
+            width: 100%;
+            text-align: center;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed #e5e7eb;
+        }
+        .tree-gen-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #6b7280;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .tree-row {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .person-card {
+            background: #ffffff;
+            border: 1.5px solid #d1d5db;
+            border-top: 4px solid #16a34a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-width: 150px;
+            max-width: 195px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+        }
+        .person-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #2563eb;
+        }
+        .person-card.deceased {
+            border-top-color: #6b7280;
+            background: #f8fafc;
+        }
+        .person-card.selected {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+        }
+        .person-role {
+            font-size: 11px;
+            color: #6b7280;
+            margin-bottom: 3px;
+        }
+        .person-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111827;
+        }
+        .person-dates {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+        .add-ancestor-btn {
+            background: #ffffff;
+            border: 1.5px dashed #9ca3af;
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-width: 140px;
+            color: #4b5563;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .add-ancestor-btn:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+            background: #eff6ff;
+        }
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #1d70b8;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+        }
+        .gc-nav-item.dragging {
+            opacity: 0.45;
+            background: #1f2937;
+        }
+        .gc-nav-item.drag-over {
+            border-top: 2px solid #3b82f6;
+        }
+        /* Скрытие прошедших событий и полупрозрачное проявление при наведении */
+        .garmin-day-cell.past-day .garmin-circle-badge {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .garmin-day-cell.past-day:hover .garmin-circle-badge {
+            opacity: 0.45;
+            pointer-events: auto;
+            filter: grayscale(60%);
+        }
+         /* Скрытие прошедших по времени событий на Главной до наведения курсора */
+        #homeTodayEventsList .past-event-row {
+            display: none;
+            opacity: 0.45;
+            filter: grayscale(60%);
+        }
+        #homeTodayEventsList:hover .past-event-row {
+            display: flex;
+        }
+        /* Скрытие прошедших по времени кружочков внутри сегодняшнего дня */
+        .garmin-day-cell .garmin-circle-badge.past-badge {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+        .garmin-day-cell:hover .garmin-circle-badge.past-badge {
+            opacity: 0.45;
+            pointer-events: auto;
+            filter: grayscale(60%);
+        }
+         /* Отключение белого всплывающего окошка при наведении на ячейку календаря */
+        .garmin-day-cell > div:not(:first-child):not(.garmin-circles-wrap),
+        .garmin-cell > div:not(:first-child):not(.garmin-circles-wrap),
+        .garmin-popup,
+        .garmin-tooltip {
+            display: none !important;
+        }
+        /* Боковые стрелки перелистывания календаря */
+        .cal-side-wrapper {
+            position: relative;
+        }
+        .cal-side-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 76px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 26px;
+            line-height: 1;
+            color: #4b5563;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            z-index: 15;
+            transition: all 0.15s ease;
+        }
+        .cal-side-arrow:hover {
+            background: #f3f4f6;
+            color: #111827;
+            border-color: #9ca3af;
+        }
+        .cal-side-arrow.left {
+            left: -16px;
+        }
+        .cal-side-arrow.right {
+            right: -16px;
+        }
+        /* Цветовая подсветка праздников, воскресений и постов в календаре */
+        .garmin-day-cell.cal-feast-day {
+            background-color: #fef2f2 !important;
+        }
+        .garmin-day-cell.cal-fast-day {
+            background-color: #eff6ff !important;
+        }
+        .garmin-day-cell.cal-feast-fast-day {
+            background: linear-gradient(135deg, #fef2f2 50%, #eff6ff 50%) !important;
+        }
+        /* Насыщенная подсветка праздников, воскресений и постов в календаре */
+        .garmin-day-cell.cal-feast-day {
+            background-color: #fee2e2 !important;
+        }
+        .garmin-day-cell.cal-fast-day {
+            background-color: #dbeafe !important;
+        }
+        .garmin-day-cell.cal-feast-fast-day {
+            background: linear-gradient(135deg, #fee2e2 50%, #dbeafe 50%) !important;
+        }
+
+        /* Названия праздника и поста внутри ячейки календаря */
+        .cal-cell-ortho {
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            font-size: 10px;
+            line-height: 1.2;
+            text-align: left;
+        }
+        .cal-cell-feast-txt {
+            color: #b91c1c;
+            font-weight: 700;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .cal-cell-fast-txt {
+            color: #1d4ed8;
+            font-weight: 500;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+ /* Полупрозрачный плюсик в правом верхнем углу ячейки при наведении */
+        .garmin-day-cell {
+            position: relative;
+        }
+        .cal-cell-add-btn {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 1px solid #9ca3af;
+            background: rgba(255, 255, 255, 0.85);
+            color: #374151;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.18s ease, background 0.15s ease, color 0.15s ease;
+            z-index: 6;
+        }
+        .garmin-day-cell:hover .cal-cell-add-btn {
+            opacity: 0.55;
+        }
+        .cal-cell-add-btn:hover {
+            opacity: 1 !important;
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }
+
+        /* ===== Мобильная версия и установка как приложение (PWA) ===== */
+        .gc-menu-btn { display: none; }
+        .gc-backdrop { display: none; }
+        #gcInstallBtn { display: none; }
+        .garmin-th .d-short { display: none; }
+        button, .garmin-day-cell, .gc-nav-item { touch-action: manipulation; }
+        @media (hover: none) { .cal-cell-add-btn { opacity: 0.55; } }
+        @media (max-width: 768px) {
+            html { -webkit-text-size-adjust: 100%; }
+            input, select, textarea { font-size: 16px !important; }
+
+            /* Боковое меню: выезжающая шторка по кнопке ☰ */
+            .gc-menu-btn { display: inline-flex; flex-shrink: 0; }
+            .gc-sidebar, .gc-sidebar:hover { width: 272px; transform: translateX(-100%); transition: transform 0.22s ease; }
+            .gc-sidebar.mobile-open { transform: none; }
+            .gc-backdrop.show { display: block; position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); z-index: 450; }
+            .gc-main, .gc-sidebar:hover ~ .gc-main, .gc-sidebar.expanded ~ .gc-main { margin-left: 0 !important; }
+
+            /* Верхняя панель */
+            .gc-topbar { padding: 0 10px; gap: 8px; }
+            #gcLiveClock { display: none; }
+            #gcPageTitle { display: block; font-size: 14px !important; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .gc-topbar > div:last-child { gap: 6px !important; }
+            .gc-topbar .garmin-btn-today { padding: 7px 10px; }
+            .gc-btn-lbl { display: none; }
+            .gc-content { padding: 10px; }
+            .gc-home-square-frame { padding: 12px; min-height: 0 !important; }
+
+            /* Календарь: 7 колонок без боковой сводки */
+            .garmin-grid-header, .garmin-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+            .garmin-th-summary, .garmin-week-summary { display: none !important; }
+            .garmin-th { padding: 6px 0; font-size: 11px; }
+            .garmin-th .d-full { display: none; }
+            .garmin-th .d-short { display: inline; }
+            .garmin-day-cell { min-height: 74px; padding: 3px; }
+            .garmin-circles-wrap { gap: 3px; margin-top: 4px; }
+            .garmin-circle-badge { font-size: 15px; }
+            .garmin-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(300px, 88vw); z-index: 9998; }
+            .cal-side-wrapper { padding-top: 58px !important; }
+            .cal-side-arrow { top: 10px; transform: none; height: 38px; width: 48px; font-size: 22px; }
+            .cal-side-arrow.left { left: 12px; }
+            .cal-side-arrow.right { right: 12px; }
+            .garmin-month-title { font-size: 17px; }
+
+            /* Остальные модули */
+            #rTabTree { grid-template-columns: 1fr !important; }
+            .tabs-bar { overflow-x: auto; white-space: nowrap; }
+        }
+</style>
+</head>
+
+<body>
+    <div class="gc-backdrop" id="gcBackdrop" onclick="toggleMobileMenu(false)"></div>
+    <!-- ТЁМНЫЙ ЛЕВЫЙ САЙДБАР (GARMIN CONNECT STYLE) -->
+    <aside class="gc-sidebar" id="gcSidebar">
+        <div class="gc-brand" onclick="openHomeCalendar()" title="На главный экран">
+            <div class="gc-logo-ring"></div>
+            <span class="gc-brand-title">LifeHub Connect</span>
+        </div>
+        <nav class="gc-nav-list" id="gcSidebarNav"></nav>
+    </aside>
+
+    <!-- ПРАВАЯ ОСНОВНАЯ ОБЛАСТЬ -->
+    <div class="gc-main">
+        <!-- Верхняя белая панель -->
+        <header class="gc-topbar">
+            <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <button type="button" class="gc-toggle-btn gc-menu-btn" onclick="toggleMobileMenu()" aria-label="Меню" title="Меню">☰</button>
+                <span style="font-size:16px; font-weight:500; color:#374151;" id="gcPageTitle">Главный экран • Календарь</span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:16px; font-size:13px; color:#6b7280;">
+                <span id="gcLiveClock" style="font-weight:500; color:#111827;"></span>
+                <button class="garmin-btn-today garmin-btn-ghost" onclick="lifehubExportData()" title="Скачать резервную копию всех данных">⬇<span class="gc-btn-lbl"> Экспорт</span></button>
+                <button class="garmin-btn-today garmin-btn-ghost" onclick="document.getElementById('lifehubImportFile').click()" title="Восстановить данные из резервной копии">⬆<span class="gc-btn-lbl"> Импорт</span></button>
+                <input type="file" id="lifehubImportFile" accept="application/json,.json" style="display:none" onchange="lifehubImportData(this)">
+                <button id="gcInstallBtn" class="garmin-btn-today" onclick="lifehubInstallApp()" title="Установить на телефон как приложение">📲<span class="gc-btn-lbl"> Установить</span></button>
+                <button class="garmin-btn-today" onclick="openHomeCalendar()">🏠<span class="gc-btn-lbl"> На главную</span></button>
+            </div>
+        </header>
+
+        <main class="gc-content">
+           <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
+            <section id="homeView" class="module-view active">
+                <div class="gc-home-square-frame" style="max-width: 720px; min-height: 520px; justify-content: flex-start; gap: 16px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:12px; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-size:12px; color:#6b7280; text-transform:uppercase; letter-spacing:0.5px;">Сегодняшний день</div>
+                            <h2 style="margin:4px 0 0; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
+                        </div>
+                        <button class="garmin-btn-today" onclick="openModule({ id: 'calendar', label: 'Календарь', icon: '📅' })">📅 Открыть весь календарь</button>
+                    </div>
+
+                    <!-- Пост, глас и праздник дня -->
+                    <div style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:6px; padding:12px 14px;">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                            <span id="homeTodayFasting" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#fef3c7; color:#92400e;"></span>
+                            <span id="homeTodayTone" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#e5e7eb; color:#374151;"></span>
+                        </div>
+                        <div id="homeTodayFeast" style="font-size:13px; color:#374151; line-height:1.45;"></div>
+                    </div>
+
+                    <!-- Быстрое добавление заметки на сегодня -->
+                    <div class="sin-form" style="margin:0;">
+                        <input type="text" id="homeQuickNoteInput" class="sin-input" placeholder="Добавить задачу или заметку на сегодня...">
+                        <button class="garmin-btn-today" onclick="addHomeTodayNote()">+ На сегодня</button>
+                    </div>
+
+                    <!-- Список событий и расписания на сегодняшний день -->
+                    <div style="flex:1;">
+                        <div style="font-size:13px; font-weight:600; color:#4b5563; margin-bottom:8px;">План и события на сегодня:</div>
+                        <div id="homeTodayEventsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ: КАЛЕНДАРЬ -->
+            <section id="calendarView" class="module-view">
+                <div class="gc-home-square-frame cal-side-wrapper" style="max-width: 1120px; width: 100%;">
+                    <button class="cal-side-arrow left" id="prevBtn" title="Предыдущий период">‹</button>
+                    <button class="cal-side-arrow right" id="nextBtn" title="Следующий период">›</button>
+
+                    <div class="garmin-cal-wrap">
+                        <!-- Верхняя панель управления календарём -->
+                        <div class="garmin-toolbar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                <button class="garmin-btn-today" id="todayBtn">Сегодня</button>
+                                <span id="calHeaderTodayDate" style="font-size:14px; font-weight:600; color:#4b5563; background:#f3f4f6; padding:4px 10px; border-radius:4px;">12 декабря</span>
+                                <span class="garmin-month-title" id="monthLabel">Декабрь 2026</span>
+                            </div>
+
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <select id="calStyleSelect" class="sin-select" onchange="changeCalStyle()" style="font-size:13px; padding:5px 10px;">
+                                    <option value="new_julian" selected>Новоюлианский</option>
+                                    <option value="julian">Юлианский (ст. ст.)</option>
+                                </select>
+                                <select id="calCatFilter" class="sin-select" onchange="render()" style="font-size:13px; padding:5px 10px;">
+                                    <option value="all">Все события</option>
+                                    <option value="prayer">Храм и молитва</option>
+                                    <option value="work">Дела и заметки</option>
+                                </select>
+                                <div class="garmin-view-tabs">
+                                    <button class="garmin-tab-btn" id="viewWeekBtn" onclick="setCalViewMode('week')">Неделя</button>
+                                    <button class="garmin-tab-btn active" id="viewMonthBtn" onclick="setCalViewMode('month')">Месяц</button>
+                                    <button class="garmin-tab-btn" id="viewYearBtn" onclick="setCalViewMode('year')">Год</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Сетка календаря -->
+                        <div id="garminCalendarContainer"></div>
+                    </div>
+                </div>
+            </section>
+
+    <!-- РАЗДЕЛ: ДЕСЯТИНА -->
+    <section id="titheView" class="module-view">
+        <div class="sins-stats">
+            <div class="stat-box">
+                <div class="stat-num" style="color:#1d4ed8;" id="statTitheDue">0 ₴</div>
+                <div class="stat-label">Начислено десятины (10%)</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" style="color:#16a34a;" id="statTithePaid">0 ₴</div>
+                <div class="stat-label">Уже отдано на дела милосердия</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" style="color:var(--orthodox);" id="statTitheLeft">0 ₴</div>
+                <div class="stat-label">Осталось отдать</div>
+            </div>
+        </div>
+
+        <div class="tabs-bar">
+            <button class="tab-btn active" id="tTabBtnMonth" onclick="switchTitheTab('month')">📅 Мой заработок за месяц</button>
+            <button class="tab-btn" id="tTabBtnYear" onclick="switchTitheTab('year')">📊 Заработок за год</button>
+            <button class="tab-btn" id="tTabBtnCalc" onclick="switchTitheTab('calc')">🧮 Калькулятор</button>
+        </div>
+
+        <!-- Вкладка 1: Заработок за месяц -->
+        <div id="tTabMonth" class="card">
+            <div class="sin-form" style="align-items:center;">
+                <input type="month" id="titheMonthPicker" class="sin-select" onchange="renderTitheMonth()">
+                <input type="number" id="titheIncomeAmount" class="sin-input" placeholder="Сумма дохода (например, 15000)" style="max-width:240px;">
+                <input type="text" id="titheIncomeNote" class="sin-input" placeholder="Источник (зарплата, подработка...)">
+                <button class="btn-red" onclick="addTitheIncome()">+ Добавить доход</button>
+            </div>
+
+            <div style="background:var(--bg-main); padding:12px 16px; border-radius:10px; margin-bottom:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:14px;">
+                <span>Заработано за месяц: <strong id="monthTotalEarned">0 ₴</strong></span>
+                <span style="color:var(--orthodox);">Десятина за месяц (10%): <strong id="monthTotalTithe">0 ₴</strong></span>
+            </div>
+
+            <div id="titheMonthList"></div>
+
+            <!-- Блок фиксации отдачи десятины -->
+            <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border);">
+                <div class="orthodox-label">🤝 Отметка об отдаче десятины (в храм / на милостыню)</div>
+                <div class="sin-form">
+                    <input type="number" id="tithePayAmount" class="sin-input" placeholder="Отданная сумма..." style="max-width:210px;">
+                    <input type="text" id="tithePayNote" class="sin-input" placeholder="Куда / кому передано...">
+                    <button class="btn-green" onclick="addTithePayment()">✓ Записать отдачу</button>
+                </div>
+                <div id="tithePaymentsList"></div>
+            </div>
+        </div>
+
+        <!-- Вкладка 2: Заработок за год -->
+        <div id="tTabYear" class="card" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <button class="btn" onclick="changeTitheYear(-1)">◀</button>
+                    <strong style="font-size:18px;" id="titheYearLabel">2026 год</strong>
+                    <button class="btn" onclick="changeTitheYear(1)">▶</button>
+                </div>
+                <div style="font-size:14px;">
+                    Доход за год: <strong id="yearTotalEarned">0 ₴</strong> • Десятина (10%): <strong style="color:var(--orthodox);" id="yearTotalTithe">0 ₴</strong>
+                </div>
+            </div>
+            <div id="titheYearGrid"></div>
+        </div>
+
+        <!-- Вкладка 3: Калькулятор -->
+        <div id="tTabCalc" class="card" style="display:none;">
+            <div style="max-width:520px;">
+                <div class="orthodox-label">Мгновенный расчёт от любой суммы</div>
+                <input type="number" id="titheCalcInput" class="sin-input" placeholder="Введите сумму дохода..." oninput="runTitheCalc()" style="width:100%; font-size:18px; padding:12px 14px; margin-bottom:16px;">
+
+                <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:16px;">
+                    <div class="stat-box" style="background:#fff5f5; border-color:#fecaca;">
+                        <div class="stat-num" id="calc10">0 ₴</div>
+                        <div class="stat-label">10% — Классическая десятина</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color:#1d4ed8;" id="calc5">0 ₴</div>
+                        <div class="stat-label">5% — Полудесятина</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color:#16a34a;" id="calc15">0 ₴</div>
+                        <div class="stat-label">15% — С дополнительной милостыней</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-num" style="color:#7c3aed;" id="calc20">0 ₴</div>
+                        <div class="stat-label">20% — Двойная десятина</div>
+                    </div>
+                </div>
+
+                <button class="btn-red" onclick="saveCalcToCurrentMonth()">+ Записать эту сумму в доход за текущий месяц</button>
+            </div>
+        </div>
+    </section>
+
+     <!-- РАЗДЕЛ: ГРЕХИ И ИСПОВЕДЬ (КОМПАКТНЫЙ СТИЛЬ КАК В ПРИВЫЧКАХ) -->
+            <section id="sinsView" class="module-view">
+                <!-- Верхняя узкая полоска счётчиков -->
+                <div style="background:#fff; border:1px solid #9ca3af; padding:8px 18px; display:flex; align-items:center; gap:36px; margin-bottom:14px; font-size:14px; color:#1f2937;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span>к исповеди</span>
+                        <strong id="statSinsActive" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span>Исповедано</span>
+                        <strong id="statSinsConfessed" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
+                    </div>
+                </div>
+
+                <!-- Кнопка справочника грехов: открывает и закрывает список -->
+                <div style="display:flex; justify-content:flex-end; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                    <button class="btn" id="sinTabBtnCatalog" onclick="toggleSinsCatalog()" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:500; background:#fff;">
+                        📖 Список грехов
+                    </button>
+                </div>
+
+                <!-- Большое белое рабочее окно по центру -->
+                <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
+                    <!-- Вкладка 1: На исповедь -->
+                    <div id="sinsPanelActive">
+                        <div class="sin-form" style="margin-bottom:14px;">
+                            <input type="text" id="customSinInput" class="sin-input" placeholder="Записать грех для предстоящей исповеди...">
+                            <select id="customSinCat" class="sin-select">
+                                <option value="Грехи против Бога и веры">Грехи против Бога и веры</option>
+                                <option value="Молитва, храм и таинства">Молитва, храм и таинства</option>
+                                <option value="Посты и воздержание">Посты и воздержание</option>
+                                <option value="Гордость и тщеславие">Гордость и тщеславие</option>
+                                <option value="Гнев, злоба и немилосердие">Гнев, злоба и немилосердие</option>
+                                <option value="Грехи языка">Грехи языка</option>
+                                <option value="Уныние и лень">Уныние и лень</option>
+                                <option value="Нечистота и плотские грехи">Нечистота и плотские грехи</option>
+                                <option value="Сребролюбие, зависть и корысть">Сребролюбие, зависть и корысть</option>
+                                <option value="Грехи против родителей, семьи и ближних">Грехи против родителей, семьи и ближних</option>
+                                <option value="Грехи против жизни и здоровья">Грехи против жизни и здоровья</option>
+                                <option value="Грехи против общества и дела">Грехи против общества и дела</option>
+                            </select>
+                            <button class="garmin-btn-today" onclick="addCustomSin()">+ На исповедь</button>
+                        </div>
+                        <div id="activeSinsList"></div>
+                    </div>
+
+                    <!-- Вкладка 2: Исповеданные -->
+                    <div id="sinsPanelConfessed" style="display:none;">
+                        <div id="confessedSinsList"></div>
+                    </div>
+
+                    <!-- Вкладка 3: Справочник всех грехов -->
+                    <div id="sinsPanelCatalog" style="display:none;">
+                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Перечень для подготовки к исповеди, сгруппирован по заповедям и страстям. Раскройте группу и нажмите «+ На исповедь» напротив нужного греха:</div>
+                        <div id="sinsCatalogList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ: ВРЕДНЫЕ ПРИВЫЧКИ -->
+            <section id="habitsView" class="module-view">
+                <div style="background:#fff; border:1px solid #9ca3af; padding:8px 18px; display:flex; align-items:center; gap:36px; margin-bottom:14px; font-size:14px; color:#1f2937;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span>в работе</span>
+                        <strong id="statHabitsActive" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <span>Побеждено</span>
+                        <strong id="statHabitsWon" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+                        <button class="btn" id="hTabBtnActive" onclick="switchHabitsView('active')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:700; background:#e5e7eb;">
+                            🔥 Мои вредные привычки
+                        </button>
+                        <button class="btn" id="hTabBtnWon" onclick="switchHabitsView('won')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:500; background:#fff;">
+                            🏆 Побеждённые
+                        </button>
+                    </div>
+
+                    <button class="btn" id="hTabBtnCatalog" onclick="switchHabitsView('catalog')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:500; background:#fff;">
+                        📋 Список всех вредных привычек
+                    </button>
+                </div>
+
+                <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
+                    <div id="hPanelActive">
+                        <div class="sin-form" style="margin-bottom:14px;">
+                            <input type="text" id="customHabitInput" class="sin-input" placeholder="Вписать свою вредную привычку для борьбы с ней...">
+                            <button class="garmin-btn-today" onclick="addCustomHabit()">+ Взять в работу</button>
+                        </div>
+                        <div id="activeHabitsList"></div>
+                    </div>
+                    <div id="hPanelWon" style="display:none;">
+                        <div id="wonHabitsList"></div>
+                    </div>
+                    <div id="hPanelCatalog" style="display:none;">
+                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Нажмите «+ В работу» напротив любой привычки, чтобы перенести её в свой список борьбы:</div>
+                        <div id="catalogHabitsList"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- РАЗДЕЛ: СПИСОК РОДСТВЕННИКОВ И РОДНОЕ ГЕНЕАЛОГИЧЕСКОЕ ДРЕВО -->
+            <section id="relativesView" class="module-view">
+                <div style="background:#fff; border:1px solid #d1d5db; border-radius:6px; padding:18px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn active" id="rTabBtnTree" onclick="switchRelTab('tree')">🌳 Генеалогическое древо</button>
+                            <button class="btn" id="rTabBtnList" onclick="switchRelTab('list')">📋 Весь список</button>
+                        </div>
+                        <div style="font-size:13px; color:#6b7280;" id="relStatsText"></div>
+                    </div>
+
+                    <!-- Вкладка 1: Интерактивное древо + карточка профиля справа -->
+                    <div id="rTabTree" style="display:grid; grid-template-columns: 1fr 310px; gap:18px; align-items:start;">
+                        <div id="treeCanvas" style="background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:20px; overflow-x:auto; min-height:460px; display:flex; flex-direction:column; align-items:center; gap:18px;"></div>
+                        <div id="relProfileBox" style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:18px; text-align:center;"></div>
+                    </div>
+
+                    <!-- Вкладка 2: Общий список -->
+                    <div id="rTabList" style="display:none;">
+                        <div id="relListContainer"></div>
+                    </div>
+                </div>
+            </section>
+
+<!-- РАЗДЕЛ: РАСЧЁТ ВРЕМЕНИ -->
+    <section id="timeView" class="module-view">
+        <div class="sins-stats">
+            <div class="stat-box">
+                <div class="stat-num" style="color:#1d4ed8;" id="statTimeToday">0 ч 0 мин</div>
+                <div class="stat-label">Запланировано / учтено на сегодня</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" style="color:var(--orthodox);" id="statTimeSoul">0 ч 0 мин</div>
+                <div class="stat-label">Богу и ближним (Храм, Молитва, Помощь)</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" style="color:#16a34a;" id="statTimeTop">—</div>
+                <div class="stat-label">Главная сфера за период</div>
+            </div>
+        </div>
+
+        <!-- Выбор сферы: по клику открывается редактор времени -->
+        <div class="card">
+            <div style="font-size:13px; font-weight:600; color:#4b5563; margin-bottom:8px;">Выберите сферу, чтобы добавить время:</div>
+            <div id="timeCatButtons" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+
+        <!-- Редактор интервала (скрыт, пока не выбрана сфера) -->
+            <div class="card" id="timeSlotEditor" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
+                    <strong id="timeEditorTitle" style="font-size:15px; color:#111827;"></strong>
+                    <button type="button" onclick="closeTimeEditor()" style="background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;">
+                    <label style="font-size:13px; font-weight:600;">Дата:
+                        <input type="date" id="timeSlotDate" class="sin-select" style="margin-left:4px;">
+                    </label>
+                    <label style="font-size:13px; font-weight:600;">Со скольки:
+                        <input type="time" id="timeSlotFrom" class="sin-select" value="08:00" oninput="previewSlotDuration()" style="margin-left:4px;">
+                    </label>
+                    <label style="font-size:13px; font-weight:600;">До скольки:
+                        <input type="time" id="timeSlotTo" class="sin-select" value="10:00" oninput="previewSlotDuration()" style="margin-left:4px;">
+                    </label>
+                    <span id="timeSlotDurationBadge" style="background:#dbeafe; color:#1d4ed8; padding:6px 10px; border-radius:8px; font-size:13px; font-weight:700;">= 2 ч 0 мин</span>
+                </div>
+
+                <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                    <select id="timeSlotRepeat" class="sin-select" title="Регулировка повтора как в календаре">
+                        <option value="once">Разово (только в эту дату)</option>
+                        <option value="weekly">Каждую неделю (в этот день недели)</option>
+                        <option value="mon_sat">Пн–Сб (все дни, кроме воскресенья)</option>
+                        <option value="daily">Каждый день (включая воскресенье)</option>
+                        <option value="monthly">Каждый месяц (в это число)</option>
+                        <option value="yearly">Каждый год (как день рождения)</option>
+                    </select>
+                    <input type="text" id="timeSlotNote" class="sin-input" placeholder="Пояснение (например, Литургия, смена, уборка...)">
+                    <button class="btn-red" id="timeSlotSaveBtn" onclick="saveTimeSlot()">✓ Зафиксировать в расписании и календаре</button>
+                </div>
+            </div>
+       
+        <!-- Переключатель отчёта: День / Неделя / Месяц -->
+        <div class="tabs-bar">
+            <button class="tab-btn active" id="tmPeriodDay" onclick="setTimePeriod('day')">📅 За сегодня</button>
+            <button class="tab-btn" id="tmPeriodWeek" onclick="setTimePeriod('week')">📆 За 7 дней</button>
+            <button class="tab-btn" id="tmPeriodMonth" onclick="setTimePeriod('month')">📊 За месяц</button>
+        </div>
+
+        <div class="card">
+            <div class="orthodox-label">Баланс времени по сферам</div>
+            <div id="timeBreakdownContainer" style="margin-bottom:20px;"></div>
+
+            <div class="orthodox-label">Зафиксированные интервалы (можно редактировать и регулировать повтор)</div>
+            <div id="timeLogsContainer"></div>
+        </div>
+    </section>
+    <script>
+      
+        let activeModuleId = 'home';
+
+        const hubNodes = [
+            { id: 'home', label: 'Главная', icon: '🏠', ready: true },
+            { id: 'calendar', label: 'Календарь', icon: '📅', ready: true },
+            { id: 'work', label: 'Расчёт времени', icon: '⏳', ready: true },
+            { id: 'sins', label: 'Грехи и исповедь', icon: '⚖️', ready: true },
+            { id: 'habits', label: 'Вредные привычки', icon: '🚫', ready: true },
+            { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
+            { id: 'tithe', label: 'Десятина', icon: '🪙', ready: true },
+            { id: 'prayers', label: 'Молитвы', icon: '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;filter:invert(1);">' },
+            { id: 'prayfor', label: 'За кого молиться', icon: '🕯️' },
+            { id: 'charity', label: 'Благотворительность', icon: '🤝' },
+            { id: 'help', label: 'Кому помочь', icon: '❤️' },
+            { id: 'literature', label: 'Литература', icon: '📚' },
+            { id: 'hobbies', label: 'Увлечения', icon: '🎨' },
+            { id: 'rest', label: 'Отдых', icon: '🌿' }
+        ];
+
+        function renderHomeToday() {
+            const now = new Date();
+            const titleEl = document.getElementById('homeTodayDateTitle');
+            if (titleEl) {
+                titleEl.textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+
+            if (typeof getOrthodoxDayInfo === 'function') {
+                const info = getOrthodoxDayInfo(now);
+                const fEl = document.getElementById('homeTodayFasting');
+                const tEl = document.getElementById('homeTodayTone');
+                const feastEl = document.getElementById('homeTodayFeast');
+                if (fEl) fEl.textContent = info.fasting || 'Постный / обычный день';
+                if (tEl) tEl.textContent = info.tone || '';
+                if (feastEl) feastEl.textContent = info.feast || '';
+            }
+
+            const listEl = document.getElementById('homeTodayEventsList');
+            if (listEl && typeof getNotesForDate === 'function') {
+                const todayEvents = getNotesForDate(now);
+                if (!todayEvents.length) {
+                    listEl.innerHTML = '<p style="color:#6b7280;font-size:13px;">На сегодня событий пока нет. Добавьте задачу выше или настройте расписание в «Расчёте времени».</p>';
+                } else {
+                    listEl.innerHTML = '';
+                    const nowMins = now.getHours() * 60 + now.getMinutes();
+
+                    todayEvents.forEach(ev => {
+                        const row = document.createElement('div');
+                        row.className = 'sin-row';
+                        row.style.cssText = 'display:flex; align-items:center; gap:10px; padding:9px 10px;';
+
+                        // Проверяем, прошло ли уже время этого события сегодня
+                        const timeMatches = ev.text.match(/(\d{1,2}):(\d{2})/g);
+                        let isPastTime = false;
+                        if (timeMatches && timeMatches.length) {
+                            const lastTime = timeMatches[timeMatches.length - 1].split(':');
+                            const evEndMins = parseInt(lastTime[0], 10) * 60 + parseInt(lastTime[1], 10);
+                            if (evEndMins < nowMins) isPastTime = true;
+                        }
+                        if (isPastTime) row.classList.add('past-event-row');
+
+                        let iconHtml = '📌';
+                        if (ev.isTimeSlot) {
+                            if (ev.text.includes('Храм') || ev.text.includes('Литургия') || ev.text.includes('Служба') || ev.text.includes('⛪') || ev.text.includes('Молитв') || ev.text.includes('правило') || ev.text.includes('🙏')) {
+                                iconHtml = '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:20px;height:20px;object-fit:contain;">';
+                            } else if (ev.text.includes('Помощь') || ev.text.includes('Благотвор')) {
+                                iconHtml = '🤝';
+                            } else {
+                                iconHtml = '💼';
+                            }
+                        }
+                        const cleanText = ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, '') + (isPastTime ? ' (прошедшее)' : '');
+                        row.innerHTML = '<span>' + iconHtml + '</span><span style="font-size:14px; color:#1f2937;">' + cleanText + '</span>';
+                        listEl.appendChild(row);
+                    });
+                }
+            }
+        }
+
+        function addHomeTodayNote() {
+            const inp = document.getElementById('homeQuickNoteInput');
+            if (!inp || !inp.value.trim()) return;
+            const now = new Date();
+            const key = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            if (typeof notesData !== 'undefined') {
+                if (!notesData[key]) notesData[key] = [];
+                notesData[key].push({ id: Date.now(), text: inp.value.trim(), repeat: 'once' });
+                localStorage.setItem('lifehub_notes_v2', JSON.stringify(notesData));
+            }
+            inp.value = '';
+            renderHomeToday();
+        }
+
+        setInterval(() => {
+            const el = document.getElementById('gcLiveClock');
+            if (el) el.textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        }, 1000);
+         let draggedNavIndex = null;
+
+        function applySavedMenuOrder() {
+            const savedOrder = JSON.parse(localStorage.getItem('lifehub_menu_order') || 'null');
+            if (Array.isArray(savedOrder) && savedOrder.length) {
+                hubNodes.sort((a, b) => {
+                    const idxA = savedOrder.indexOf(a.id);
+                    const idxB = savedOrder.indexOf(b.id);
+                    if (idxA === -1 && idxB === -1) return 0;
+                    if (idxA === -1) return 1;
+                    if (idxB === -1) return -1;
+                    return idxA - idxB;
+                });
+            }
+        }
+        applySavedMenuOrder();
+
+        function renderGcSidebar() {
+            const nav = document.getElementById('gcSidebarNav');
+            if (!nav) return;
+            nav.innerHTML = '';
+
+            hubNodes.forEach((node, index) => {
+                const item = document.createElement('div');
+                item.className = 'gc-nav-item' + (node.ready ? ' ready' : '') + (node.id === activeModuleId ? ' active' : '');
+                item.title = node.label + ' (можно перетащить мышкой)';
+                item.draggable = true;
+
+                item.innerHTML =
+                    '<span class="gc-nav-icon">' + node.icon + '</span>' +
+                    '<span style="flex:1;">' + node.label + '</span>' +
+                    (node.ready ? '<span class="gc-nav-badge">●</span>' : '');
+
+                item.onclick = () => openModule(node);
+
+                // Перетаскивание левой кнопкой мыши (Drag & Drop)
+                item.addEventListener('dragstart', (e) => {
+                    draggedNavIndex = index;
+                    item.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                });
+
+                item.addEventListener('dragend', () => {
+                    item.classList.remove('dragging');
+                    document.querySelectorAll('.gc-nav-item').forEach(el => el.classList.remove('drag-over'));
+                });
+
+                item.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (draggedNavIndex !== null && draggedNavIndex !== index) {
+                        item.classList.add('drag-over');
+                    }
+                });
+
+                item.addEventListener('dragleave', () => {
+                    item.classList.remove('drag-over');
+                });
+
+                item.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    item.classList.remove('drag-over');
+                    if (draggedNavIndex === null || draggedNavIndex === index) return;
+
+                    const movedItem = hubNodes.splice(draggedNavIndex, 1)[0];
+                    hubNodes.splice(index, 0, movedItem);
+                    draggedNavIndex = null;
+
+                    localStorage.setItem('lifehub_menu_order', JSON.stringify(hubNodes.map(n => n.id)));
+                    renderGcSidebar();
+                });
+
+                nav.appendChild(item);
+            });
+        }
+
+        function openHomeCalendar() {
+            openModule({ id: 'home', label: 'Главная', icon: '🏠' });
+        }
+
+         function switchHabitsView(mode) {
+            const pActive = document.getElementById('hPanelActive');
+            const pWon = document.getElementById('hPanelWon');
+            const pCatalog = document.getElementById('hPanelCatalog');
+
+            const bActive = document.getElementById('hTabBtnActive');
+            const bWon = document.getElementById('hTabBtnWon');
+            const bCatalog = document.getElementById('hTabBtnCatalog');
+
+            if (pActive) pActive.style.display = (mode === 'active') ? 'block' : 'none';
+            if (pWon) pWon.style.display = (mode === 'won') ? 'block' : 'none';
+            if (pCatalog) pCatalog.style.display = (mode === 'catalog') ? 'block' : 'none';
+
+            if (bActive) {
+                bActive.style.background = (mode === 'active') ? '#e5e7eb' : '#fff';
+                bActive.style.fontWeight = (mode === 'active') ? '700' : '500';
+            }
+            if (bWon) {
+                bWon.style.background = (mode === 'won') ? '#e5e7eb' : '#fff';
+                bWon.style.fontWeight = (mode === 'won') ? '700' : '500';
+            }
+            if (bCatalog) {
+                bCatalog.style.background = (mode === 'catalog') ? '#e5e7eb' : '#fff';
+                bCatalog.style.fontWeight = (mode === 'catalog') ? '700' : '500';
+            }}
+
+        function openModule(node) {
+            activeModuleId = node.id;
+            document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
+           
+            const titleEl = document.getElementById('gcPageTitle');
+            if (titleEl) titleEl.innerHTML = node.icon + ' ' + node.label;
+
+            if (node.id === 'home') {
+                document.getElementById('homeView').classList.add('active');
+                renderHomeToday();
+            } else if (node.id === 'calendar') {
+                document.getElementById('calendarView').classList.add('active');
+                if (typeof render === 'function') render();
+                if (typeof renderDetails === 'function') renderDetails();
+            } else if (node.id === 'sins') {
+                document.getElementById('sinsView').classList.add('active');
+                if (typeof renderSinsModule === 'function') renderSinsModule();
+            } else if (node.id === 'habits') {
+                document.getElementById('habitsView').classList.add('active');
+                if (typeof renderHabitsModule === 'function') renderHabitsModule();
+            } else if (node.id === 'relatives') {
+                document.getElementById('relativesView').classList.add('active');
+                if (typeof renderRelativesModule === 'function') renderRelativesModule();
+            } else if (node.id === 'tithe') {
+                document.getElementById('titheView').classList.add('active');
+                if (typeof renderTitheModule === 'function') renderTitheModule();
+            } else if (node.id === 'work') {
+                document.getElementById('timeView').classList.add('active');
+                if (typeof renderTimeModule === 'function') renderTimeModule();
+            } else {
+                const ph = document.getElementById('placeholderView');
+                if (ph) {
+                    ph.classList.add('active');
+                    document.getElementById('placeholderTitle').innerHTML = node.icon + ' ' + node.label;
+                }
+            }
+            renderGcSidebar();
+        }
+        renderGcSidebar()
+
+        let viewDate = new Date(), selectedDate = new Date();
+        const mNom = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+        const mGen = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+        const wFull = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+        const fixed = {
+            "1-1": { t: "Обрезание Господне. Свт. Василия Великого", m: 1 }, "1-5": { t: "Крещенский сочельник", m: 0 },
+            "1-6": { t: "Святое Богоявление. Крещение Господне", m: 1 }, "1-7": { t: "Собор Иоанна Предтечи", m: 0 },
+            "2-2": { t: "Сретение Господне", m: 1 }, "3-25": { t: "Благовещение Пресвятой Богородицы", m: 1 },
+            "4-23": { t: "Вмч. Георгия Победоносца", m: 0 }, "5-9": { t: "Перенесение мощей свт. Николая", m: 0 },
+            "6-24": { t: "Рождество Иоанна Предтечи", m: 1 }, "6-29": { t: "Апостолов Петра и Павла", m: 1 },
+            "7-20": { t: "Пророка Илии", m: 0 }, "7-28": { t: "Равноап. князя Владимира", m: 0 },
+            "8-1": { t: "Изнесение Древ Креста Господня (Медовый Спас)", m: 0 }, "8-6": { t: "Преображение Господне (Яблочный Спас)", m: 1 },
+            "8-15": { t: "Успение Пресвятой Богородицы", m: 1 }, "8-29": { t: "Усекновение главы Иоанна Предтечи", m: 1 },
+            "9-8": { t: "Рождество Пресвятой Богородицы", m: 1 }, "9-14": { t: "Воздвижение Креста Господня", m: 1 },
+            "10-1": { t: "Покров Пресвятой Богородицы", m: 1 }, "11-8": { t: "Собор Архистратига Михаила", m: 0 },
+            "11-21": { t: "Введение во храм Пресвятой Богородицы", m: 1 }, "11-30": { t: "Апостола Андрея Первозванного", m: 0 },
+            "12-6": { t: "Святителя Николая Чудотворца", m: 1 }, "12-24": { t: "Рождественский сочельник", m: 0 },
+            "12-25": { t: "Рождество Христово", m: 1 }
+        };
+        const strip = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        const addD = (d, n) => { const r = new Date(d); r.setDate(r.getDate() + n); return strip(r); };
+        const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+        const fmtISO = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+        function getEaster(y) {
+            const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+            const j = new Date(y, Math.floor((d + e + 114) / 31) - 1, ((d + e + 114) % 31) + 1), cen = Math.floor(y / 100);
+            j.setDate(j.getDate() + (cen - Math.floor(cen / 4) - 2));
+            return strip(j);
+        }
+
+        let calCalendarStyle = localStorage.getItem('lifehub_cal_style') || 'new_julian';
+
+        function changeCalStyle() {
+            const sel = document.getElementById('calStyleSelect');
+            if (sel) {
+                calCalendarStyle = sel.value;
+                localStorage.setItem('lifehub_cal_style', calCalendarStyle);
+                if (typeof render === 'function') render();
+                if (typeof renderDetails === 'function') renderDetails();
+                if (typeof renderHomeToday === 'function') renderHomeToday();
+            }
+        }
+
+        function getOrthodoxEaster(year) {
+            const a = year % 4, b = year % 7, c = year % 19;
+            const d = (19 * c + 15) % 30;
+            const e = (2 * a + 4 * b - d + 34) % 7;
+            const month = Math.floor((d + e + 114) / 31);
+            const day = ((d + e + 114) % 31) + 1;
+            const julianEaster = new Date(year, month - 1, day);
+            const cen = Math.floor(year / 100);
+            const shift = cen - Math.floor(cen / 4) - 2;
+            return new Date(julianEaster.getFullYear(), julianEaster.getMonth(), julianEaster.getDate() + shift);
+        }
+
+        function getOrtho(d) {
+            const styleSel = document.getElementById('calStyleSelect');
+            if (styleSel && styleSel.value !== calCalendarStyle) {
+                styleSel.value = calCalendarStyle;
+            }
+
+            const y = d.getFullYear();
+            const cur = new Date(y, d.getMonth(), d.getDate());
+            const cen = Math.floor(y / 100);
+            const shift = cen - Math.floor(cen / 4) - 2;
+
+            // Для новоюлианского непереходящие праздники берутся по гражданскому календарю, для юлианского — со сдвигом на 13 дней
+            const fixedDate = (calCalendarStyle === 'new_julian')
+                ? cur
+                : new Date(y, d.getMonth(), d.getDate() - shift);
+
+            const mmdd = String(fixedDate.getMonth() + 1).padStart(2, '0') + '-' + String(fixedDate.getDate()).padStart(2, '0');
+
+            // Главные непереходящие праздники (по новоюлианским датам)
+            const fixedFeasts = {
+                '01-01': { m: 'Обрезание Господне. Свт. Василия Великого', great: true },
+                '01-06': { m: 'Святое Богоявление. Крещение Господне', great: true },
+                '01-07': { m: 'Собор Предтечи и Крестителя Господня Иоанна', great: false },
+                '01-30': { m: 'Собор вселенских учителей и святителей Василия Великого, Григория Богослова и Иоанна Златоустого', great: false },
+                '02-02': { m: 'Сретение Господне', great: true },
+                '03-25': { m: 'Благовещение Пресвятой Богородицы', great: true },
+                '04-23': { m: 'Вмч. Георгия Победоносца', great: false },
+                '05-21': { m: 'Равноапостольных царя Константина и царицы Елены', great: false },
+                '06-24': { m: 'Рождество честного славного Пророка, Предтечи и Крестителя Господня Иоанна', great: true },
+                '06-29': { m: 'Славных и всехвальных первоверховных апостолов Петра и Павла', great: true },
+                '07-20': { m: 'Славного пророка Божия Илии', great: false },
+                '08-01': { m: 'Происхождение (изнесение) Честных Древ Животворящего Креста Господня (Медовый Спас)', great: false },
+                '08-06': { m: 'Преображение Господа Бога и Спаса нашего Иисуса Христа', great: true },
+                '08-15': { m: 'Успение Пресвятой Владычицы нашей Богородицы и Приснодевы Марии', great: true },
+                '08-29': { m: 'Усекновение главы Пророка, Предтечи и Крестителя Господня Иоанна (строгий пост)', great: true },
+                '09-08': { m: 'Рождество Пресвятой Владычицы нашей Богородицы и Приснодевы Марии', great: true },
+                '09-14': { m: 'Воздвижение Честного и Животворящего Креста Господня (строгий пост)', great: true },
+                '10-01': { m: 'Покров Пресвятой Владычицы нашей Богородицы и Приснодевы Марии', great: true },
+                '11-08': { m: 'Собор Архистратига Михаила и прочих Небесных Сил бесплотных', great: false },
+                '11-21': { m: 'Введение во храм Пресвятой Владычицы нашей Богородицы', great: true },
+                '11-30': { m: 'Апостола Андрея Первозванного', great: false },
+                '12-06': { m: 'Святителя Николая, архиепископа Мир Ликийских, чудотворца', great: true },
+                '12-25': { m: 'Рождество по плоти Господа Бога и Спаса нашего Иисуса Христа', great: true }
+            };
+
+            const ev = [];
+            if (fixedFeasts[mmdd]) ev.push(fixedFeasts[mmdd]);
+
+            // Переходящие праздники (считаются от православной Пасхи)
+            const easter = getOrthodoxEaster(y);
+            const diffDays = Math.round((cur - easter) / 86400000);
+
+            const movableFeasts = {
+                '-7': { m: 'Вход Господень в Иерусалим (Вербное воскресенье)', great: true },
+                '-2': { m: 'Великая Пятница. Воспоминание Святых спасительных Страстей Господа нашего Иисуса Христа', great: true },
+                '0': { m: 'СВЕТЛОЕ ХРИСТОВО ВОСКРЕСЕНИЕ. ПАСХА', great: true },
+                '39': { m: 'Вознесение Господне', great: true },
+                '49': { m: 'День Святой Троицы. Пятидесятница', great: true },
+                '50': { m: 'День Святого Духа', great: false }
+            };
+            if (movableFeasts[String(diffDays)]) ev.push(movableFeasts[String(diffDays)]);
+
+            // Определение поста
+            const m = fixedDate.getMonth() + 1;
+            const day = fixedDate.getDate();
+            const dow = cur.getDay();
+            let fast = 'Поста нет';
+
+            // Святки и Светлая седмица (сплошные)
+            const isSvyatki = (m === 12 && day >= 25) || (m === 1 && day <= 4);
+            const isBrightWeek = (diffDays >= 0 && diffDays <= 6);
+            const isTrinityWeek = (diffDays >= 49 && diffDays <= 55);
+
+            // Апостольский (Петров) пост: с понедельника после Недели всех святых (Пасха + 57 дней) до 28 июня (новоюл.)
+            const peterStart = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 57);
+            const peterEnd = (calCalendarStyle === 'new_julian') ? new Date(y, 5, 28) : new Date(y, 6, 11);
+
+            if (mmdd === '01-05' || mmdd === '12-24' || mmdd === '08-29' || mmdd === '09-14') {
+                fast = 'Строгий пост';
+            } else if (diffDays >= -48 && diffDays <= -1) {
+                fast = 'Великий пост';
+            } else if (cur >= peterStart && cur <= peterEnd) {
+                fast = 'Петров пост';
+            } else if ((m === 8 && day >= 1 && day <= 14)) {
+                fast = 'Успенский пост';
+            } else if ((m === 11 && day >= 15) || (m === 12 && day <= 24)) {
+                fast = 'Рождественский пост';
+            } else if (!isSvyatki && !isBrightWeek && !isTrinityWeek && (dow === 3 || dow === 5)) {
+                fast = 'Однодневный пост (среда/пятница)';
+            }
+
+            return { ev, fast };
+        }
+
+        let calNotes = JSON.parse(localStorage.getItem('lifehub_cal_notes') || '[]');
+        const repeatLabels = { once: 'Разово', yearly: 'Каждый год', monthly: 'Каждый месяц', weekly: 'Каждую неделю', mon_sat: 'Пн–Сб (кроме вс)', daily: 'Каждый день' };
+        function saveCalNotes() { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); render(); renderDetails(); }
+        function getNotesForDate(date) {
+            const m = date.getMonth() + 1, d = date.getDate(), dow = date.getDay(), ds = fmtISO(date);
+            const regularNotes = calNotes.filter(n => {
+                if (n.startDate && ds < n.startDate) return false;
+                if (n.repeat === 'once') return n.startDate === ds;
+                if (n.repeat === 'daily') return true;
+                if (n.repeat === 'weekly') return n.dow === dow;
+                if (n.repeat === 'monthly') return n.day === d;
+                if (n.repeat === 'yearly') return n.month === m && n.day === d;
+                return false;
+            });
+
+            const timeNotes = (typeof timeLogs !== 'undefined' ? timeLogs : []).filter(t => {
+                if (t.startDate && ds < t.startDate) return false;
+                if (t.repeat === 'once') return t.startDate === ds;
+                if (t.repeat === 'daily') return true;
+                if (t.repeat === 'mon_sat') return dow !== 0;
+                if (t.repeat === 'weekly') return t.dow === dow;
+                if (t.repeat === 'monthly') return t.day === d;
+                if (t.repeat === 'yearly') return t.month === m && t.day === d;
+                return false;
+            }).map(t => {
+                const cat = (typeof timeCategories !== 'undefined' ? timeCategories : []).find(c => c.id === t.catId) || { icon: '⏳', label: 'Время' };
+                return {
+                    id: 'tm_' + t.id,
+                    text: '⏰ ' + t.from + '–' + t.to + ' • ' + cat.icon + ' ' + cat.label + (t.note ? ' (' + t.note + ')' : ''),
+                    repeat: t.repeat || 'once',
+                    doneDates: [],
+                    isTimeSlot: true
+                };
+            });
+
+            return [...timeNotes, ...regularNotes];
+        }
+         function addCalNote() {
+            const inp = document.getElementById('calNoteInput');
+            const timeInp = document.getElementById('calNoteTime');
+            const rep = document.getElementById('calNoteRepeat');
+            if (!inp || !inp.value.trim()) return;
+
+            const timePrefix = (timeInp && timeInp.value) ? (timeInp.value + ' • ') : '';
+            const fullText = timePrefix + inp.value.trim();
+
+            calNotes.push({
+                id: Date.now(),
+                text: fullText,
+                startDate: fmtISO(selectedDate),
+                dow: selectedDate.getDay(),
+                day: selectedDate.getDate(),
+                month: selectedDate.getMonth() + 1,
+                repeat: rep ? rep.value : 'once',
+                doneDates: []
+            });
+
+            inp.value = '';
+            if (timeInp) timeInp.value = '';
+            saveCalNotes();
+            if (typeof renderHomeToday === 'function') renderHomeToday();
+        }
+
+        function setCalViewMode(mode) {
+            calViewMode = mode;
+            ['Week', 'Month', 'Year'].forEach(m => {
+                document.getElementById('view' + m + 'Btn').classList.toggle('active', m.toLowerCase() === mode);
+            });
+            render();
+        }
+
+        function quickAddFromPopup(dateISO, type) {
+            popupDateISO = null;
+            selectedDate = new Date(dateISO + 'T00:00:00');
+            if (type === 'temple' || type === 'work') {
+                openModule({ id: 'work', label: 'Расчёт времени', icon: '⏳' });
+                openTimeEditorForCat(type);
+                document.getElementById('timeSlotDate').value = dateISO;
+                return;
+            }
+            const titles = {
+                goal: 'Введите цель на ' + selectedDate.toLocaleDateString('ru-RU') + ':',
+                note: 'Введите примечание на ' + selectedDate.toLocaleDateString('ru-RU') + ':',
+                bday: 'Введите имя именинника (повтор каждый год):',
+                health: 'Запишите самочувствие / давление / вес:'
+            };
+            const text = prompt(titles[type] || 'Введите запись:');
+            if (!text || !text.trim()) { render(); return; }
+            const prefix = type === 'goal' ? '🎯 ' : (type === 'bday' ? '🎂 ' : (type === 'health' ? '❤️ ' : '📝 '));
+            calNotes.unshift({
+                id: Date.now(),
+                text: prefix + text.trim(),
+                startDate: dateISO,
+                month: selectedDate.getMonth() + 1,
+                day: selectedDate.getDate(),
+                dow: selectedDate.getDay(),
+                repeat: type === 'bday' ? 'yearly' : 'once',
+                doneDates: []
+            });
+            localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes));
+            render();
+            renderDetails();
+        }
+
+        function render() {
+            let calViewMode = 'month';
+        let popupDateISO = null;
+            const container = document.getElementById('garminCalendarContainer');
+            const filterVal = document.getElementById('calCatFilter') ? document.getElementById('calCatFilter').value : 'all';
+            const y = viewDate.getFullYear(), m = viewDate.getMonth();
+            const hdrToday = document.getElementById('calHeaderTodayDate');
+            if (hdrToday) {
+                const tNow = new Date();
+                hdrToday.textContent = tNow.getDate() + ' ' + mGen[tNow.getMonth()];
+            }
+
+            if (calViewMode === 'year') {
+                let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:16px;">';
+                for (let mo = 0; mo < 12; mo++) {
+                    html += '<div style="border:1px solid #e5e7eb;border-radius:6px;padding:10px;cursor:pointer;" onclick="viewDate=new Date(' + y + ',' + mo + ',1);setCalViewMode(\'month\')">' +
+                        '<div style="font-weight:500;color:#374151;margin-bottom:6px;">' + mNom[mo] + '</div>' +
+                        '<div style="font-size:12px;color:#6b7280;">Нажмите, чтобы открыть месяц</div></div>';
+                }
+                html += '</div>';
+                container.innerHTML = html;
+                return;
+            }
+
+            let startGrid;
+            let weeksCount = 5;
+            if (calViewMode === 'week') {
+                const dow = (selectedDate.getDay() + 6) % 7;
+                startGrid = addD(strip(selectedDate), -dow);
+                weeksCount = 1;
+            } else {
+                const firstDay = new Date(y, m, 1);
+                const startOffset = (firstDay.getDay() + 6) % 7;
+                startGrid = addD(firstDay, -startOffset);
+                const lastDay = new Date(y, m + 1, 0);
+                weeksCount = Math.ceil((startOffset + lastDay.getDate()) / 7);
+            }
+
+            container.innerHTML = '';
+            const header = document.createElement('div');
+            header.className = 'garmin-grid-header';
+            const dayShort = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+            ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'].forEach((dayName, di) => {
+                const th = document.createElement('div');
+                th.className = 'garmin-th';
+                th.innerHTML = '<span class="d-full">' + dayName + '</span><span class="d-short">' + dayShort[di] + '</span>';
+                header.appendChild(th);
+            });
+            const thSum = document.createElement('div');
+            thSum.className = 'garmin-th-summary';
+            thSum.innerHTML = 'Результаты за<br>неделю';
+            header.appendChild(thSum);
+            container.appendChild(header);
+
+            const todayStr = fmtISO(new Date());
+            const selStr = fmtISO(selectedDate);
+
+            for (let w = 0; w < weeksCount; w++) {
+                const row = document.createElement('div');
+                row.className = 'garmin-week-row';
+
+                let weekSoulMins = 0;
+                let weekWorkMins = 0;
+                let weekNotesTotal = 0;
+
+                for (let d = 0; d < 7; d++) {
+                    const cellDate = addD(startGrid, w * 7 + d);
+                    const cellISO = fmtISO(cellDate);
+                    const cell = document.createElement('div');
+                    cell.className = 'garmin-day-cell';
+                    if (cellDate.getMonth() !== m && calViewMode === 'month') cell.classList.add('other-month');
+                    if (cellISO === todayStr) cell.classList.add('today-cell');
+                    if (cellISO === selStr) cell.classList.add('selected-cell');
+
+                    const numDiv = document.createElement('div');
+                    numDiv.className = 'garmin-day-num';
+                    numDiv.innerHTML = '<span>' + cellDate.getDate() + '</span>';
+                    cell.appendChild(numDiv);
+                    const plusBtn = document.createElement('button');
+                    plusBtn.type = 'button';
+                    plusBtn.className = 'cal-cell-add-btn';
+                    plusBtn.title = 'Добавить заметку на ' + cellDate.getDate() + ' ' + mGen[cellDate.getMonth()];
+                    plusBtn.textContent = '+';
+                    plusBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        selectedDate = cellDate;
+                        popupDateISO = null;
+                        render();
+                        openCalDayModal();
+                    };
+                    cell.appendChild(plusBtn);
+ const orthoInfo = getOrtho(cellDate);
+                    const isSundayOrFeast = (cellDate.getDay() === 0) || (orthoInfo.ev && orthoInfo.ev.length > 0);
+                    const isFastDay = orthoInfo.fast && orthoInfo.fast !== 'Поста нет';
+
+                    if (isSundayOrFeast && isFastDay) {
+                        cell.classList.add('cal-feast-fast-day');
+                    } else if (isSundayOrFeast) {
+                        cell.classList.add('cal-feast-day');
+                    } else if (isFastDay) {
+                        cell.classList.add('cal-fast-day');
+                    }
+
+                    // Вывод названия праздника и поста внутри ячейки
+                    if ((orthoInfo.ev && orthoInfo.ev.length > 0) || isFastDay) {
+                        const orthoBox = document.createElement('div');
+                        orthoBox.className = 'cal-cell-ortho';
+
+                        if (orthoInfo.ev && orthoInfo.ev.length > 0) {
+                            const fTxt = document.createElement('div');
+                            fTxt.className = 'cal-cell-feast-txt';
+                            fTxt.title = orthoInfo.ev.map(e => e.m).join('; ');
+                            fTxt.textContent = orthoInfo.ev[0].m;
+                            orthoBox.appendChild(fTxt);
+                        }
+
+                        if (isFastDay) {
+                            const fastTxt = document.createElement('div');
+                            fastTxt.className = 'cal-cell-fast-txt';
+                            fastTxt.textContent = orthoInfo.fast;
+                            orthoBox.appendChild(fastTxt);
+                        }
+
+                        cell.appendChild(orthoBox);
+                    }
+                    if (typeof timeLogs !== 'undefined' && typeof isTimeLogActiveOnDate === 'function') {
+                        timeLogs.forEach(t => {
+                            if (isTimeLogActiveOnDate(t, cellDate)) {
+                                const cObj = (typeof timeCategories !== 'undefined' ? timeCategories : []).find(x => x.id === t.catId);
+                                if (cObj && cObj.soul) weekSoulMins += Number(t.mins || 0);
+                                else weekWorkMins += Number(t.mins || 0);
+                            }
+                        });
+                    }
+
+                    let dayEvents = getNotesForDate(cellDate);
+                    if (filterVal === 'time') dayEvents = dayEvents.filter(e => e.isTimeSlot);
+                    if (filterVal === 'notes') dayEvents = dayEvents.filter(e => !e.isTimeSlot);
+                    weekNotesTotal += dayEvents.length;
+
+                   const circlesWrap = document.createElement('div');
+                    circlesWrap.className = 'garmin-circles-wrap';
+                     // Значок для каждого церковного праздника (как у молитв)
+                    if (orthoInfo.ev && orthoInfo.ev.length > 0) {
+                        orthoInfo.ev.forEach(feast => {
+                            const feastBadge = document.createElement('div');
+                            feastBadge.className = 'garmin-circle-badge';
+                            feastBadge.style.borderColor = '#dc2626';
+                            feastBadge.innerHTML =
+                                '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:22px;height:22px;object-fit:contain;">' +
+                                '<div class="garmin-circle-tooltip">' + feast.m + '</div>';
+                            circlesWrap.appendChild(feastBadge);
+                        });
+                    }
+                    const nowObj = new Date();
+                    const todayStart = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
+                    const cellStart = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
+                    const isTodayCell = (cellStart.getTime() === todayStart.getTime());
+                    const nowMins = nowObj.getHours() * 60 + nowObj.getMinutes();
+
+                    if (cellStart < todayStart) cell.classList.add('past-day');
+
+                    dayEvents.forEach(ev => {
+                        let icon = '📌';
+                        const badge = document.createElement('div');
+                        let cleanTip = ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, '');
+
+                        // Проверяем, прошло ли время этого события в сегодняшнем дне
+                        let isPastEvent = false;
+                        if (isTodayCell) {
+                            const timeMatches = ev.text.match(/(\d{1,2}):(\d{2})/g);
+                            if (timeMatches && timeMatches.length) {
+                                const lastTime = timeMatches[timeMatches.length - 1].split(':');
+                                const evEndMins = parseInt(lastTime[0], 10) * 60 + parseInt(lastTime[1], 10);
+                                if (evEndMins < nowMins) isPastEvent = true;
+                            }
+                        }
+
+                        if (ev.isTimeSlot) {
+                            if (ev.text.includes('Храм') || ev.text.includes('Литургия') || ev.text.includes('Служба') || ev.text.includes('⛪') || ev.text.includes('Молитв') || ev.text.includes('правило') || ev.text.includes('🙏')) {
+                                icon = '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:22px;height:22px;object-fit:contain;">';
+                            } else if (ev.text.includes('Помощь') || ev.text.includes('Благотвор')) {
+                                icon = '🤝';
+                            } else {
+                                icon = '💼';
+                            }
+                        } else if (ev.text.includes('🎯')) {
+                            icon = '🎯';
+                        } else if (ev.text.includes('🎂')) {
+                            icon = '🎂';
+                        }
+
+                        badge.className = 'garmin-circle-badge' + (isPastEvent ? ' past-badge' : '');
+                        if (isPastEvent) cleanTip += ' (прошедшее)';
+                        badge.innerHTML = icon + '<div class="garmin-circle-tooltip">' + cleanTip + '</div>';
+                        circlesWrap.appendChild(badge);
+                    });
+
+                    cell.appendChild(circlesWrap);
+
+                    if (dayEvents.length > 0) {
+                        const hoverCard = document.createElement('div');
+                        hoverCard.className = 'garmin-day-hover-card';
+                        hoverCard.innerHTML =
+                            '<div style="font-weight:700;margin-bottom:4px;color:#111827;">' + cellDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + '</div>' +
+                            dayEvents.map(ev => '<div style="padding:2px 0;border-top:1px solid #f1f5f9;">' + ev.text.replace(/^⏰\s*/, '') + '</div>').join('');
+                        cell.appendChild(hoverCard);
+                    }
+
+                    if (popupDateISO === cellISO) {
+                        const pop = document.createElement('div');
+                        pop.className = 'garmin-popup';
+                        pop.onclick = e => e.stopPropagation();
+                        pop.innerHTML =
+                            '<div class="garmin-popup-header"><span>Добавить</span><span style="cursor:pointer;font-size:16px;" onclick="popupDateISO=null;render();">×</span></div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'goal\')">🎯 Цель</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'temple\')">⛪ Храм / Молитва</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'work\')">💼 Занятие / Работа</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'note\')">📝 Примечание</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'bday\')">🎂 День рождения</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'health\')">❤️ Самочувствие / Вес</div>';
+                        cell.appendChild(pop);
+                    }
+
+                     cell.onclick = () => {
+                selectedDate = cellDate;
+                popupDateISO = null;
+                render();
+            };
+
+                    row.appendChild(cell);
+                }
+
+                const sumCell = document.createElement('div');
+                sumCell.className = 'garmin-week-summary';
+                const fmtHHMM = mins => {
+                    const h = String(Math.floor(mins / 60)).padStart(2, '0');
+                    const mm = String(mins % 60).padStart(2, '0');
+                    return h + ':' + mm;
+                };
+                sumCell.innerHTML =
+                    '<div><div class="garmin-sum-label">Храм и молитва:</div><div class="garmin-sum-val">' + fmtHHMM(weekSoulMins) + '</div></div>' +
+                    '<div><div class="garmin-sum-label">Труд и занятия:</div><div class="garmin-sum-val">' + fmtHHMM(weekWorkMins) + '</div></div>' +
+                    '<div><div class="garmin-sum-label">Событий в плане:</div><div class="garmin-sum-val">' + weekNotesTotal + '</div></div>';
+                row.appendChild(sumCell);
+
+                container.appendChild(row);
+            }
+        }
+ function openCalDayModal() {
+            const modal = document.getElementById('calDayModalOverlay');
+            if (modal) modal.style.display = 'flex';
+           if (typeof renderDetails === 'function') renderDetails();
+        }
+
+        function closeCalDayModal() {
+            const modal = document.getElementById('calDayModalOverlay');
+            if (modal) modal.style.display = 'none';
+        }
+         function renderDetails() {
+         if (!document.getElementById('selectedDateFull')) return;
+            const d = selectedDate, cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2)), o = getOrtho(d);
+            const elDate = document.getElementById('selectedDateFull');
+            const elWeek = document.getElementById('selectedWeekday');
+            const elFeast = document.getElementById('calFeastText');
+            const elFast = document.getElementById('calFastingBadge');
+            const nc = document.getElementById('calNotesList');
+
+            if (elDate) elDate.textContent = d.getDate() + ' ' + mGen[d.getMonth()] + ' ' + d.getFullYear() + ' г.';
+            if (elWeek) elWeek.textContent = wFull[d.getDay()] + ' (ст. ст.: ' + old.getDate() + ' ' + mGen[old.getMonth()] + ')';
+            if (elFeast) elFeast.innerHTML = o.ev.length ? o.ev.map(e => '<div style="margin-bottom:3px;">• ' + e.m + '</div>').join('') : 'Обычный день без великих праздников.';
+            if (elFast) elFast.textContent = o.fast;
+
+            if (!nc) return;
+            const ds = fmtISO(d), notes = getNotesForDate(d);
+            if (!notes.length) { nc.innerHTML = '<div style="font-size:13px; color:#6b7280;">На эту дату заметок нет.</div>'; return; }
+            nc.innerHTML = '';
+            notes.forEach(n => {
+                const isDone = (n.doneDates || []).includes(ds), row = document.createElement('div');
+                row.className = 'sin-row' + (isDone ? ' done' : '');
+                row.innerHTML = '<div>' + n.text + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span></div>';
+                const acts = document.createElement('div'); acts.className = 'sin-actions';
+                const b1 = document.createElement('button'); b1.className = 'btn'; b1.style.padding = '4px 8px'; b1.textContent = isDone ? '↩' : '✓'; b1.onclick = () => toggleNoteDone(n.id, ds);
+                const b2 = document.createElement('button'); b2.className = 'btn'; b2.style.padding = '4px 8px'; b2.textContent = '✕'; b2.onclick = () => deleteNote(n.id);
+                acts.append(b1, b2); row.appendChild(acts); nc.appendChild(row);
+            })
+        }
+
+        const orthodoxSinsCatalog = [
+            { passion: "Гордость", items: ["Самолюбие и эгоизм, превозношение над другими", "Осуждение ближних и пересуды", "Непослушание родителям, старшим и наставникам", "Упрямство, нежелание уступить и попросить прощения", "Самооправдание и неприятие критики", "Маловерие, ропот на Бога и судьбу"] },
+            { passion: "Тщеславие", items: ["Желание похвалы, лести и человеческой славы", "Хвастовство своими делами, умом или достатком", "Лицемерие и показное благочестие", "Обидчивость из-за задетого самолюбия"] },
+            { passion: "Гнев", items: ["Раздражительность, вспыльчивость и крик на близких", "Злопамятство и нежелание простить обиду", "Сквернословие, грубые и бранные слова", "Зависть к успехам и благополучию других", "Злорадство при чужой неудаче"] },
+            { passion: "Уныние", items: ["Лень и нерадение в молитве и домашних делах", "Пропуск утреннего и вечернего молитвенного правила", "Непосещение храма в воскресные и праздничные дни", "Празднословие, пустая болтовня и сплетни", "Чрезмерное залипание в телефон, соцсети и пустые развлечения"] },
+            { passion: "Печаль", items: ["Малодушие, отчаяние и потеря надежды на помощь Божию", "Чрезмерная скорбь о земных потерях", "Недовольство своей жизнью и постоянные жалобы"] },
+            { passion: "Сребролюбие", items: ["Жадность, скупость и нежелание подавать милостыню", "Привязанность к деньгам и вещам больше, чем к Богу", "Нечестность в делах, обман или присвоение чужого", "Невозвращение долгов вовремя"] },
+            { passion: "Чревоугодие", items: ["Объедение, лакомство и невоздержание в пище", "Нарушение постов (среды, пятницы и многодневных) без нужды", "Пристрастие к алкоголю или табаку", "Еда без молитвы до и после трапезы"] },
+            { passion: "Блуд", items: ["Нечистые помыслы, мечтания и вожделение", "Просмотр непристойного контента и разжигание страстей", "Блудные падения и неверность в мыслях или делах", "Скверные шутки и бесстыдные разговоры"] }
+        ];
+        let mySins = JSON.parse(localStorage.getItem('lifehub_my_sins') || '[]'), confSins = JSON.parse(localStorage.getItem('lifehub_conf_sins') || '[]');
+        function saveSinsData() { localStorage.setItem('lifehub_my_sins', JSON.stringify(mySins)); localStorage.setItem('lifehub_conf_sins', JSON.stringify(confSins)); updateSinsAnalytics(); }
+        function switchSinTab(tab) {
+            ['all', 'my', 'conf', 'rep'].forEach(t => {
+                document.getElementById('sinTab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? 'block' : 'none';
+                document.getElementById('tabBtn' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+            });
+            renderSinsModule();
+        }
+        function updateSinsAnalytics() {
+            document.getElementById('statMyCount').textContent = mySins.reduce((s, x) => s + (x.count || 1), 0);
+            document.getElementById('statConfCount').textContent = confSins.reduce((s, x) => s + (x.count || 1), 0);
+            const all = [...mySins, ...confSins];
+            if (!all.length) { document.getElementById('statTopPassion').textContent = 'Нет записей'; return; }
+            const freq = {}; all.forEach(s => { freq[s.passion] = (freq[s.passion] || 0) + (s.count || 1); });
+            const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+            document.getElementById('statTopPassion').textContent = top[0] + ' (' + top[1] + ' раз)';
+        }
+        function renderAllSins() {
+            const q = (document.getElementById('sinSearch').value || '').toLowerCase(), box = document.getElementById('allSinsContainer'); box.innerHTML = '';
+            orthodoxSinsCatalog.forEach(g => {
+                const fl = g.items.filter(it => it.toLowerCase().includes(q) || g.passion.toLowerCase().includes(q)); if (!fl.length) return;
+                const div = document.createElement('div'); div.className = 'passion-group'; div.innerHTML = '<div class="passion-title">' + g.passion + '</div>';
+                fl.forEach(text => {
+                    const row = document.createElement('div'); row.className = 'sin-row'; row.innerHTML = '<span>' + text + '</span>';
+                    const btn = document.createElement('button'); btn.className = 'btn-red'; btn.textContent = '+ В мои';
+                    btn.onclick = () => {
+                        const ex = mySins.find(s => s.text === text);
+                        if (ex) { ex.count = (ex.count || 1) + 1; ex.date = new Date().toLocaleDateString('ru-RU'); }
+                        else mySins.unshift({ id: Date.now() + Math.random(), text, passion: g.passion, count: 1, date: new Date().toLocaleDateString('ru-RU') });
+                        saveSinsData(); btn.textContent = '✓ Добавлено'; setTimeout(() => btn.textContent = '+ В мои', 900);
+                    };
+                    row.appendChild(btn); div.appendChild(row);
+                });
+                box.appendChild(div);
+            });
+        }
+        function addMySin() {
+            const inp = document.getElementById('mySinInput'), text = inp.value.trim(); if (!text) return;
+            mySins.unshift({ id: Date.now(), text, passion: document.getElementById('mySinPassion').value, count: 1, date: new Date().toLocaleDateString('ru-RU') });
+inp.value = ''; saveSinsData(); renderMySins();
+}
+function renderMySins() {
+const box = document.getElementById('mySinsContainer');
+if (!mySins.length) { box.innerHTML = 'Список пуст.'; return; }
+box.innerHTML = '';
+mySins.forEach((s, idx) => {
+const row = document.createElement('div'); row.className = 'sin-row';
+row.innerHTML = '' + s.text + 'Страсть: ' + s.passion + ' • Повторов: ' + (s.count || 1) + ' • Дата: ' + s.date + '';
+const acts = document.createElement('div'); acts.className = 'sin-actions';
+const b1 = document.createElement('button'); b1.className = 'btn'; b1.textContent = '+1'; b1.onclick = () => { s.count = (s.count || 1) + 1; saveSinsData(); renderMySins(); };
+const b2 = document.createElement('button'); b2.className = 'btn-green'; b2.textContent = '✝️ Исповедано'; b2.onclick = () => { confSins.unshift({ id: Date.now(), text: s.text, passion: s.passion, count: s.count || 1, date: new Date().toLocaleDateString('ru-RU') }); mySins.splice(idx, 1); saveSinsData(); renderMySins(); };
+const b3 = document.createElement('button'); b3.className = 'btn'; b3.textContent = '✕'; b3.onclick = () => { mySins.splice(idx, 1); saveSinsData(); renderMySins(); };
+acts.append(b1, b2, b3); row.appendChild(acts); box.appendChild(row);
+});
+}
+function addConfSinManual() {
+const inp = document.getElementById('confSinInput'), text = inp.value.trim(); if (!text) return;
+confSins.unshift({ id: Date.now(), text, passion: document.getElementById('confSinPassion').value, count: 1, date: new Date().toLocaleDateString('ru-RU') });
+inp.value = ''; saveSinsData(); renderConfSins();
+}
+function renderConfSins() {
+const box = document.getElementById('confSinsContainer');
+if (!confSins.length) { box.innerHTML = 'Пока нет исповеданных грехов.'; return; }
+box.innerHTML = '';
+confSins.forEach((s, idx) => {
+const row = document.createElement('div'); row.className = 'sin-row'; row.style.background = '#f0fdf4';
+row.innerHTML = '✓ ' + s.text + 'Страсть: ' + s.passion + ' • Раз: ' + (s.count || 1) + ' • Исповедано: ' + s.date + '';
+const b = document.createElement('button'); b.className = 'btn'; b.textContent = '✕'; b.onclick = () => { confSins.splice(idx, 1); saveSinsData(); renderConfSins(); };
+row.appendChild(b); box.appendChild(row);
+});
+}
+function renderRepSins() {
+const box = document.getElementById('repSinsContainer'), map = {};
+mySins.forEach(s => { const k = s.text.trim().toLowerCase(); if (!map[k]) map[k] = { text: s.text.trim(), passion: s.passion, my: 0, conf: 0 }; map[k].my += (s.count || 1); });
+confSins.forEach(s => { const k = s.text.trim().toLowerCase(); if (!map[k]) map[k] = { text: s.text.trim(), passion: s.passion, my: 0, conf: 0 }; map[k].conf += (s.count || 1); });
+const rep = Object.values(map).map(x => ({ ...x, total: x.my + x.conf })).filter(x => x.total > 1).sort((a, b) => b.total - a.total);
+if (!rep.length) { box.innerHTML = 'Повторяющихся грехов (2 и более раз) пока нет.'; return; }
+box.innerHTML = '';
+rep.forEach(it => {
+const row = document.createElement('div'); row.className = 'sin-row'; row.style.borderLeft = '4px solid #d97706';
+row.innerHTML = '' + it.text + 'Страсть: ' + it.passion + ' • К исповеди: ' + it.my + ' • Исповедано: ' + it.conf + 'Повторился: ' + it.total + ' раз(а)';
+box.appendChild(row);
+});
+}
+const defaultSinsCatalog = [
+            {"cat": "Грехи против Бога и веры", "title": "Маловерие, сомнения в бытии Божием и в истинах веры"},
+            {"cat": "Грехи против Бога и веры", "title": "Неверие, хула и ропот на Бога и на Промысл Божий"},
+            {"cat": "Грехи против Бога и веры", "title": "Упование только на себя и на людей, а не на помощь Божию; отчаяние в милости Божией"},
+            {"cat": "Грехи против Бога и веры", "title": "Суеверия: гадания, гороскопы, приметы, обращение к экстрасенсам, колдунам и гадалкам"},
+            {"cat": "Грехи против Бога и веры", "title": "Увлечение оккультизмом, магией, эзотерикой, участие в сектах и лжеучениях"},
+            {"cat": "Грехи против Бога и веры", "title": "Стыд исповедовать веру, малодушие, отступление от веры из страха или выгоды"},
+            {"cat": "Грехи против Бога и веры", "title": "Богохульство, кощунственные шутки о святыне, Церкви и священных предметах"},
+            {"cat": "Грехи против Бога и веры", "title": "Употребление имени Божия всуе, божба и клятвы"},
+            {"cat": "Грехи против Бога и веры", "title": "Неисполнение обетов, данных Богу"},
+            {"cat": "Грехи против Бога и веры", "title": "Искушение Бога: требование чудес и знамений, испытание Его воли"},
+            {"cat": "Грехи против Бога и веры", "title": "Идолопоклонство: когда вещи, деньги, карьера, люди или удовольствия становятся важнее Бога"},
+            {"cat": "Грехи против Бога и веры", "title": "Неблагодарность Богу за Его милости и дары"},
+            {"cat": "Молитва, храм и таинства", "title": "Оставление или небрежное исполнение утреннего и вечернего молитвенного правила"},
+            {"cat": "Молитва, храм и таинства", "title": "Рассеянность, спешка и невнимание на молитве"},
+            {"cat": "Молитва, храм и таинства", "title": "Молитва без усердия и сокрушения, по одной привычке"},
+            {"cat": "Молитва, храм и таинства", "title": "Пропуск воскресных и праздничных богослужений без уважительной причины"},
+            {"cat": "Молитва, храм и таинства", "title": "Опоздания, разговоры, суета и неблагоговение в храме"},
+            {"cat": "Молитва, храм и таинства", "title": "Редкое причащение или приступание к Чаше без должной подготовки"},
+            {"cat": "Молитва, храм и таинства", "title": "Нарушение евхаристического поста перед Причастием"},
+            {"cat": "Молитва, храм и таинства", "title": "Утаивание грехов на исповеди, исповедь по привычке, без раскаяния и решимости исправиться"},
+            {"cat": "Молитва, храм и таинства", "title": "Приступание к исповеди и Причастию без примирения с ближними"},
+            {"cat": "Молитва, храм и таинства", "title": "Нерадение о чтении Священного Писания и духовной литературы"},
+            {"cat": "Молитва, храм и таинства", "title": "Праздное и развлекательное проведение воскресных и праздничных дней"},
+            {"cat": "Молитва, храм и таинства", "title": "Непослушание Церкви и духовнику, осуждение священников и церковных людей"},
+            {"cat": "Молитва, храм и таинства", "title": "Стыд креститься и носить нательный крест"},
+            {"cat": "Посты и воздержание", "title": "Нарушение многодневных постов, а также среды и пятницы без нужды"},
+            {"cat": "Посты и воздержание", "title": "Чревоугодие, объедание, пристрастие к лакомствам, еда впрок и без меры"},
+            {"cat": "Посты и воздержание", "title": "Невоздержание в еде и питье, еда без молитвы и благодарения"},
+            {"cat": "Посты и воздержание", "title": "Пьянство, употребление алкоголя сверх меры"},
+            {"cat": "Посты и воздержание", "title": "Курение, наркотики и иные пагубные пристрастия"},
+            {"cat": "Посты и воздержание", "title": "Пристрастие к азартным играм, ставкам и лотереям"},
+            {"cat": "Посты и воздержание", "title": "Невоздержание в удовольствиях, любовь к комфорту, изнеженность"},
+            {"cat": "Гордость и тщеславие", "title": "Гордость, высокомерие, превозношение над ближними"},
+            {"cat": "Гордость и тщеславие", "title": "Самолюбие, эгоизм, самомнение, самооправдание"},
+            {"cat": "Гордость и тщеславие", "title": "Тщеславие, любовь к похвале, хвастовство своими делами, умом или достатком"},
+            {"cat": "Гордость и тщеславие", "title": "Желание быть первым, властолюбие, стремление командовать и поучать других"},
+            {"cat": "Гордость и тщеславие", "title": "Нежелание принять замечание и совет, упрямство"},
+            {"cat": "Гордость и тщеславие", "title": "Обидчивость, нежелание уступить и попросить прощения"},
+            {"cat": "Гордость и тщеславие", "title": "Лицемерие, показное благочестие, угодничество перед людьми"},
+            {"cat": "Гордость и тщеславие", "title": "Самовольство, непослушание старшим и начальству"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Раздражительность, вспыльчивость, гнев, крик на близких"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Злопамятство, затаённая обида, нежелание простить"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Ненависть, вражда, ссоры, мстительность"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Брань, проклятия и сквернословие, в том числе в адрес детей и близких"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Грубость, жестокость, рукоприкладство, причинение боли людям и животным"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Зависть к успехам и благополучию других, злорадство при их неудачах"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Пожелание зла другим"},
+            {"cat": "Гнев, злоба и немилосердие", "title": "Черствость, немилосердие, отказ помочь нуждающимся"},
+            {"cat": "Грехи языка", "title": "Осуждение ближних в мыслях и в словах"},
+            {"cat": "Грехи языка", "title": "Сплетни, пересуды, разглашение чужих тайн"},
+            {"cat": "Грехи языка", "title": "Клевета и наговор"},
+            {"cat": "Грехи языка", "title": "Ложь, обман, лукавство, преувеличения"},
+            {"cat": "Грехи языка", "title": "Празднословие и многословие, пустые споры"},
+            {"cat": "Грехи языка", "title": "Насмешки, издевательства над людьми, злые шутки"},
+            {"cat": "Грехи языка", "title": "Неисполнение обещаний и данного слова"},
+            {"cat": "Грехи языка", "title": "Лесть, двуличие"},
+            {"cat": "Грехи языка", "title": "Срамные слова и непристойные шутки"},
+            {"cat": "Уныние и лень", "title": "Уныние, малодушие, жалобы на жизнь и обстоятельства"},
+            {"cat": "Уныние и лень", "title": "Ропот на людей и на судьбу, нетерпение в скорбях и болезнях"},
+            {"cat": "Уныние и лень", "title": "Лень, праздность, нерадение о делах и обязанностях"},
+            {"cat": "Уныние и лень", "title": "Бесполезная трата времени: телевизор, интернет, игры, соцсети"},
+            {"cat": "Уныние и лень", "title": "Нерадивое отношение к работе, опоздания, необязательность"},
+            {"cat": "Уныние и лень", "title": "Беспечность о спасении души, откладывание покаяния"},
+            {"cat": "Уныние и лень", "title": "Чрезмерные тревоги и страхи, недоверие Промыслу Божию"},
+            {"cat": "Нечистота и плотские грехи", "title": "Нечистые помыслы, мечтания и сладострастные воспоминания"},
+            {"cat": "Нечистота и плотские грехи", "title": "Невоздержание взгляда, непристойные зрелища, изображения и порнография"},
+            {"cat": "Нечистота и плотские грехи", "title": "Блуд, внебрачное сожительство"},
+            {"cat": "Нечистота и плотские грехи", "title": "Нарушение супружеской верности, прелюбодеяние, в том числе в помыслах"},
+            {"cat": "Нечистота и плотские грехи", "title": "Рукоблудие и иные нечистые действия"},
+            {"cat": "Нечистота и плотские грехи", "title": "Нескромные одежда и поведение, соблазн других на грех"},
+            {"cat": "Нечистота и плотские грехи", "title": "Нарушение целомудрия и воздержания в браке в посты и в дни, положенные Церковью"},
+            {"cat": "Нечистота и плотские грехи", "title": "Соблазн ближних словом, примером или советом"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Сребролюбие, жадность, скупость"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Чрезмерная привязанность к вещам и имуществу, стяжательство"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Воровство, присвоение чужого, в том числе мелкое"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Обман в работе и торговле, неоплаченный труд, взятки"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Невозвращённые долги, неисполнение финансовых обязательств"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Расточительство, траты на прихоти и излишества"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Зависть к достатку, успехам и дарованиям других"},
+            {"cat": "Сребролюбие, зависть и корысть", "title": "Скупость на милостыню и на нужды Церкви, отказ в помощи нуждающимся"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Непочтение, грубость и неблагодарность к родителям"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Невнимание к старым и больным родителям, недостаток заботы о них"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Нерадение о детях и об их воспитании в вере, несправедливость и жестокость к ним"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Ссоры в семье, невнимание и холодность к супругу или супруге"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Невнимание к больным, одиноким, скорбящим, равнодушие к чужому горю"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Нежелание примириться, непрощение обид"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Нерадение о молитве за живых и усопших родных и близких"},
+            {"cat": "Грехи против родителей, семьи и ближних", "title": "Небрежность к памяти усопших, к могилам родных"},
+            {"cat": "Грехи против жизни и здоровья", "title": "Аборт, участие в нём или склонение к нему"},
+            {"cat": "Грехи против жизни и здоровья", "title": "Убийство, угрозы, нанесение вреда здоровью"},
+            {"cat": "Грехи против жизни и здоровья", "title": "Небрежение своим здоровьем, вредные привычки"},
+            {"cat": "Грехи против жизни и здоровья", "title": "Неоправданный риск для жизни, помыслы о самоубийстве"},
+            {"cat": "Грехи против жизни и здоровья", "title": "Отказ помочь человеку, находящемуся в опасности"},
+            {"cat": "Грехи против общества и дела", "title": "Нечестность на работе, нерадивое исполнение долга перед людьми"},
+            {"cat": "Грехи против общества и дела", "title": "Несправедливость к подчинённым, неоплата и притеснение работников"},
+            {"cat": "Грехи против общества и дела", "title": "Неповиновение законной власти, если это не противоречит совести и вере"},
+            {"cat": "Грехи против общества и дела", "title": "Небрежение общественным и чужим имуществом, порча чужой собственности"},
+            {"cat": "Грехи против общества и дела", "title": "Участие в несправедливых делах, лжесвидетельство, пособничество чужим грехам"}
+        ];
+
+        let mySinsList = JSON.parse(localStorage.getItem('lifehub_sins_v2') || '[]');
+
+        function saveMySins() {
+            localStorage.setItem('lifehub_sins_v2', JSON.stringify(mySinsList));
+            renderSinsModule();
+        }
+
+        function switchSinsView(mode) {
+            const pActive = document.getElementById('sinsPanelActive');
+            const pConf = document.getElementById('sinsPanelConfessed');
+            const pCat = document.getElementById('sinsPanelCatalog');
+
+            const bActive = document.getElementById('sinTabBtnActive');
+            const bConf = document.getElementById('sinTabBtnConfessed');
+            const bCat = document.getElementById('sinTabBtnCatalog');
+
+            if (pActive) pActive.style.display = (mode === 'active') ? 'block' : 'none';
+            if (pConf) pConf.style.display = (mode === 'confessed') ? 'block' : 'none';
+            if (pCat) pCat.style.display = (mode === 'catalog') ? 'block' : 'none';
+
+            if (bActive) {
+                bActive.style.background = (mode === 'active') ? '#e5e7eb' : '#fff';
+                bActive.style.fontWeight = (mode === 'active') ? '700' : '500';
+            }
+            if (bConf) {
+                bConf.style.background = (mode === 'confessed') ? '#e5e7eb' : '#fff';
+                bConf.style.fontWeight = (mode === 'confessed') ? '700' : '500';
+            }
+            if (bCat) {
+                bCat.style.background = (mode === 'catalog') ? '#e5e7eb' : '#fff';
+                bCat.style.fontWeight = (mode === 'catalog') ? '700' : '500';
+                bCat.textContent = (mode === 'catalog') ? '✕ Скрыть список грехов' : '📖 Список грехов';
+            }
+
+            if (typeof renderSinsModule === 'function') renderSinsModule();
+        }
+
+        // Кнопка «Список грехов»: нажатие открывает справочник, повторное закрывает его
+        function toggleSinsCatalog() {
+            const pCat = document.getElementById('sinsPanelCatalog');
+            const isOpen = !!pCat && pCat.style.display === 'block';
+            switchSinsView(isOpen ? 'active' : 'catalog');
+        }
+
+        function addSinToConfession(title, cat) {
+            if (!title) return;
+            mySinsList.unshift({
+                id: Date.now() + Math.random(),
+                title: title,
+                cat: cat || 'Личное',
+                status: 'active',
+                date: new Date().toLocaleDateString('ru-RU')
+            });
+            saveMySins();
+            switchSinsView('active');
+        }
+
+        function addCustomSin() {
+            const inp = document.getElementById('customSinInput');
+            const catSel = document.getElementById('customSinCat');
+            if (!inp || !inp.value.trim()) return;
+            addSinToConfession(inp.value.trim(), catSel ? catSel.value : 'Личное');
+            inp.value = '';
+        }
+
+        function markSinConfessed(id) {
+            const item = mySinsList.find(s => s.id === id);
+            if (item) {
+                item.status = 'confessed';
+                item.confessedDate = new Date().toLocaleDateString('ru-RU');
+                saveMySins();
+            }
+        }
+
+        function returnSinToActive(id) {
+            const item = mySinsList.find(s => s.id === id);
+            if (item) {
+                item.status = 'active';
+                saveMySins();
+            }
+        }
+
+        function deleteSinItem(id) {
+            mySinsList = mySinsList.filter(s => s.id !== id);
+            saveMySins();
+        }
+
+        const openSinGroups = new Set(); // какие группы справочника раскрыты (чтобы не сворачивались при добавлении)
+
+        function renderSinsModule() {
+            const activeItems = mySinsList.filter(s => s.status === 'active');
+            const confItems = mySinsList.filter(s => s.status === 'confessed');
+
+            const stAct = document.getElementById('statSinsActive');
+            const stConf = document.getElementById('statSinsConfessed');
+            if (stAct) stAct.textContent = activeItems.length;
+            if (stConf) stConf.textContent = confItems.length;
+
+            // 1. На исповедь
+            const activeBox = document.getElementById('activeSinsList');
+            if (activeBox) {
+                if (!activeItems.length) {
+                    activeBox.innerHTML = '<p style="color:#6b7280;font-size:13px;">Список на исповедь пуст. Впишите свой пункт выше или выберите из «📖 Справочник всех грехов» справа.</p>';
+                } else {
+                    activeBox.innerHTML = '';
+                    activeItems.forEach(s => {
+                        const row = document.createElement('div');
+                        row.className = 'sin-row';
+                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #f3f4f6;';
+                        row.innerHTML = '<div><strong>⚖️ ' + s.title + '</strong><div class="sin-meta">' + s.cat + ' • Записано: ' + s.date + '</div></div>';
+                        const acts = document.createElement('div');
+                        acts.className = 'sin-actions';
+
+                        const confBtn = document.createElement('button');
+                        confBtn.className = 'btn-green';
+                        confBtn.textContent = '✝️ Исповедано';
+                        confBtn.onclick = () => markSinConfessed(s.id);
+
+                        const delBtn = document.createElement('button');
+                        delBtn.className = 'btn';
+                        delBtn.textContent = '✕';
+                        delBtn.onclick = () => deleteSinItem(s.id);
+
+                        acts.append(confBtn, delBtn);
+                        row.appendChild(acts);
+                        activeBox.appendChild(row);
+                    });
+                }
+            }
+
+            // 2. Исповеданные
+            const confBox = document.getElementById('confessedSinsList');
+            if (confBox) {
+                if (!confItems.length) {
+                    confBox.innerHTML = '<p style="color:#6b7280;font-size:13px;">Пока нет исповеданных записей.</p>';
+                } else {
+                    confBox.innerHTML = '';
+                    confItems.forEach(s => {
+                        const row = document.createElement('div');
+                        row.className = 'sin-row';
+                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 8px; background:#f0fdf4; border-bottom:1px solid #dcfce7;';
+                        row.innerHTML = '<div><strong style="color:#16a34a;">✝️ ' + s.title + '</strong><div class="sin-meta">' + s.cat + ' • Исповедано: ' + (s.confessedDate || s.date) + '</div></div>';
+                        const acts = document.createElement('div');
+                        acts.className = 'sin-actions';
+
+                        const backBtn = document.createElement('button');
+                        backBtn.className = 'btn';
+                        backBtn.textContent = '↩ Вернуть';
+                        backBtn.onclick = () => returnSinToActive(s.id);
+
+                        const delBtn = document.createElement('button');
+                        delBtn.className = 'btn';
+                        delBtn.textContent = '✕';
+                        delBtn.onclick = () => deleteSinItem(s.id);
+
+                        acts.append(backBtn, delBtn);
+                        row.appendChild(acts);
+                        confBox.appendChild(row);
+                    });
+                }
+            }
+
+            // 3. Справочник всех грехов
+            const catBox = document.getElementById('sinsCatalogList');
+            if (catBox) {
+                catBox.innerHTML = '';
+                const groups = {};
+                defaultSinsCatalog.forEach(item => { (groups[item.cat] = groups[item.cat] || []).push(item); });
+                Object.keys(groups).forEach(cat => {
+                    const det = document.createElement('details');
+                    det.style.cssText = 'border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; padding:0 12px;';
+                    det.open = openSinGroups.has(cat);
+                    det.addEventListener('toggle', () => { if (det.open) openSinGroups.add(cat); else openSinGroups.delete(cat); });
+                    const sum = document.createElement('summary');
+                    sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px; color:#111827;';
+                    sum.textContent = cat + ' (' + groups[cat].length + ')';
+                    det.appendChild(sum);
+                    groups[cat].forEach(item => {
+                        const inList = activeItems.some(s => s.title === item.title);
+                        const row = document.createElement('div');
+                        row.className = 'sin-row';
+                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
+                        row.innerHTML = '<div style="font-size:13px; color:#1f2937;">' + item.title + '</div>';
+
+                        const btn = document.createElement('button');
+                        btn.className = inList ? 'btn' : 'garmin-btn-today';
+                        btn.style.flexShrink = '0';
+                        btn.textContent = inList ? '✓ В списке' : '+ На исповедь';
+                        btn.disabled = inList;
+                        btn.onclick = () => addSinToConfession(item.title, item.cat);
+
+                        row.appendChild(btn);
+                        det.appendChild(row);
+                    });
+                    catBox.appendChild(det);
+                });
+            }
+        }
+         let familyData = JSON.parse(localStorage.getItem('lifehub_family_tree') || 'null');
+        if (!familyData) {
+            familyData = {
+                selectedId: 'me',
+                people: {
+                    me: { id: 'me', name: 'Я (Корень древа)', birth: '', death: '', place: '', status: 'alive', note: 'Нажмите «Редактировать», чтобы вписать своё имя', fatherId: null, motherId: null, spouse: '', children: [] }
+                }
+            };
+        }
+
+        function saveFamilyData() {
+            localStorage.setItem('lifehub_family_tree', JSON.stringify(familyData));
+        }
+
+        function switchRelTab(tab) {
+            document.getElementById('rTabTree').style.display = (tab === 'tree') ? 'grid' : 'none';
+            document.getElementById('rTabList').style.display = (tab === 'list') ? 'block' : 'none';
+            document.getElementById('rTabBtnTree').classList.toggle('active', tab === 'tree');
+            document.getElementById('rTabBtnList').classList.toggle('active', tab === 'list');
+            if (tab === 'list') renderRelList();
+            else renderRelativesModule();
+        }
+
+        function addAncestor(childId, role) {
+            const label = role === 'father' ? 'отца' : 'мать';
+            const name = prompt('Введите ФИО ' + label + ':');
+            if (!name || !name.trim()) return;
+            const birth = prompt('Дата или год рождения (необязательно):') || '';
+            const status = confirm('Этот родственник здравствует?\nОК — Здравствует\nОтмена — Упокоился') ? 'alive' : 'deceased';
+            let death = '';
+            if (status === 'deceased') death = prompt('Дата или год смерти (необязательно):') || '';
+            const newId = 'p_' + Date.now() + Math.floor(Math.random() * 100);
+            familyData.people[newId] = { id: newId, name: name.trim(), birth: birth.trim(), death: death.trim(), place: '', status, note: '', fatherId: null, motherId: null, spouse: '', children: [childId] };
+            if (role === 'father') familyData.people[childId].fatherId = newId;
+            else familyData.people[childId].motherId = newId;
+            familyData.selectedId = newId;
+            saveFamilyData();
+            renderRelativesModule();
+        }
+
+        function editPerson(id) {
+            const p = familyData.people[id];
+            if (!p) return;
+            const name = prompt('ФИО:', p.name);
+            if (name && name.trim()) p.name = name.trim();
+            p.birth = (prompt('Дата / год рождения:', p.birth || '') || '').trim();
+            const isAlive = confirm('Здравствует?\nОК — Здравствует\nОтмена — Упокоился');
+            p.status = isAlive ? 'alive' : 'deceased';
+            p.death = isAlive ? '' : (prompt('Дата / год смерти:', p.death || '') || '').trim();
+            p.place = (prompt('Место рождения / проживания:', p.place || '') || '').trim();
+            p.spouse = (prompt('Супруг / Супруга:', p.spouse || '') || '').trim();
+            p.note = (prompt('Заметка (именины, профессия, память):', p.note || '') || '').trim();
+            saveFamilyData();
+            renderRelativesModule();
+        }
+
+        function addChildToPerson(parentId) {
+            const p = familyData.people[parentId];
+            if (!p) return;
+            const name = prompt('Введите ФИО ребёнка (или брата/сестры):');
+            if (!name || !name.trim()) return;
+            const birth = (prompt('Дата / год рождения (необязательно):') || '').trim();
+            p.children = p.children || [];
+            p.children.push({ id: 'c_' + Date.now(), name: name.trim(), birth });
+            saveFamilyData();
+            renderRelativesModule();
+        }
+
+        function deleteAncestor(id) {
+            if (id === 'me') { alert('Корневую карточку удалить нельзя — её можно только отредактировать.'); return; }
+            if (!confirm('Удалить эту карточку из древа?')) return;
+            Object.values(familyData.people).forEach(p => {
+                if (p.fatherId === id) p.fatherId = null;
+                if (p.motherId === id) p.motherId = null;
+            });
+            delete familyData.people[id];
+            familyData.selectedId = 'me';
+            saveFamilyData();
+            renderRelativesModule();
+        }
+
+        function renderProfileSidebar() {
+            const box = document.getElementById('relProfileBox');
+            const p = familyData.people[familyData.selectedId] || familyData.people.me;
+            const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '👤';
+            const statusBadge = p.status === 'alive'
+                ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🌿 Здравствует</span>'
+                : '<span style="background:#f1f5f9;color:#475569;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🕯️ Упокоился</span>';
+
+            let childrenHtml = '';
+            if (p.children && p.children.length) {
+                childrenHtml = '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div class="orthodox-label">Дети / Близкие</div>' +
+                    p.children.map(c => '<div style="font-size:13px;padding:4px 0;">• <strong>' + c.name + '</strong>' + (c.birth ? ' (' + c.birth + ')' : '') + '</div>').join('') + '</div>';
+            }
+
+            box.innerHTML =
+                '<div class="profile-avatar">' + initials + '</div>' +
+                '<div style="font-size:18px;font-weight:800;margin-bottom:6px;">' + p.name + '</div>' +
+                '<div style="margin-bottom:10px;">' + statusBadge + '</div>' +
+                (p.birth ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">★ Рождение: <strong>' + p.birth + '</strong></div>' : '') +
+                (p.death ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">✝ Упокоение: <strong>' + p.death + '</strong></div>' : '') +
+                (p.place ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">📍 Место: ' + p.place + '</div>' : '') +
+                (p.spouse ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">💍 Супруг(а): ' + p.spouse + '</div>' : '') +
+                (p.note ? '<div style="font-size:13px;background:var(--bg-main);padding:8px 10px;border-radius:8px;margin-top:8px;">' + p.note + '</div>' : '') +
+                childrenHtml +
+                '<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">' +
+                    '<button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="editPerson(\'' + p.id + '\')">✏️ Редактировать данные</button>' +
+                    '<button class="btn" onclick="addChildToPerson(\'' + p.id + '\')">+ Добавить ребёнка / брата / сестру</button>' +
+                    (p.id !== 'me' ? '<button class="btn" style="color:#dc2626;" onclick="deleteAncestor(\'' + p.id + '\')">🗑 Удалить карточку</button>' : '') +
+                '</div>';
+        }
+
+        function renderPersonNode(personId, roleLabel, parentChildId, roleType) {
+            if (!personId || !familyData.people[personId]) {
+                const btn = document.createElement('button');
+                btn.className = 'add-ancestor-btn';
+                btn.textContent = roleType === 'father' ? '+ Добавить отца' : '+ Добавить мать';
+                btn.onclick = () => addAncestor(parentChildId, roleType);
+                return btn;
+            }
+            const p = familyData.people[personId];
+            const card = document.createElement('div');
+            card.className = 'person-card ' + p.status + (familyData.selectedId === p.id ? ' selected' : '');
+            const dates = [p.birth ? '★ ' + p.birth : '', p.death ? '✝ ' + p.death : ''].filter(Boolean).join(' • ');
+            card.innerHTML =
+                '<div class="person-role">' + roleLabel + '</div>' +
+                '<div class="person-name">' + p.name + '</div>' +
+                (dates ? '<div class="person-dates">' + dates + '</div>' : '');
+            card.onclick = () => {
+                familyData.selectedId = p.id;
+                saveFamilyData();
+                renderRelativesModule();
+            };
+            return card;
+        }
+
+        function renderTreeCanvas() {
+            const canvas = document.getElementById('treeCanvas');
+            canvas.innerHTML = '';
+            const me = familyData.people.me;
+            const f = me.fatherId ? familyData.people[me.fatherId] : null;
+            const m = me.motherId ? familyData.people[me.motherId] : null;
+
+            const ff = f && f.fatherId ? familyData.people[f.fatherId] : null;
+            const fm = f && f.motherId ? familyData.people[f.motherId] : null;
+            const mf = m && m.fatherId ? familyData.people[m.fatherId] : null;
+            const mm = m && m.motherId ? familyData.people[m.motherId] : null;
+
+            const col1 = document.createElement('div');
+            col1.className = 'tree-col';
+            col1.innerHTML = '<div class="tree-col-title">1 поколение</div>';
+            col1.appendChild(renderPersonNode('me', 'Корень древа', null, ''));
+
+            const col2 = document.createElement('div');
+            col2.className = 'tree-col';
+            col2.innerHTML = '<div class="tree-col-title">Родители</div>';
+            col2.appendChild(renderPersonNode(me.fatherId, 'Отец', 'me', 'father'));
+            col2.appendChild(renderPersonNode(me.motherId, 'Мать', 'me', 'mother'));
+
+            const col3 = document.createElement('div');
+            col3.className = 'tree-col';
+            col3.innerHTML = '<div class="tree-col-title">Дедушки и бабушки</div>';
+            if (f) {
+                col3.appendChild(renderPersonNode(f.fatherId, 'Дедушка (по отцу)', f.id, 'father'));
+                col3.appendChild(renderPersonNode(f.motherId, 'Бабушка (по отцу)', f.id, 'mother'));
+}
+if (m) {
+col3.appendChild(renderPersonNode(m.fatherId, 'Дедушка (по матери)', m.id, 'father'));
+col3.appendChild(renderPersonNode(m.motherId, 'Бабушка (по матери)', m.id, 'mother'));
+}
+if (!f && !m) {
+                col3.innerHTML += '<div style="font-size:12px;color:var(--text-secondary);text-align:center;">Сначала добавьте<br>отца или мать</div>';
+            }
+
+            const col4 = document.createElement('div');
+            col4.className = 'tree-col';
+            col4.innerHTML = '<div class="tree-col-title">Прадедушки и прабабушки</div>';
+             [
+[ff, 'по дедушке (отца)'],
+[fm, 'по бабушке (отца)'],
+[mf, 'по дедушке (матери)'],
+[mm, 'по бабушке (матери)']
+].forEach(([gp, side]) => {
+if (gp) {
+col4.appendChild(renderPersonNode(gp.fatherId, 'Прадед (' + side + ')', gp.id, 'father'));
+col4.appendChild(renderPersonNode(gp.motherId, 'Прабабушка (' + side + ')', gp.id, 'mother'));
+}
+});
+canvas.append(col1, col2, col3);
+if (ff || fm || mf || mm) canvas.appendChild(col4);
+}
+function renderRelList() {
+const q = (document.getElementById('relSearch').value || '').toLowerCase();
+const box = document.getElementById('allRelContainer');
+const list = Object.values(familyData.people).filter(p =>
+p.name.toLowerCase().includes(q) || (p.note || '').toLowerCase().includes(q) || (p.place || '').toLowerCase().includes(q)
+);
+if (!list.length) { box.innerHTML = 'Никого не найдено.'; return; }
+box.innerHTML = '';
+list.forEach(p => {
+const row = document.createElement('div');
+row.className = 'sin-row';
+const statusTxt = p.status === 'alive' ? '🌿 Здравствует' : '🕯️ Упокоился';
+row.innerHTML = '' + p.name + ' ' + statusTxt + '' +
+'' + [p.birth ? 'Род.: ' + p.birth : '', p.death ? 'Упок.: ' + p.death : '', p.place ? 'Место: ' + p.place : '', p.note].filter(Boolean).join(' • ') + '';
+const btn = document.createElement('button');
+btn.className = 'btn';
+btn.textContent = 'Открыть в древе';
+btn.onclick = () => { familyData.selectedId = p.id; saveFamilyData(); switchRelTab('tree'); };
+row.appendChild(btn);
+box.appendChild(row);
+});
+}
+function renderRelativesModule() {
+renderProfileSidebar();
+renderTreeCanvas();
+}
+
+let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '[]');
+        let tithePayments = JSON.parse(localStorage.getItem('lifehub_tithe_payments') || '[]');
+        let titheSelectedYear = new Date().getFullYear();
+
+        function saveTitheData() {
+            localStorage.setItem('lifehub_tithe_incomes', JSON.stringify(titheIncomes));
+            localStorage.setItem('lifehub_tithe_payments', JSON.stringify(tithePayments));
+            updateTitheStats();
+        }
+
+        function fmtMoney(num) {
+            return Number(num || 0).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₴';
+        }
+
+        function switchTitheTab(tab) {
+            ['month', 'year', 'calc'].forEach(t => {
+                const cap = t.charAt(0).toUpperCase() + t.slice(1);
+                document.getElementById('tTab' + cap).style.display = (t === tab) ? 'block' : 'none';
+                document.getElementById('tTabBtn' + cap).classList.toggle('active', t === tab);
+            });
+            renderTitheModule();
+        }
+
+        function updateTitheStats() {
+            const totalEarned = titheIncomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+            const totalDue = totalEarned * 0.10;
+            const totalPaid = tithePayments.reduce((s, x) => s + Number(x.amount || 0), 0);
+            const left = Math.max(0, totalDue - totalPaid);
+
+            document.getElementById('statTitheDue').textContent = fmtMoney(totalDue);
+            document.getElementById('statTithePaid').textContent = fmtMoney(totalPaid);
+            document.getElementById('statTitheLeft').textContent = fmtMoney(left);
+        }
+
+        function addTitheIncome() {
+            const picker = document.getElementById('titheMonthPicker');
+            const ym = picker.value || fmtISO(new Date()).slice(0, 7);
+            const amt = parseFloat(document.getElementById('titheIncomeAmount').value);
+            if (!amt || amt <= 0) return;
+            const note = document.getElementById('titheIncomeNote').value.trim() || 'Доход';
+
+            titheIncomes.unshift({ id: Date.now(), ym, amount: amt, note, date: new Date().toLocaleDateString('ru-RU') });
+            document.getElementById('titheIncomeAmount').value = '';
+            document.getElementById('titheIncomeNote').value = '';
+            saveTitheData();
+            renderTitheMonth();
+        }
+
+        function addTithePayment() {
+            const amt = parseFloat(document.getElementById('tithePayAmount').value);
+            if (!amt || amt <= 0) return;
+            const note = document.getElementById('tithePayNote').value.trim() || 'На храм / милостыню';
+
+            tithePayments.unshift({ id: Date.now(), amount: amt, note, date: new Date().toLocaleDateString('ru-RU') });
+            document.getElementById('tithePayAmount').value = '';
+            document.getElementById('tithePayNote').value = '';
+            saveTitheData();
+            renderTitheMonth();
+        }
+
+        function renderTitheMonth() {
+            const picker = document.getElementById('titheMonthPicker');
+            if (!picker.value) picker.value = fmtISO(new Date()).slice(0, 7);
+            const ym = picker.value;
+
+            const list = titheIncomes.filter(x => x.ym === ym);
+            const earned = list.reduce((s, x) => s + Number(x.amount || 0), 0);
+            document.getElementById('monthTotalEarned').textContent = fmtMoney(earned);
+            document.getElementById('monthTotalTithe').textContent = fmtMoney(earned * 0.10);
+
+            const box = document.getElementById('titheMonthList');
+            if (!list.length) {
+                box.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">За выбранный месяц доходов ещё не вписано.</p>';
+            } else {
+                box.innerHTML = '';
+                list.forEach(item => {
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.innerHTML = '<div><strong>' + item.note + '</strong> — ' + fmtMoney(item.amount) +
+                        '<div class="sin-meta">Десятина (10%): <strong style="color:var(--orthodox);">' + fmtMoney(item.amount * 0.10) + '</strong> • Дата: ' + item.date + '</div></div>';
+                    const del = document.createElement('button');
+                    del.className = 'btn';
+                    del.textContent = '✕';
+                    del.onclick = () => { titheIncomes = titheIncomes.filter(x => x.id !== item.id); saveTitheData(); renderTitheMonth(); };
+                    row.appendChild(del);
+                    box.appendChild(row);
+                });
+            }
+
+            const pBox = document.getElementById('tithePaymentsList');
+            if (!tithePayments.length) {
+                pBox.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">Отданных сумм пока нет.</p>';
+            } else {
+                pBox.innerHTML = '';
+                tithePayments.slice(0, 10).forEach(p => {
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.style.background = '#f0fdf4';
+                    row.innerHTML = '<div><span style="color:#16a34a;font-weight:700;">✓ </span><strong>' + p.note + '</strong> — ' + fmtMoney(p.amount) +
+                        '<div class="sin-meta">Дата отдачи: ' + p.date + '</div></div>';
+                    const del = document.createElement('button');
+                    del.className = 'btn';
+                    del.textContent = '✕';
+                    del.onclick = () => { tithePayments = tithePayments.filter(x => x.id !== p.id); saveTitheData(); renderTitheMonth(); };
+                    row.appendChild(del);
+                    pBox.appendChild(row);
+                });
+            }
+        }
+
+        function changeTitheYear(delta) {
+            titheSelectedYear += delta;
+            renderTitheYear();
+        }
+
+        function renderTitheYear() {
+            document.getElementById('titheYearLabel').textContent = titheSelectedYear + ' год';
+            const yearPrefix = String(titheSelectedYear);
+            const yList = titheIncomes.filter(x => x.ym.startsWith(yearPrefix));
+            const yEarned = yList.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+            document.getElementById('yearTotalEarned').textContent = fmtMoney(yEarned);
+            document.getElementById('yearTotalTithe').textContent = fmtMoney(yEarned * 0.10);
+
+            const grid = document.getElementById('titheYearGrid');
+            grid.innerHTML = '';
+            for (let m = 0; m < 12; m++) {
+                const ym = yearPrefix + '-' + String(m + 1).padStart(2, '0');
+                const mEarned = yList.filter(x => x.ym === ym).reduce((s, x) => s + Number(x.amount || 0), 0);
+                const row = document.createElement('div');
+                row.className = 'sin-row';
+                row.style.opacity = mEarned > 0 ? '1' : '0.6';
+                row.innerHTML = '<div><strong>' + mNom[m] + '</strong></div>' +
+                    '<div style="font-size:13px;">Доход: <strong>' + fmtMoney(mEarned) + '</strong> • Десятина (10%): <strong style="color:var(--orthodox);">' + fmtMoney(mEarned * 0.10) + '</strong></div>';
+                grid.appendChild(row);
+            }
+        }
+
+        function runTitheCalc() {
+            const val = parseFloat(document.getElementById('titheCalcInput').value) || 0;
+            document.getElementById('calc10').textContent = fmtMoney(val * 0.10);
+            document.getElementById('calc5').textContent = fmtMoney(val * 0.05);
+            document.getElementById('calc15').textContent = fmtMoney(val * 0.15);
+            document.getElementById('calc20').textContent = fmtMoney(val * 0.20);
+        }
+
+        function saveCalcToCurrentMonth() {
+            const val = parseFloat(document.getElementById('titheCalcInput').value);
+            if (!val || val <= 0) return;
+            const ym = fmtISO(new Date()).slice(0, 7);
+            titheIncomes.unshift({ id: Date.now(), ym, amount: val, note: 'Из калькулятора', date: new Date().toLocaleDateString('ru-RU') });
+            document.getElementById('titheCalcInput').value = '';
+            runTitheCalc();
+            saveTitheData();
+            switchTitheTab('month');
+        }
+
+        function renderTitheModule() {
+            updateTitheStats();
+            renderTitheMonth();
+            renderTitheYear();
+            runTitheCalc();
+        }
+
+const timeCategories = [
+            { id: 'temple', label: 'Храм', icon: '⛪', color: '#b91c1c', soul: true },
+            { id: 'work', label: 'Работа', icon: '💼', color: '#1d4ed8', soul: false },
+            { id: 'home', label: 'Домашняя работа', icon: '🏠', color: '#0f766e', soul: false },
+            { id: 'help', label: 'Помощь ближнему', icon: '🤝', color: '#16a34a', soul: true },
+            { id: 'rest', label: 'Отдых', icon: '🌿', color: '#059669', soul: false },
+            { id: 'fun', label: 'Развлечения', icon: '🎮', color: '#d97706', soul: false },
+            { id: 'prayer', label: 'Молитва и чтение', icon: '🙏', color: '#7c3aed', soul: true },
+            { id: 'sleep', label: 'Сон', icon: '😴', color: '#475569', soul: false }
+        ];
+
+        let timeLogs = JSON.parse(localStorage.getItem('lifehub_time_logs') || '[]');
+        function ensureDefaultSpiritualSchedule() {
+            if (localStorage.getItem('lifehub_default_schedule_v1')) return;
+            const defaults = [
+                {
+                    id: 1001,
+                    catId: 'temple',
+                    startDate: '2026-01-01',
+                    month: 1,
+                    day: 1,
+                    dow: 0, // Воскресенье
+                    from: '08:00',
+                    to: '10:30',
+                    mins: 150,
+                    repeat: 'weekly',
+                    note: 'Воскресная служба в храме'
+                }
+            ];
+            timeLogs = [...defaults, ...timeLogs];
+            localStorage.setItem('lifehub_time_logs', JSON.stringify(timeLogs));
+            localStorage.setItem('lifehub_default_schedule_v1', '1');
+        }
+        ensureDefaultSpiritualSchedule();
+        // Разовая очистка: убираем стартовые «Утренние/Вечерние молитвы» (id 1002 и 1003), которые уже сохранились в браузере
+        (function removeDefaultPrayerSlots() {
+            const FLAG = 'lifehub_default_prayers_removed_v1';
+            try {
+                if (localStorage.getItem(FLAG)) return;
+                timeLogs = timeLogs.filter(t => t.id !== 1002 && t.id !== 1003);
+                localStorage.setItem('lifehub_time_logs', JSON.stringify(timeLogs));
+                localStorage.setItem(FLAG, '1');
+            } catch (e) { console.error(e); }
+        })();
+        let selectedTimeCat = null;
+        let editingTimeId = null;
+        let timePeriod = 'day';
+
+        function saveTimeLogs() {
+            localStorage.setItem('lifehub_time_logs', JSON.stringify(timeLogs));
+            if (typeof render === 'function') render();
+            if (typeof renderDetails === 'function') renderDetails();
+            if (typeof updateCenterClock === 'function') updateCenterClock();
+        }
+
+        function calcIntervalMins(fromStr, toStr) {
+            if (!fromStr || !toStr) return 0;
+            const [fh, fm] = fromStr.split(':').map(Number);
+            const [th, tm] = toStr.split(':').map(Number);
+            let diff = (th * 60 + tm) - (fh * 60 + fm);
+            if (diff < 0) diff += 24 * 60; // если переход через полночь (например, сон 23:00 - 07:00)
+            return diff;
+        }
+
+        function fmtDuration(totalMins) {
+            const m = Math.round(totalMins || 0);
+            return Math.floor(m / 60) + ' ч ' + (m % 60) + ' мин';
+        }
+
+        function previewSlotDuration() {
+            const mins = calcIntervalMins(document.getElementById('timeSlotFrom').value, document.getElementById('timeSlotTo').value);
+            document.getElementById('timeSlotDurationBadge').textContent = '= ' + fmtDuration(mins);
+        }
+
+        function openTimeEditorForCat(catId, editItem = null) {
+            selectedTimeCat = catId;
+            editingTimeId = editItem ? editItem.id : null;
+            const cat = timeCategories.find(c => c.id === catId) || timeCategories[0];
+
+            document.getElementById('timeSlotEditor').style.display = 'block';
+            document.getElementById('timeEditorTitle').textContent = cat.icon + ' ' + cat.label + (editItem ? ' — редактирование интервала' : ' — укажите время');
+            document.getElementById('timeSlotDate').value = editItem ? editItem.startDate : fmtISO(new Date());
+            document.getElementById('timeSlotFrom').value = editItem ? editItem.from : '08:00';
+            document.getElementById('timeSlotTo').value = editItem ? editItem.to : '10:00';
+            document.getElementById('timeSlotRepeat').value = editItem ? (editItem.repeat || 'once') : 'once';
+            document.getElementById('timeSlotNote').value = editItem ? (editItem.note || '') : '';
+            document.getElementById('timeSlotSaveBtn').textContent = editItem ? '💾 Сохранить изменения' : '✓ Зафиксировать в расписании и календаре';
+
+            previewSlotDuration();
+            renderTimeCatButtons();
+        }
+
+        function closeTimeEditor() {
+            document.getElementById('timeSlotEditor').style.display = 'none';
+            selectedTimeCat = null;
+            editingTimeId = null;
+            renderTimeCatButtons();
+        }
+
+        function renderTimeCatButtons() {
+            const box = document.getElementById('timeCatButtons');
+            box.innerHTML = '';
+            timeCategories.forEach(c => {
+                const btn = document.createElement('button');
+                const isAct = c.id === selectedTimeCat;
+                btn.className = 'btn';
+                btn.style.cssText = isAct
+                    ? 'background:' + c.color + ';color:#fff;border-color:' + c.color + ';font-weight:700;'
+                    : 'background:#fff;color:var(--text-primary);';
+                btn.textContent = c.icon + ' ' + c.label;
+                btn.onclick = () => openTimeEditorForCat(c.id);
+                box.appendChild(btn);
+            });
+        }
+
+        function saveTimeSlot() {
+            const startDate = document.getElementById('timeSlotDate').value || fmtISO(new Date());
+            const from = document.getElementById('timeSlotFrom').value;
+            const to = document.getElementById('timeSlotTo').value;
+            const mins = calcIntervalMins(from, to);
+            if (mins <= 0) { alert('Укажите корректное время «Со скольки» и «До скольки».'); return; }
+
+            const [y, m, d] = startDate.split('-').map(Number);
+            const dtObj = new Date(y, m - 1, d);
+            const repeat = document.getElementById('timeSlotRepeat').value;
+            const note = document.getElementById('timeSlotNote').value.trim();
+
+            const record = {
+                id: editingTimeId || Date.now(),
+                catId: selectedTimeCat || 'temple',
+                startDate,
+                month: m,
+                day: d,
+                dow: dtObj.getDay(),
+                from,
+                to,
+                mins,
+                repeat,
+                note
+            };
+
+            if (editingTimeId) {
+                const idx = timeLogs.findIndex(x => x.id === editingTimeId);
+                if (idx !== -1) timeLogs[idx] = record;
+            } else {
+                timeLogs.unshift(record);
+            }
+
+            saveTimeLogs();
+            closeTimeEditor();
+            renderTimeModule();
+        }
+
+        function setTimePeriod(p) {
+            timePeriod = p;
+            ['day', 'week', 'month'].forEach(k => {
+                const cap = k.charAt(0).toUpperCase() + k.slice(1);
+                document.getElementById('tmPeriod' + cap).classList.toggle('active', k === p);
+            });
+            renderTimeModule();
+        }
+
+         function isTimeLogActiveOnDate(t, dateObj) {
+            const ds = fmtISO(dateObj);
+            if (t.startDate && ds < t.startDate) return false;
+            const rep = t.repeat || 'once';
+            if (rep === 'once') return t.startDate === ds;
+            if (rep === 'daily') return true;
+            if (rep === 'mon_sat') return dateObj.getDay() !== 0;
+            if (rep === 'weekly') return t.dow === dateObj.getDay();
+            if (rep === 'monthly') return t.day === dateObj.getDate();
+            if (rep === 'yearly') return t.month === (dateObj.getMonth() + 1) && t.day === dateObj.getDate();
+            return false;
+        }
+
+        function getPeriodOccurrences() {
+            const today = strip(new Date());
+            const daysCount = timePeriod === 'day' ? 1 : (timePeriod === 'week' ? 7 : 30);
+            const occ = [];
+            for (let i = 0; i < daysCount; i++) {
+                const d = addD(today, -i);
+                timeLogs.forEach(t => {
+                    if (isTimeLogActiveOnDate(t, d)) {
+                        occ.push({ ...t, occDate: fmtISO(d) });
+                    }
+                });
+            }
+            return occ;
+        }
+
+        function renderTimeModule() {
+            renderTimeCatButtons();
+            const today = strip(new Date());
+            const todayOcc = timeLogs.filter(t => isTimeLogActiveOnDate(t, today));
+            document.getElementById('statTimeToday').textContent = fmtDuration(todayOcc.reduce((s, x) => s + Number(x.mins || 0), 0));
+
+            const periodOcc = getPeriodOccurrences();
+            const totalMins = periodOcc.reduce((s, x) => s + Number(x.mins || 0), 0);
+            const soulMins = periodOcc.filter(x => {
+                const c = timeCategories.find(cat => cat.id === x.catId);
+                return c && c.soul;
+            }).reduce((s, x) => s + Number(x.mins || 0), 0);
+            document.getElementById('statTimeSoul').textContent = fmtDuration(soulMins);
+
+            const breakdownBox = document.getElementById('timeBreakdownContainer');
+            breakdownBox.innerHTML = '';
+            let topCat = { label: '—', mins: 0 };
+
+            timeCategories.forEach(c => {
+                const catMins = periodOcc.filter(x => x.catId === c.id).reduce((s, x) => s + Number(x.mins || 0), 0);
+                if (catMins > topCat.mins) topCat = { label: c.icon + ' ' + c.label, mins: catMins };
+                const pct = totalMins > 0 ? Math.round((catMins / totalMins) * 100) : 0;
+
+                const row = document.createElement('div');
+                row.style.marginBottom = '10px';
+                row.innerHTML =
+                    '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">' +
+                        '<span><strong>' + c.icon + ' ' + c.label + '</strong></span>' +
+                        '<span>' + fmtDuration(catMins) + ' (' + pct + '%)</span>' +
+                    '</div>' +
+                    '<div style="height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;">' +
+                        '<div style="height:100%;width:' + pct + '%;background:' + c.color + ';transition:width 0.3s;"></div>' +
+                    '</div>';
+                breakdownBox.appendChild(row);
+            });
+
+            document.getElementById('statTimeTop').textContent = topCat.mins > 0 ? topCat.label : '—';
+
+            const logsBox = document.getElementById('timeLogsContainer');
+            if (!timeLogs.length) {
+                logsBox.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">Нажмите на любую кнопку выше (например, «⛪ Храм»), чтобы задать время и зафиксировать в календаре.</p>';
+                return;
+            }
+            logsBox.innerHTML = '';
+            timeLogs.forEach(item => {
+                const c = timeCategories.find(cat => cat.id === item.catId) || { icon: '⏳', label: 'Сфера' };
+                const row = document.createElement('div');
+                row.className = 'sin-row';
+                row.innerHTML = '<div><strong>' + c.icon + ' ' + c.label + '</strong> • ' + item.from + ' – ' + item.to + ' (' + fmtDuration(item.mins) + ')' +
+                    '<div class="sin-meta">Дата старта: ' + item.startDate + ' • Повтор: <strong>' + (repeatLabels[item.repeat || 'once']) + '</strong>' + (item.note ? ' • ' + item.note : '') + '</div></div>';
+
+                const acts = document.createElement('div');
+                acts.className = 'sin-actions';
+
+                const editBtn = document.createElement('button');
+                editBtn.className = 'btn';
+                editBtn.textContent = '✏️ Изменить';
+                editBtn.onclick = () => openTimeEditorForCat(item.catId, item);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn';
+                delBtn.textContent = '✕';
+                delBtn.onclick = () => { timeLogs = timeLogs.filter(x => x.id !== item.id); saveTimeLogs(); renderTimeModule(); };
+
+                acts.append(editBtn, delBtn);
+                row.appendChild(acts);
+                logsBox.appendChild(row);
+            });
+        }
+
+document.getElementById('prevBtn').onclick = () => { viewDate.setMonth(viewDate.getMonth() - 1); render(); };
+document.getElementById('nextBtn').onclick = () => { viewDate.setMonth(viewDate.getMonth() + 1); render(); };
+document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); selectedDate = new Date(); render(); renderDetails(); };
+ renderHomeToday();
+
+        // ===== РЕЗЕРВНАЯ КОПИЯ ДАННЫХ (экспорт / импорт) =====
+        const LIFEHUB_PREFIX = 'lifehub_';
+
+        function lifehubExportData() {
+            try {
+                const data = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    if (k && k.indexOf(LIFEHUB_PREFIX) === 0) data[k] = localStorage.getItem(k);
+                }
+                const payload = { app: 'LifeHub', version: 1, exportedAt: new Date().toISOString(), data: data };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'lifehub-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            } catch (e) {
+                alert('Не удалось выгрузить данные: ' + e.message);
+            }
+        }
+
+        function lifehubImportData(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+                try {
+                    const payload = JSON.parse(reader.result);
+                    if (!payload || payload.app !== 'LifeHub' || typeof payload.data !== 'object' || payload.data === null) {
+                        throw new Error('это не файл резервной копии LifeHub');
+                    }
+                    const keys = Object.keys(payload.data).filter(function (k) {
+                        return k.indexOf(LIFEHUB_PREFIX) === 0 && typeof payload.data[k] === 'string';
+                    });
+                    if (!keys.length) throw new Error('в файле нет данных');
+                    if (!confirm('Восстановить данные из копии (' + keys.length + ' разделов)?\nТекущие данные в этих разделах будут заменены.')) return;
+                    keys.forEach(function (k) { localStorage.setItem(k, payload.data[k]); });
+                    alert('Данные восстановлены. Страница будет перезагружена.');
+                    location.reload();
+                } catch (e) {
+                    alert('Не удалось загрузить копию: ' + e.message);
+                }
+            };
+            reader.onerror = function () { alert('Не удалось прочитать файл.'); };
+            reader.readAsText(file);
+        }
+    
+        // ===== МОБИЛЬНАЯ ВЕРСИЯ И УСТАНОВКА КАК ПРИЛОЖЕНИЕ =====
+        function toggleMobileMenu(force) {
+            const sb = document.getElementById('gcSidebar');
+            const bd = document.getElementById('gcBackdrop');
+            if (!sb) return;
+            const open = (typeof force === 'boolean') ? force : !sb.classList.contains('mobile-open');
+            sb.classList.toggle('mobile-open', open);
+            if (bd) bd.classList.toggle('show', open);
+        }
+        // Выбор пункта меню закрывает шторку
+        (function () {
+            const sb = document.getElementById('gcSidebar');
+            if (sb) sb.addEventListener('click', () => toggleMobileMenu(false));
+        })();
+
+        let lifehubInstallEvent = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            lifehubInstallEvent = e;
+            const b = document.getElementById('gcInstallBtn');
+            if (b) b.style.display = 'inline-block';
+        });
+        window.addEventListener('appinstalled', () => {
+            lifehubInstallEvent = null;
+            const b = document.getElementById('gcInstallBtn');
+            if (b) b.style.display = 'none';
+        });
+        async function lifehubInstallApp() {
+            if (!lifehubInstallEvent) return;
+            lifehubInstallEvent.prompt();
+            try { await lifehubInstallEvent.userChoice; } catch (e) { }
+            lifehubInstallEvent = null;
+            const b = document.getElementById('gcInstallBtn');
+            if (b) b.style.display = 'none';
+        }
+        // Service Worker: работа без интернета (только по http/https, не из файла)
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW не зарегистрирован:', err));
+            });
+        }
+    </script>
+<!-- Всплывающее окно добавления и просмотра заметок при клике на день календаря -->
+    <div id="calDayModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.45); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeCalDayModal()">
+        <div style="background:#ffffff; border-radius:8px; max-width:520px; width:100%; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid #d1d5db;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:12px;">
+                <div>
+                    <strong style="font-size:17px; color:#111827;" id="selectedDateFull">12 декабря 2026 г.</strong>
+                    <div id="selectedWeekday" style="color:#6b7280; font-size:12px; margin-top:2px;"></div>
+                </div>
+                <button onclick="closeCalDayModal()" style="background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
+            </div>
+
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <span id="calFastingBadge" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#dbeafe; color:#1e40af;"></span>
+            </div>
+
+            <div style="font-size:13px; color:#374151; margin-bottom:12px;" id="calFeastText"></div>
+
+             <!-- Форма добавления заметки со временем -->
+            <div class="sin-form" style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <input type="time" id="calNoteTime" class="sin-select" title="Время события (необязательно)" style="width:105px;">
+                <input type="text" id="calNoteInput" class="sin-input" placeholder="Внести заметку, цель или памятную дату..." style="flex:1; min-width:170px;">
+                <select id="calNoteRepeat" class="sin-select">
+                    <option value="once">Разово</option>
+                    <option value="yearly">Каждый год</option>
+                    <option value="monthly">Каждый месяц</option>
+                    <option value="weekly">Каждую неделю</option>
+                    <option value="daily">Каждый день</option>
+                </select>
+                <button type="button" class="garmin-btn-today" onclick="addCalNote()">+ Добавить</button>
+            </div>
+
+            <!-- Список заметок и дел на выбранный день -->
+            <div id="calNotesList" style="max-height:240px; overflow-y:auto;"></div>
+        </div>
+    </div>
+</body>
+</html>
+        
