@@ -799,28 +799,16 @@
                 </div>
 
                 <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
-                    <div class="sin-form" style="margin-bottom:14px;">
-                            <input type="text" id="customSinInput" class="sin-input" placeholder="Записать грех для предстоящей исповеди...">
-                            <select id="customSinCat" class="sin-select">
-                                <option value="Грехи против Бога и веры">Грехи против Бога и веры</option>
-                                <option value="Молитва, храм и таинства">Молитва, храм и таинства</option>
-                                <option value="Посты и воздержание">Посты и воздержание</option>
-                                <option value="Гордость и тщеславие">Гордость и тщеславие</option>
-                                <option value="Гнев, злоба и немилосердие">Гнев, злоба и немилосердие</option>
-                                <option value="Грехи языка">Грехи языка</option>
-                                <option value="Уныние и лень">Уныние и лень</option>
-                                <option value="Нечистота и плотские грехи">Нечистота и плотские грехи</option>
-                                <option value="Сребролюбие, зависть и корысть">Сребролюбие, зависть и корысть</option>
-                                <option value="Грехи против родителей, семьи и ближних">Грехи против родителей, семьи и ближних</option>
-                                <option value="Грехи против жизни и здоровья">Грехи против жизни и здоровья</option>
-                                <option value="Грехи против общества и дела">Грехи против общества и дела</option>
-                            </select>
-                            <button class="garmin-btn-today" onclick="addCustomSin()">+ На исповедь</button>
-                        </div>
+                    <div class="sin-form" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; margin-bottom:14px;">
+                        <!-- Сюда попадают выбранные грехи -->
+                        <div id="selectedSinsField" aria-label="Выбранные грехи" style="flex:2 1 320px; min-height:40px; box-sizing:border-box; border:1px solid #d1d5db; border-radius:4px; padding:5px 8px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; background:#fff;"></div>
+                        <!-- Поиск по справочнику грехов -->
+                        <input type="search" id="sinSearchInput" class="sin-input" placeholder="🔍 Поиск грехов..." autocomplete="off" oninput="renderSinsCatalog()" style="flex:1 1 220px; min-height:40px; box-sizing:border-box;">
+                    </div>
 
                     <!-- Справочник всех грехов -->
                     <div id="sinsPanelCatalog" style="display:block;">
-                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Перечень для подготовки к исповеди, сгруппирован по заповедям и страстям. Раскройте группу и нажмите «+ На исповедь» напротив нужного греха: Записанное попадает в раздел «Исповедь».</div>
+                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «+ На исповедь». Выбранные грехи появляются в поле сверху и в разделе «Исповедь».</div>
                         <div id="sinsCatalogList"></div>
                     </div>
                 </div>
@@ -2024,14 +2012,6 @@ const defaultSinsCatalog = [
             saveMySins();
         }
 
-        function addCustomSin() {
-            const inp = document.getElementById('customSinInput');
-            const catSel = document.getElementById('customSinCat');
-            if (!inp || !inp.value.trim()) return;
-            addSinToConfession(inp.value.trim(), catSel ? catSel.value : 'Личное');
-            inp.value = '';
-        }
-
         function markSinConfessed(id) {
             const item = mySinsList.find(s => s.id === id);
             if (item) {
@@ -2055,6 +2035,144 @@ const defaultSinsCatalog = [
         }
 
         const openSinGroups = new Set(); // какие группы справочника раскрыты (чтобы не сворачивались при добавлении)
+
+        // Поле «выбранные грехи»: сюда попадают грехи, добавленные «На исповедь»
+        function renderSelectedSinsField(activeItems) {
+            const box = document.getElementById('selectedSinsField');
+            if (!box) return;
+            const items = activeItems || mySinsList.filter(s => s.status === 'active');
+            box.innerHTML = '';
+            if (!items.length) {
+                const ph = document.createElement('span');
+                ph.style.cssText = 'color:#9ca3af; font-size:14px;';
+                ph.textContent = 'Выбранные грехи появятся здесь';
+                box.appendChild(ph);
+                return;
+            }
+            items.forEach(s => {
+                const chip = document.createElement('span');
+                chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:999px; padding:3px 6px 3px 11px; font-size:13px; max-width:100%;';
+                const txt = document.createElement('span');
+                txt.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:300px;';
+                txt.textContent = s.title;
+                txt.title = s.title;
+                const x = document.createElement('button');
+                x.type = 'button';
+                x.textContent = '×';
+                x.title = 'Убрать из выбранных';
+                x.style.cssText = 'background:none; border:none; cursor:pointer; color:#1e40af; font-size:17px; line-height:1; padding:0 4px;';
+                x.onclick = () => deleteSinItem(s.id);
+                chip.append(txt, x);
+                box.appendChild(chip);
+            });
+        }
+
+        // Для поиска: без регистра и «ё» = «е»
+        function normSin(t) { return String(t || '').toLowerCase().replace(/ё/g, 'е'); }
+
+        // Заголовок греха с подсветкой найденных слов (тексты справочника статичны)
+        function highlightSin(title, words) {
+            const n = normSin(title);
+            const mark = new Array(title.length).fill(false);
+            words.forEach(w => {
+                let i = n.indexOf(w);
+                while (i !== -1) {
+                    for (let k = i; k < i + w.length; k++) mark[k] = true;
+                    i = n.indexOf(w, i + w.length);
+                }
+            });
+            let out = '', open = false;
+            for (let i = 0; i < title.length; i++) {
+                if (mark[i] && !open) { out += '<mark style="background:#fde68a; padding:0;">'; open = true; }
+                if (!mark[i] && open) { out += '</mark>'; open = false; }
+                out += title[i];
+            }
+            return open ? out + '</mark>' : out;
+        }
+
+        function addSearchedSinAsCustom(text) {
+            const inp = document.getElementById('sinSearchInput');
+            if (inp) inp.value = '';
+            addSinToConfession(text, 'Свой грех');
+        }
+
+        // Справочник всех грехов с поиском
+        function renderSinsCatalog() {
+            const catBox = document.getElementById('sinsCatalogList');
+            if (!catBox) return;
+            const activeItems = mySinsList.filter(s => s.status === 'active');
+            const qInput = document.getElementById('sinSearchInput');
+            const rawQuery = qInput ? qInput.value.trim() : '';
+            const words = normSin(rawQuery).split(/\s+/).filter(Boolean);
+            const searching = words.length > 0;
+
+            if (searching) { // при поиске справочник открывается сам
+                const pCat = document.getElementById('sinsPanelCatalog');
+                if (pCat && pCat.style.display === 'none') setSinsCatalogOpen(true);
+            }
+
+            catBox.innerHTML = '';
+            const groups = {};
+            defaultSinsCatalog.forEach(item => { (groups[item.cat] = groups[item.cat] || []).push(item); });
+            let found = 0;
+
+            Object.keys(groups).forEach(cat => {
+                const all = groups[cat];
+                const list = searching
+                    ? all.filter(item => { const hay = normSin(item.title + ' ' + item.cat); return words.every(w => hay.indexOf(w) !== -1); })
+                    : all;
+                if (!list.length) return;
+                found += list.length;
+
+                const det = document.createElement('details');
+                det.style.cssText = 'border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; padding:0 12px;';
+                if (searching) {
+                    det.open = true; // найденное показываем раскрытым, не меняя выбор раскрытых групп
+                } else {
+                    det.open = openSinGroups.has(cat);
+                    det.addEventListener('toggle', () => { if (det.open) openSinGroups.add(cat); else openSinGroups.delete(cat); });
+                }
+                const sum = document.createElement('summary');
+                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px; color:#111827;';
+                sum.textContent = cat + ' (' + (searching ? list.length + ' из ' + all.length : all.length) + ')';
+                det.appendChild(sum);
+
+                list.forEach(item => {
+                    const inList = activeItems.some(s => s.title === item.title);
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
+                    row.innerHTML = '<div style="font-size:13px; color:#1f2937;">' + (searching ? highlightSin(item.title, words) : item.title) + '</div>';
+
+                    const btn = document.createElement('button');
+                    btn.className = inList ? 'btn' : 'garmin-btn-today';
+                    btn.style.flexShrink = '0';
+                    btn.textContent = inList ? '✓ В списке' : '+ На исповедь';
+                    btn.disabled = inList;
+                    btn.onclick = () => addSinToConfession(item.title, item.cat);
+
+                    row.appendChild(btn);
+                    det.appendChild(row);
+                });
+                catBox.appendChild(det);
+            });
+
+            if (searching) {
+                const info = document.createElement('div');
+                info.style.cssText = 'font-size:13px; color:#6b7280; margin:4px 0 10px;';
+                info.textContent = found ? ('Найдено: ' + found) : ('Ничего не найдено по запросу «' + rawQuery + '».');
+                catBox.insertBefore(info, catBox.firstChild);
+
+                const own = document.createElement('button');
+                own.type = 'button';
+                own.className = 'garmin-btn-today';
+                own.style.cssText = 'margin-top:4px;';
+                own.textContent = '➕ Добавить «' + (rawQuery.length > 60 ? rawQuery.slice(0, 60) + '…' : rawQuery) + '» как свой грех';
+                own.onclick = () => addSearchedSinAsCustom(rawQuery);
+                catBox.appendChild(own);
+            }
+        }
+
 
         function renderSinsModule() {
             const activeItems = mySinsList.filter(s => s.status === 'active');
@@ -2129,41 +2247,9 @@ const defaultSinsCatalog = [
                 }
             }
 
-            // 3. Справочник всех грехов
-            const catBox = document.getElementById('sinsCatalogList');
-            if (catBox) {
-                catBox.innerHTML = '';
-                const groups = {};
-                defaultSinsCatalog.forEach(item => { (groups[item.cat] = groups[item.cat] || []).push(item); });
-                Object.keys(groups).forEach(cat => {
-                    const det = document.createElement('details');
-                    det.style.cssText = 'border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; padding:0 12px;';
-                    det.open = openSinGroups.has(cat);
-                    det.addEventListener('toggle', () => { if (det.open) openSinGroups.add(cat); else openSinGroups.delete(cat); });
-                    const sum = document.createElement('summary');
-                    sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px; color:#111827;';
-                    sum.textContent = cat + ' (' + groups[cat].length + ')';
-                    det.appendChild(sum);
-                    groups[cat].forEach(item => {
-                        const inList = activeItems.some(s => s.title === item.title);
-                        const row = document.createElement('div');
-                        row.className = 'sin-row';
-                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
-                        row.innerHTML = '<div style="font-size:13px; color:#1f2937;">' + item.title + '</div>';
-
-                        const btn = document.createElement('button');
-                        btn.className = inList ? 'btn' : 'garmin-btn-today';
-                        btn.style.flexShrink = '0';
-                        btn.textContent = inList ? '✓ В списке' : '+ На исповедь';
-                        btn.disabled = inList;
-                        btn.onclick = () => addSinToConfession(item.title, item.cat);
-
-                        row.appendChild(btn);
-                        det.appendChild(row);
-                    });
-                    catBox.appendChild(det);
-                });
-            }
+            // 3. Поле выбранных грехов и справочник
+            renderSelectedSinsField(activeItems);
+            renderSinsCatalog();
         }
          let familyData = JSON.parse(localStorage.getItem('lifehub_family_tree') || 'null');
         if (!familyData) {
