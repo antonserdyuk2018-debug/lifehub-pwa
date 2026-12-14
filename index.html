@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#262626">
+    <meta name="theme-color" content="#9a683f">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -617,6 +617,46 @@
         [style*="background:#ffffff"], [style*="background: #ffffff"] { background: transparent !important; box-shadow: none !important; }
         /* Окно заметок дня и всплывающие карточки — снова белые */
         #calDayModalOverlay > div, .garmin-popup, .garmin-day-hover-card { background: #fff !important; }
+    
+        /* Фон: старая жёлтая бумага (рисуется кодом, отдельный файл не нужен) */
+        body {
+            background:
+                radial-gradient(ellipse at 50% 45%, rgba(255, 244, 205, 0) 45%, rgba(110, 62, 14, 0.15) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .33  0 0 0 0 .08  .475 0 0 0 -.135'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .26  0 0 0 0 .08  .275 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+                linear-gradient(160deg, #f8edd2 0%, #f4e7c7 55%, #f1e1be 100%);
+            background-size: 100% 100%, 700px 700px, 100% 100%;
+            background-attachment: fixed;
+        }
+
+        /* Левое меню: переплёт старой добротной книги (кожа, тиснение золотом, прошитый корешок) */
+        :root { --sidebar-bg: #9a683f; --sidebar-hover: rgba(0, 0, 0, 0.16); --sidebar-active: rgba(0, 0, 0, 0.28); }
+        .gc-sidebar {
+            background:
+                linear-gradient(90deg, rgba(0,0,0,0.19) 0%, rgba(0,0,0,0) 12%, rgba(0,0,0,0) 84%, rgba(0,0,0,0.25) 100%),
+                linear-gradient(rgba(52, 24, 12, 0.18), rgba(52, 24, 12, 0.18)),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.5' numOctaves='3' seed='5' stitchTiles='stitch' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='%23b07a4a' surfaceScale='1.8'%3E%3CfeDistantLight azimuth='45' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E");
+            background-size: 100% 100%, 100% 100%, 220px 220px;
+            box-shadow: 3px 0 14px rgba(40, 20, 8, 0.25), inset -2px 0 0 rgba(0, 0, 0, 0.2);
+            color: #e6d3a8;
+        }
+        /* тиснёная золотая рамка */
+        .gc-sidebar::before {
+            content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; right: 12px;
+            border: 1px solid rgba(214, 176, 92, 0.75); box-shadow: 0 0 0 3px rgba(0,0,0,0), inset 0 0 0 3px rgba(214,176,92,0);
+            pointer-events: none; z-index: 1;
+        }
+        /* прошитый корешок у правого края */
+        .gc-sidebar::after {
+            content: ''; position: absolute; top: 0; bottom: 0; right: 5px; width: 0;
+            border-right: 2px dashed rgba(214, 176, 92, 0.65);
+            pointer-events: none; z-index: 1;
+        }
+        .gc-brand-title { color: #fff6d6; text-shadow: 0 1px 1px rgba(60, 30, 10, 0.6); }
+        .gc-logo-ring { border-color: #d6b05c; }
+        .gc-nav-item { color: #fff0c4; text-shadow: 0 1px 1px rgba(60, 30, 10, 0.6); }
+        .gc-nav-item:hover { color: #ffffff; }
+        .gc-nav-item.active { color: #ffffff; border-left-color: #d6b05c; }
+        .gc-nav-badge { background: rgba(0,0,0,0.25); color: #fff0c4; }
     </style>
 </head>
 
@@ -656,12 +696,12 @@
                 <h1 class="home-title">Разрушьте храм сей, и Я в три дня воздвигну его.</h1>
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 520px; justify-content: flex-start; gap: 16px;">
                     <!-- Рамка с датой и временем -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; border:2px solid #d1d5db; border-radius:10px; padding:14px 20px; background:#f9fafb;">
-                        <h2 style="margin:0; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
+                    <div style="display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px 20px; border:2px solid #d1d5db; border-radius:10px; padding:14px 20px; background:#f9fafb;">
+                        <h2 style="margin:0; text-align:center; font-size:22px; color:#111827;" id="homeTodayDateTitle">11 декабря 2026 г.</h2>
                     </div>
 
                     <!-- Добавление задачи: текст, дата и кнопка -->
-                    <div>
+                    <div style="display:none;">
                         <div class="sin-form" style="margin:0; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
                             <input type="text" id="homeQuickNoteInput" class="sin-input" enterkeyhint="done" placeholder="Новая задача или заметка..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addHomeTodayNote(); }" style="flex:1 1 220px; min-width:0; box-sizing:border-box;">
                             <input type="date" id="homeQuickNoteDate" class="sin-input" title="Дата задачи" onchange="this.dataset.autoToday = '0'" style="flex:0 0 auto; box-sizing:border-box;">
@@ -672,7 +712,7 @@
                     </div>
 
                     <!-- Список событий и расписания на сегодняшний день -->
-                    <div style="flex:1;">
+                    <div style="flex:1; display:none;">
                         <div style="font-size:13px; font-weight:600; color:#4b5563; margin-bottom:8px;">План и события на сегодня:</div>
                         <div id="homeTodayEventsList"></div>
                     </div>
