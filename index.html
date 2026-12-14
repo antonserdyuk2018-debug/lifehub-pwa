@@ -670,6 +670,10 @@
             .gc-sidebar::before { left: 4px; right: 9px; }
             .gc-sidebar::after { right: 3px; }
         }
+    
+        /* Календарь: колонка «Результаты за неделю» убрана, остаются 7 дней */
+        .garmin-grid-header, .garmin-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .garmin-th-summary, .garmin-week-summary { display: none !important; }
     </style>
 </head>
 
