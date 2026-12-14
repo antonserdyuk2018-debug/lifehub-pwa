@@ -687,6 +687,7 @@
 
     <!-- РАЗДЕЛ: ДЕСЯТИНА -->
     <section id="titheView" class="module-view">
+        <div id="titheLegacy" style="display:none;">
         <div class="sins-stats">
             <div class="stat-box">
                 <div class="stat-num" style="color:#1d4ed8;" id="statTitheDue">0 ₴</div>
@@ -706,34 +707,6 @@
             <button class="tab-btn active" id="tTabBtnMonth" onclick="switchTitheTab('month')">📅 Мой заработок за месяц</button>
             <button class="tab-btn" id="tTabBtnYear" onclick="switchTitheTab('year')">📊 Заработок за год</button>
             <button class="tab-btn" id="tTabBtnCalc" onclick="switchTitheTab('calc')">🧮 Калькулятор</button>
-        </div>
-
-        <!-- Вкладка 1: Заработок за месяц -->
-        <div id="tTabMonth" class="card">
-            <div class="sin-form" style="align-items:center;">
-                <input type="month" id="titheMonthPicker" class="sin-select" onchange="renderTitheMonth()">
-                <input type="number" id="titheIncomeAmount" class="sin-input" placeholder="Сумма дохода (например, 15000)" style="max-width:240px;">
-                <input type="text" id="titheIncomeNote" class="sin-input" placeholder="Источник (зарплата, подработка...)">
-                <button class="btn-red" onclick="addTitheIncome()">+ Добавить доход</button>
-            </div>
-
-            <div style="background:var(--bg-main); padding:12px 16px; border-radius:10px; margin-bottom:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:14px;">
-                <span>Заработано за месяц: <strong id="monthTotalEarned">0 ₴</strong></span>
-                <span style="color:var(--orthodox);">Десятина за месяц (10%): <strong id="monthTotalTithe">0 ₴</strong></span>
-            </div>
-
-            <div id="titheMonthList"></div>
-
-            <!-- Блок фиксации отдачи десятины -->
-            <div style="margin-top:22px; padding-top:16px; border-top:1px solid var(--border);">
-                <div class="orthodox-label">🤝 Отметка об отдаче десятины (в храм / на милостыню)</div>
-                <div class="sin-form">
-                    <input type="number" id="tithePayAmount" class="sin-input" placeholder="Отданная сумма..." style="max-width:210px;">
-                    <input type="text" id="tithePayNote" class="sin-input" placeholder="Куда / кому передано...">
-                    <button class="btn-green" onclick="addTithePayment()">✓ Записать отдачу</button>
-                </div>
-                <div id="tithePaymentsList"></div>
-            </div>
         </div>
 
         <!-- Вкладка 2: Заработок за год -->
@@ -779,9 +752,67 @@
                 <button class="btn-red" onclick="saveCalcToCurrentMonth()">+ Записать эту сумму в доход за текущий месяц</button>
             </div>
         </div>
+
+        </div>
+
+        <div id="tTabMonth" class="card">
+            <div class="sin-form" style="align-items:center; margin-bottom:12px;">
+                <input type="month" id="titheMonthPicker" class="sin-select" onchange="renderTitheMonth()">
+            </div>
+            <div class="tabs-bar">
+                <button class="tab-btn active" id="tvBtn1" onclick="switchTitheView(1)">💰 Доход за месяц</button>
+                <button class="tab-btn" id="tvBtn2" onclick="switchTitheView(2)">Сумма десятины</button>
+                <button class="tab-btn" id="tvBtn3" onclick="switchTitheView(3)">✅ Отдана или нет</button>
+            </div>
+
+            <div id="tvP1">
+                <div class="sin-form" style="align-items:center;">
+                    <input type="number" id="titheIncomeAmount" class="sin-input" placeholder="Сумма дохода (например, 15000)" style="max-width:240px;">
+                    <input type="text" id="titheIncomeNote" class="sin-input" placeholder="Источник (зарплата, подработка...)">
+                    <button class="btn-red" onclick="addTitheIncome()">+ Добавить доход</button>
+                </div>
+                <div style="background:var(--bg-main); padding:12px 16px; border-radius:10px; margin-bottom:16px;">Доход за месяц: <strong id="monthTotalEarned">0 ₴</strong></div>
+                <div id="titheMonthList"></div>
+            </div>
+
+            <div id="tvP2" style="display:none;">
+                <div style="text-align:center; padding:18px 0;">
+                    <div style="font-size:13px; color:#6b7280;">Десятина за месяц (10% от дохода)</div>
+                    <div style="font-size:40px; font-weight:700; color:var(--orthodox);" id="monthTotalTithe">0 ₴</div>
+                    <div style="font-size:14px; margin-top:8px;">Отдано: <strong id="tvPaid">0 ₴</strong> • Осталось: <strong id="tvLeft">0 ₴</strong></div>
+                </div>
+            </div>
+
+            <div id="tvP3" style="display:none;">
+                <div id="titheStatus" style="display:inline-block; padding:8px 16px; border-radius:20px; font-weight:700; margin-bottom:14px;">—</div>
+                <div style="margin-bottom:12px;"><button class="btn-green" onclick="payTitheFull()">✓ Отдал(а) полностью</button></div>
+                <div class="sin-form">
+                    <input type="number" id="tithePayAmount" class="sin-input" placeholder="Отданная сумма..." style="max-width:210px;">
+                    <input type="text" id="tithePayNote" class="sin-input" placeholder="Куда / кому передано...">
+                    <button class="btn-green" onclick="addTithePayment()">✓ Записать отдачу</button>
+                </div>
+                <div id="tithePaymentsList"></div>
+            </div>
+        </div>
     </section>
 
-     <!-- РАЗДЕЛ: ГРЕХИ -->
+     <section id="prayersView" class="module-view">
+        <div id="prayerBtns" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;"></div>
+        <div class="card"><div id="prayerText" style="white-space:pre-line; line-height:1.6; font-size:15px;"></div></div>
+    </section>
+
+    <section id="prayforView" class="module-view">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <button class="btn" id="pfBtn1" onclick="switchPrayFor(1)">🌿 О здравии</button>
+            <button class="btn" id="pfBtn2" onclick="switchPrayFor(2)">🕊️ О упокоении</button>
+        </div>
+        <div class="card">
+            <div class="sin-form"><input type="text" id="pfInput" class="sin-input" placeholder="Имя..." onkeydown="if (event.key === 'Enter') { event.preventDefault(); addPrayFor(); }"><button class="garmin-btn-today" onclick="addPrayFor()">+ Добавить</button></div>
+            <div id="pfList"></div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ: ГРЕХИ -->
             <section id="sinsView" class="module-view">
                 <!-- Кнопка справочника грехов: показывает и скрывает список -->
                 <div style="display:flex; justify-content:flex-end; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
@@ -809,45 +840,14 @@
 
             <!-- РАЗДЕЛ: ВРЕДНЫЕ ПРИВЫЧКИ -->
             <section id="habitsView" class="module-view">
-                <div style="background:#fff; border:1px solid #9ca3af; padding:8px 18px; display:flex; align-items:center; gap:36px; margin-bottom:14px; font-size:14px; color:#1f2937;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span>в работе</span>
-                        <strong id="statHabitsActive" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span>Побеждено</span>
-                        <strong id="statHabitsWon" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
-                    </div>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                    <button class="btn" id="hTabBtnActive" onclick="switchHabitsView('active')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#e5e7eb; font-weight:700;">🔥 Мои вредные привычки</button>
+                    <button class="btn" id="hTabBtnCatalog" onclick="switchHabitsView('catalog')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#fff;">📋 Список всех вредных привычек</button>
                 </div>
-
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
-                    <div style="display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
-                        <button class="btn" id="hTabBtnActive" onclick="switchHabitsView('active')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:700; background:#e5e7eb;">
-                            🔥 Мои вредные привычки
-                        </button>
-                        <button class="btn" id="hTabBtnWon" onclick="switchHabitsView('won')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:500; background:#fff;">
-                            🏆 Побеждённые
-                        </button>
-                    </div>
-
-                    <button class="btn" id="hTabBtnCatalog" onclick="switchHabitsView('catalog')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:500; background:#fff;">
-                        📋 Список всех вредных привычек
-                    </button>
-                </div>
-
                 <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
-                    <div id="hPanelActive">
-                        <div class="sin-form" style="margin-bottom:14px;">
-                            <input type="text" id="customHabitInput" class="sin-input" placeholder="Вписать свою вредную привычку для борьбы с ней...">
-                            <button class="garmin-btn-today" onclick="addCustomHabit()">+ Взять в работу</button>
-                        </div>
-                        <div id="activeHabitsList"></div>
-                    </div>
-                    <div id="hPanelWon" style="display:none;">
-                        <div id="wonHabitsList"></div>
-                    </div>
+                    <div id="hPanelActive"><div id="activeHabitsList"></div></div>
                     <div id="hPanelCatalog" style="display:none;">
-                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Нажмите «+ В работу» напротив любой привычки, чтобы перенести её в свой список борьбы:</div>
+                        <input type="search" id="habitSearchInput" class="sin-input" placeholder="🔍 Поиск привычек..." autocomplete="off" oninput="renderHabitsCatalog()" style="width:100%; box-sizing:border-box; margin-bottom:12px;">
                         <div id="catalogHabitsList"></div>
                     </div>
                 </div>
@@ -859,7 +859,6 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                         <div style="display:flex; gap:8px;">
                             <button class="btn active" id="rTabBtnTree" onclick="switchRelTab('tree')">🌳 Генеалогическое древо</button>
-                            <button class="btn" id="rTabBtnList" onclick="switchRelTab('list')">📋 Весь список</button>
                         </div>
                         <div style="font-size:13px; color:#6b7280;" id="relStatsText"></div>
                     </div>
@@ -959,9 +958,9 @@
             { id: 'sins', label: 'Грехи', icon: '⚖️', ready: true },
             { id: 'habits', label: 'Вредные привычки', icon: '🚫', ready: true },
             { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
-            { id: 'tithe', label: 'Десятина', icon: '🪙', ready: true },
+            { id: 'tithe', label: 'Десятина', icon: '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;"><circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b8860b" stroke-width="1.2"/><text x="12" y="15.5" font-size="9" text-anchor="middle" fill="#8a6508" font-family="Arial" font-weight="700">₴</text></svg>', ready: true },
             { id: 'prayers', label: 'Молитвы', icon: '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;filter:invert(1);">' },
-            { id: 'prayfor', label: 'За кого молиться', icon: '🕯️' },
+            { id: 'prayfor', label: 'За кого молиться', icon: '🕯️', ready: true },
             { id: 'help', label: 'Кому помочь', icon: '❤️' },
             { id: 'literature', label: 'Литература', icon: '📚' },
             { id: 'hobbies', label: 'Увлечения', icon: '🎨' },
@@ -1154,31 +1153,138 @@
             openModule({ id: 'home', label: 'Главная', icon: '🏠' });
         }
 
-         function switchHabitsView(mode) {
-            const pActive = document.getElementById('hPanelActive');
-            const pWon = document.getElementById('hPanelWon');
-            const pCatalog = document.getElementById('hPanelCatalog');
-
-            const bActive = document.getElementById('hTabBtnActive');
-            const bWon = document.getElementById('hTabBtnWon');
-            const bCatalog = document.getElementById('hTabBtnCatalog');
-
-            if (pActive) pActive.style.display = (mode === 'active') ? 'block' : 'none';
-            if (pWon) pWon.style.display = (mode === 'won') ? 'block' : 'none';
-            if (pCatalog) pCatalog.style.display = (mode === 'catalog') ? 'block' : 'none';
-
-            if (bActive) {
-                bActive.style.background = (mode === 'active') ? '#e5e7eb' : '#fff';
-                bActive.style.fontWeight = (mode === 'active') ? '700' : '500';
+        // ===== Вредные привычки: справочник + «Мои вредные привычки» =====
+        const habitsCatalog = [{"cat": "Зависимости", "title": "Курение, вейп"},{"cat": "Зависимости", "title": "Алкоголь сверх меры"},{"cat": "Зависимости", "title": "Наркотики и «лёгкие» стимуляторы"},{"cat": "Зависимости", "title": "Азартные игры, ставки, лотереи"},{"cat": "Зависимости", "title": "Энергетики и избыток кофе"},{"cat": "Зависимости", "title": "Привычка «заедать» стресс"},{"cat": "Экран и интернет", "title": "Бесконечная лента соцсетей"},{"cat": "Экран и интернет", "title": "Телефон в руках постоянно, проверка уведомлений"},{"cat": "Экран и интернет", "title": "Компьютерные игры до ночи"},{"cat": "Экран и интернет", "title": "Сериалы и видео запоем"},{"cat": "Экран и интернет", "title": "Порнография"},{"cat": "Экран и интернет", "title": "Импульсивные онлайн-покупки"},{"cat": "Речь и характер", "title": "Сквернословие"},{"cat": "Речь и характер", "title": "Осуждение и сплетни"},{"cat": "Речь и характер", "title": "Крик и раздражительность"},{"cat": "Речь и характер", "title": "Ложь и преувеличения"},{"cat": "Речь и характер", "title": "Хвастовство"},{"cat": "Речь и характер", "title": "Жалобы и ворчание"},{"cat": "Речь и характер", "title": "Обидчивость, злопамятство"},{"cat": "Тело и режим", "title": "Переедание и ночные перекусы"},{"cat": "Тело и режим", "title": "Много сладкого и фастфуда"},{"cat": "Тело и режим", "title": "Поздний отход ко сну, недосып"},{"cat": "Тело и режим", "title": "Долго лежу утром, не встаю сразу"},{"cat": "Тело и режим", "title": "Пропуск зарядки и движения"},{"cat": "Тело и режим", "title": "Нерегулярное питание"},{"cat": "Время и дела", "title": "Откладывание дел на потом"},{"cat": "Время и дела", "title": "Опоздания"},{"cat": "Время и дела", "title": "Праздность и безделье"},{"cat": "Время и дела", "title": "Беспорядок в вещах и планах"},{"cat": "Время и дела", "title": "Спешка и суета"},{"cat": "Время и дела", "title": "Многозадачность без результата"},{"cat": "Духовная жизнь", "title": "Пропуск молитвенного правила"},{"cat": "Духовная жизнь", "title": "Рассеянная, торопливая молитва"},{"cat": "Духовная жизнь", "title": "Пропуск воскресной службы"},{"cat": "Духовная жизнь", "title": "Не читаю Евангелие и духовные книги"},{"cat": "Духовная жизнь", "title": "Нарушение постов"},{"cat": "Духовная жизнь", "title": "Откладываю исповедь"},{"cat": "Деньги", "title": "Импульсивные траты"},{"cat": "Деньги", "title": "Долги и неоплаченные обязательства"},{"cat": "Деньги", "title": "Скупость на милостыню"},{"cat": "Деньги", "title": "Трата денег на излишества"}];
+        let myHabits = []; try { myHabits = JSON.parse(localStorage.getItem('lifehub_habits_v1') || '[]'); } catch (e) { }
+        const openHabitGroups = new Set();
+        function saveHabits() { localStorage.setItem('lifehub_habits_v1', JSON.stringify(myHabits)); renderHabitsModule(); }
+        function addHabit(title, cat) { if (myHabits.some(h => h.title === title)) return; myHabits.push({ id: Date.now() + Math.random(), title: title, cat: cat || 'Своя привычка' }); saveHabits(); }
+        function removeHabit(id) { myHabits = myHabits.filter(h => h.id !== id); saveHabits(); }
+        function switchHabitsView(mode) {
+            const cat = mode === 'catalog';
+            const pa = document.getElementById('hPanelActive'), pc = document.getElementById('hPanelCatalog');
+            if (pa) pa.style.display = cat ? 'none' : 'block';
+            if (pc) pc.style.display = cat ? 'block' : 'none';
+            [['hTabBtnActive', !cat], ['hTabBtnCatalog', cat]].forEach(x => {
+                const b = document.getElementById(x[0]);
+                if (b) { b.style.background = x[1] ? '#e5e7eb' : '#fff'; b.style.fontWeight = x[1] ? '700' : '500'; }
+            });
+        }
+        function renderHabitsModule() {
+            const box = document.getElementById('activeHabitsList');
+            if (box) {
+                box.innerHTML = '';
+                if (!myHabits.length) {
+                    box.innerHTML = '<p style="color:#6b7280; font-size:14px;">Здесь будут привычки, которые вы отберёте. Откройте «Список всех вредных привычек» и нажмите «+ В мой список».</p>';
+                }
+                myHabits.forEach(h => {
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f3f4f6;';
+                    const t = document.createElement('div');
+                    t.innerHTML = '<div style="font-size:14px; color:#1f2937;"></div><div style="font-size:11px; color:#6b7280;"></div>';
+                    t.children[0].textContent = h.title; t.children[1].textContent = h.cat;
+                    const del = document.createElement('button');
+                    del.className = 'btn'; del.textContent = '✕ Убрать'; del.onclick = () => removeHabit(h.id);
+                    row.append(t, del); box.appendChild(row);
+                });
             }
-            if (bWon) {
-                bWon.style.background = (mode === 'won') ? '#e5e7eb' : '#fff';
-                bWon.style.fontWeight = (mode === 'won') ? '700' : '500';
+            renderHabitsCatalog();
+        }
+        function renderHabitsCatalog() {
+            const box = document.getElementById('catalogHabitsList');
+            if (!box) return;
+            const inp = document.getElementById('habitSearchInput');
+            const raw = inp ? inp.value.trim() : '';
+            const words = raw.toLowerCase().replace(/ё/g, 'е').split(/\s+/).filter(Boolean);
+            box.innerHTML = '';
+            const groups = {};
+            habitsCatalog.forEach(h => { (groups[h.cat] = groups[h.cat] || []).push(h); });
+            let found = 0;
+            Object.keys(groups).forEach(cat => {
+                const list = words.length ? groups[cat].filter(h => { const hay = (h.title + ' ' + h.cat).toLowerCase().replace(/ё/g, 'е'); return words.every(w => hay.indexOf(w) !== -1); }) : groups[cat];
+                if (!list.length) return;
+                found += list.length;
+                const det = document.createElement('details');
+                det.style.cssText = 'border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; padding:0 12px;';
+                if (words.length) det.open = true; else { det.open = openHabitGroups.has(cat); det.addEventListener('toggle', () => { if (det.open) openHabitGroups.add(cat); else openHabitGroups.delete(cat); }); }
+                const sum = document.createElement('summary');
+                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px;';
+                sum.textContent = cat + ' (' + list.length + ')';
+                det.appendChild(sum);
+                list.forEach(h => {
+                    const inList = myHabits.some(x => x.title === h.title);
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
+                    const t = document.createElement('div'); t.style.cssText = 'font-size:13px; color:#1f2937;'; t.textContent = h.title;
+                    const b = document.createElement('button');
+                    b.className = inList ? 'btn' : 'garmin-btn-today'; b.style.flexShrink = '0';
+                    b.textContent = inList ? '✓ В списке' : '+ В мой список'; b.disabled = inList;
+                    b.onclick = () => addHabit(h.title, h.cat);
+                    row.append(t, b); det.appendChild(row);
+                });
+                box.appendChild(det);
+            });
+            if (words.length) {
+                const info = document.createElement('div');
+                info.style.cssText = 'font-size:13px; color:#6b7280; margin:4px 0 10px;';
+                info.textContent = found ? 'Найдено: ' + found : 'Ничего не найдено по запросу «' + raw + '».';
+                box.insertBefore(info, box.firstChild);
+                const own = document.createElement('button');
+                own.className = 'garmin-btn-today';
+                own.textContent = '➕ Добавить «' + raw.slice(0, 60) + '» как свою привычку';
+                own.onclick = () => { inp.value = ''; addHabit(raw, 'Своя привычка'); };
+                box.appendChild(own);
             }
-            if (bCatalog) {
-                bCatalog.style.background = (mode === 'catalog') ? '#e5e7eb' : '#fff';
-                bCatalog.style.fontWeight = (mode === 'catalog') ? '700' : '500';
-            }}
+        }
+
+        // ===== Молитвы по часам (7 раз в сутки) =====
+        const prayerHours = [{"t": "06:00", "i": "🌅", "n": "Утренние молитвы", "d": "Утреня и 1-й час. Начните с общего начала, затем читайте утренние молитвы по молитвослову.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nСимвол веры:\nВерую во единаго Бога Отца, Вседержителя, Творца небу и земли, видимым же всем и невидимым. И во единаго Господа Иисуса Христа, Сына Божия, Единороднаго, Иже от Отца рожденнаго прежде всех век; Света от Света, Бога истинна от Бога истинна, рожденна, несотворенна, единосущна Отцу, Имже вся быша. Нас ради человек и нашего ради спасения сшедшаго с небес и воплотившагося от Духа Свята и Марии Девы и вочеловечшася. Распятаго же за ны при Понтийстем Пилате, и страдавша, и погребенна. И воскресшаго в третий день по Писанием. И возшедшаго на небеса, и седяща одесную Отца. И паки грядущаго со славою судити живым и мертвым, Егоже Царствию не будет конца. И в Духа Святаго, Господа, Животворящаго, Иже от Отца исходящаго, Иже со Отцем и Сыном спокланяема и сславима, глаголавшаго пророки. Во единую Святую, Соборную и Апостольскую Церковь. Исповедую едино крещение во оставление грехов. Чаю воскресения мертвых, и жизни будущаго века. Аминь."}, {"t": "09:00", "i": "🕘", "n": "3-й час", "d": "Воспоминание Сошествия Святого Духа.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 3-го часа:\nГосподи, Иже Пресвятаго Твоего Духа в третий час апостолом Твоим низпославый, того, Благий, не отъими от нас, но обнови нас, молящихся Ти.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "12:00", "i": "🕛", "n": "6-й час", "d": "Воспоминание Распятия Христова.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 6-го часа:\nИже в шестый день и час на Кресте пригвоздивый в рай дерзновенное Адамово прегрешение, и рукописание грех наших раздери, Христе Боже, и спаси нас.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "15:00", "i": "🕒", "n": "9-й час", "d": "Воспоминание крестной смерти Спасителя.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 9-го часа:\nИже в девятый час нас ради плотию смерть вкусивый, умертви плотское наше мудрование, Христе Боже, и спаси нас.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "18:00", "i": "🌇", "n": "Вечерние молитвы", "d": "Вечерня. Благодарение за прожитую часть дня.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте вечерние молитвы по молитвослову."}, {"t": "21:00", "i": "🌙", "n": "На сон грядущим", "d": "Повечерие. Молитвы перед сном и прощение обид дня.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте молитвы на сон грядущим по молитвослову."}, {"t": "00:00", "i": "🕯️", "n": "Полунощница", "d": "Ночное бдение: память о Втором Пришествии.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте последование Полунощницы по Часослову."}];
+        let prayerSel = -1;
+        function renderPrayers() {
+            const btns = document.getElementById('prayerBtns'); if (!btns) return;
+            if (prayerSel < 0) { // по умолчанию — ближайший по времени
+                const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+                let best = 0, bd = 1e9;
+                prayerHours.forEach((p, i) => { const q = p.t.split(':'); let d = Math.abs(Number(q[0]) * 60 + Number(q[1]) - m); d = Math.min(d, 1440 - d); if (d < bd) { bd = d; best = i; } });
+                prayerSel = best;
+            }
+            btns.innerHTML = '';
+            prayerHours.forEach((p, i) => {
+                const b = document.createElement('button');
+                b.className = 'btn'; b.style.cssText = 'padding:10px; border:1px solid #6b7280; border-radius:6px; background:' + (i === prayerSel ? '#e5e7eb' : '#fff') + '; font-weight:' + (i === prayerSel ? '700' : '500') + ';';
+                b.textContent = p.i + ' ' + p.t + ' — ' + p.n;
+                b.onclick = () => { prayerSel = i; renderPrayers(); };
+                btns.appendChild(b);
+            });
+            const p = prayerHours[prayerSel];
+            document.getElementById('prayerText').textContent = p.i + ' ' + p.t + ' — ' + p.n + '\n' + p.d + '\n\n' + p.x + '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.';
+        }
+
+        // ===== За кого молиться: о здравии / о упокоении =====
+        let pfMode = 1;
+        const pfKey = () => pfMode === 1 ? 'lifehub_pray_health' : 'lifehub_pray_rest';
+        function pfLoad() { try { return JSON.parse(localStorage.getItem(pfKey()) || '[]'); } catch (e) { return []; } }
+        function switchPrayFor(n) { pfMode = n; renderPrayFor(); }
+        function addPrayFor() {
+            const inp = document.getElementById('pfInput'), v = inp.value.trim(); if (!v) return;
+            const l = pfLoad(); l.push({ id: Date.now(), name: v }); localStorage.setItem(pfKey(), JSON.stringify(l)); inp.value = ''; renderPrayFor();
+        }
+        function renderPrayFor() {
+            [1, 2].forEach(i => { const b = document.getElementById('pfBtn' + i); if (b) { b.style.background = i === pfMode ? '#e5e7eb' : '#fff'; b.style.fontWeight = i === pfMode ? '700' : '500'; b.style.border = '1px solid #6b7280'; } });
+            const box = document.getElementById('pfList'); if (!box) return;
+            box.innerHTML = '';
+            const l = pfLoad();
+            if (!l.length) box.innerHTML = '<p style="color:#6b7280; font-size:14px;">Список пуст. Впишите имя и нажмите «+ Добавить».</p>';
+            l.forEach(x => {
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #f3f4f6;';
+                const t = document.createElement('span'); t.textContent = x.name;
+                const d = document.createElement('button'); d.className = 'btn'; d.textContent = '✕';
+                d.onclick = () => { localStorage.setItem(pfKey(), JSON.stringify(pfLoad().filter(y => y.id !== x.id))); renderPrayFor(); };
+                row.append(t, d); box.appendChild(row);
+            });
+        }
 
         function openModule(node) {
             activeModuleId = node.id;
@@ -1206,6 +1312,12 @@
             } else if (node.id === 'tithe') {
                 document.getElementById('titheView').classList.add('active');
                 if (typeof renderTitheModule === 'function') renderTitheModule();
+            } else if (node.id === 'prayers') {
+                document.getElementById('prayersView').classList.add('active');
+                renderPrayers();
+            } else if (node.id === 'prayfor') {
+                document.getElementById('prayforView').classList.add('active');
+                renderPrayFor();
             } else if (node.id === 'work') {
                 document.getElementById('timeView').classList.add('active');
                 if (typeof renderTimeModule === 'function') renderTimeModule();
@@ -2594,7 +2706,7 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
             renderTitheMonth();
         }
 
-        function addTithePayment() {
+        function addTithePaymentOld() {
             const amt = parseFloat(document.getElementById('tithePayAmount').value);
             if (!amt || amt <= 0) return;
             const note = document.getElementById('tithePayNote').value.trim() || 'На храм / милостыню';
@@ -2604,6 +2716,48 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
             document.getElementById('tithePayNote').value = '';
             saveTitheData();
             renderTitheMonth();
+        }
+
+        // Десятина: три раздела — доход за месяц, сумма десятины, отдана или нет
+        function switchTitheView(n) {
+            [1, 2, 3].forEach(i => {
+                const p = document.getElementById('tvP' + i), b = document.getElementById('tvBtn' + i);
+                if (p) p.style.display = (i === n) ? 'block' : 'none';
+                if (b) b.classList.toggle('active', i === n);
+            });
+        }
+        function titheMonthKey() { const p = document.getElementById('titheMonthPicker'); return p && p.value ? p.value : fmtISO(new Date()).slice(0, 7); }
+        function renderTitheSummary() {
+            const ym = titheMonthKey();
+            const due = titheIncomes.filter(x => x.ym === ym).reduce((t, x) => t + Number(x.amount || 0), 0) * 0.1;
+            const paid = tithePayments.filter(p => p.ym === ym).reduce((t, p) => t + Number(p.amount || 0), 0);
+            const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+            set('tvPaid', fmtMoney(paid)); set('tvLeft', fmtMoney(Math.max(due - paid, 0)));
+            const st = document.getElementById('titheStatus');
+            if (!st) return;
+            let txt, col, bg;
+            if (!due) { txt = 'Нет дохода за месяц'; col = '#6b7280'; bg = '#f3f4f6'; }
+            else if (paid >= due - 0.005) { txt = '✓ Десятина отдана'; col = '#166534'; bg = '#dcfce7'; }
+            else if (paid > 0) { txt = '◐ Отдана частично: ' + fmtMoney(paid) + ' из ' + fmtMoney(due); col = '#92400e'; bg = '#fef3c7'; }
+            else { txt = '✗ Не отдана (' + fmtMoney(due) + ')'; col = '#991b1b'; bg = '#fee2e2'; }
+            st.textContent = txt; st.style.color = col; st.style.background = bg;
+        }
+        function payTitheFull() {
+            const ym = titheMonthKey();
+            const due = titheIncomes.filter(x => x.ym === ym).reduce((t, x) => t + Number(x.amount || 0), 0) * 0.1;
+            const paid = tithePayments.filter(p => p.ym === ym).reduce((t, p) => t + Number(p.amount || 0), 0);
+            if (due - paid <= 0.005) return;
+            tithePayments.unshift({ id: Date.now(), amount: Math.round((due - paid) * 100) / 100, note: 'Десятина за ' + ym, date: new Date().toLocaleDateString('ru-RU'), ym: ym });
+            saveTitheData(); renderTitheMonth();
+        }
+
+        function addTithePayment() {
+            const amt = Number(document.getElementById('tithePayAmount').value);
+            if (!(amt > 0)) return;
+            const note = document.getElementById('tithePayNote').value.trim() || 'Отдано';
+            tithePayments.unshift({ id: Date.now(), amount: amt, note: note, date: new Date().toLocaleDateString('ru-RU'), ym: titheMonthKey() });
+            document.getElementById('tithePayAmount').value = ''; document.getElementById('tithePayNote').value = '';
+            saveTitheData(); renderTitheMonth();
         }
 
         function renderTitheMonth() {
@@ -2654,6 +2808,7 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
                     pBox.appendChild(row);
                 });
             }
+            renderTitheSummary();
         }
 
         function changeTitheYear(delta) {
