@@ -800,33 +800,12 @@
 
                     <!-- Справочник всех грехов -->
                     <div id="sinsPanelCatalog" style="display:block;">
-                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «+ На исповедь». Выбранные грехи появляются в поле сверху и в разделе «Исповедь».</div>
+                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «+ На исповедь». Выбранные грехи появляются в поле сверху и автоматически отмечаются значком ⚖️ на ближайшей воскресной службе в календаре.</div>
                         <div id="sinsCatalogList"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- РАЗДЕЛ: ИСПОВЕДЬ -->
-            <section id="confessionView" class="module-view">
-                <div style="background:#fff; border:1px solid #9ca3af; padding:8px 18px; display:flex; align-items:center; gap:36px; margin-bottom:14px; font-size:14px; color:#1f2937;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span>к исповеди</span>
-                        <strong id="statSinsActive" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span>Исповедано</span>
-                        <strong id="statSinsConfessed" style="background:#f3f4f6; border:1px solid #d1d5db; padding:2px 14px; border-radius:3px; min-width:36px; text-align:center;">0</strong>
-                    </div>
-                </div>
-
-                <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
-                    <div style="font-size:15px; font-weight:700; color:#111827; margin-bottom:8px;">⚖️ К исповеди</div>
-                    <div id="activeSinsList"></div>
-
-                    <div style="font-size:15px; font-weight:700; color:#16a34a; margin:26px 0 8px; padding-top:16px; border-top:1px solid #e5e7eb;">✝️ Исповеданные</div>
-                    <div id="confessedSinsList"></div>
-                </div>
-            </section>
 
             <!-- РАЗДЕЛ: ВРЕДНЫЕ ПРИВЫЧКИ -->
             <section id="habitsView" class="module-view">
@@ -978,7 +957,6 @@
             { id: 'calendar', label: 'Календарь', icon: '📅', ready: true },
             { id: 'work', label: 'Расчёт времени', icon: '⏳', ready: true },
             { id: 'sins', label: 'Грехи', icon: '⚖️', ready: true },
-            { id: 'confession', label: 'Исповедь', icon: '✝️', ready: true },
             { id: 'habits', label: 'Вредные привычки', icon: '🚫', ready: true },
             { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
             { id: 'tithe', label: 'Десятина', icon: '🪙', ready: true },
@@ -1111,15 +1089,6 @@
                     if (idxB === -1) return -1;
                     return idxA - idxB;
                 });
-                // Пункт «Исповедь» появился позже сохранённого порядка: ставим его сразу после «Грехи»
-                if (savedOrder.indexOf('confession') === -1) {
-                    const ci = hubNodes.findIndex(n => n.id === 'confession');
-                    const si = hubNodes.findIndex(n => n.id === 'sins');
-                    if (ci !== -1 && si !== -1) {
-                        const node = hubNodes.splice(ci, 1)[0];
-                        hubNodes.splice(hubNodes.findIndex(n => n.id === 'sins') + 1, 0, node);
-                    }
-                }
             }
         }
         applySavedMenuOrder();
@@ -1228,9 +1197,6 @@
             } else if (node.id === 'sins') {
                 document.getElementById('sinsView').classList.add('active');
                 if (typeof renderSinsModule === 'function') renderSinsModule();
-            } else if (node.id === 'confession') {
-                document.getElementById('confessionView').classList.add('active');
-                if (typeof renderSinsModule === 'function') renderSinsModule();
             } else if (node.id === 'habits') {
                 document.getElementById('habitsView').classList.add('active');
                 if (typeof renderHabitsModule === 'function') renderHabitsModule();
@@ -1255,6 +1221,8 @@
         renderGcSidebar()
 
         let viewDate = new Date(), selectedDate = new Date();
+        let calViewMode = 'month';   // режим календаря: week / month / year
+        let popupDateISO = null;
         const mNom = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
         const mGen = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
         const wFull = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
@@ -1407,6 +1375,42 @@
         let calNotes = JSON.parse(localStorage.getItem('lifehub_cal_notes') || '[]');
         const repeatLabels = { once: 'Разово', yearly: 'Каждый год', monthly: 'Каждый месяц', weekly: 'Каждую неделю', mon_sat: 'Пн–Сб (кроме вс)', daily: 'Каждый день' };
         function saveCalNotes() { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); render(); renderDetails(); }
+        // ===== Исповедь: выбранные грехи автоматически отмечаются значком на ближайшей воскресной службе =====
+        function escHtml(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        // Воскресная служба в расписании («Расчёт времени»)
+        function isSundayServiceLog(t) {
+            return (t.catId === 'temple' && t.dow === 0 && t.repeat === 'weekly') || /воскресн/i.test(t.note || '');
+        }
+
+        // Грехи, выбранные к исповеди (те же, что в поле «Выбранные грехи»)
+        function getSinsForConfession() {
+            try { return mySinsList.filter(s => s.status === 'active'); } catch (e) { return []; }
+        }
+
+        // Ближайшее воскресенье: сегодня, если служба ещё не закончилась, иначе следующее
+        function getConfessionSundayISO() {
+            const now = new Date();
+            const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const dow = d.getDay();
+            if (dow !== 0) {
+                d.setDate(d.getDate() + (7 - dow));
+            } else {
+                let endMins = 12 * 60;
+                try {
+                    const svc = timeLogs.find(isSundayServiceLog);
+                    if (svc && /^\d{1,2}:\d{2}$/.test(svc.to || '')) { const p = svc.to.split(':'); endMins = Number(p[0]) * 60 + Number(p[1]); }
+                } catch (e) { }
+                if (now.getHours() * 60 + now.getMinutes() > endMins) d.setDate(d.getDate() + 7);
+            }
+            return fmtISO(d);
+        }
+
+        // Подпись значка: «К исповеди (3): грех; грех; грех»
+        function confessionTip(sinsArr) {
+            return 'К исповеди (' + sinsArr.length + '): ' + sinsArr.map(s => escHtml(s.title)).join('; ');
+        }
+
         function getNotesForDate(date) {
             const m = date.getMonth() + 1, d = date.getDate(), dow = date.getDay(), ds = fmtISO(date);
             const regularNotes = calNotes.filter(n => {
@@ -1435,9 +1439,29 @@
                     text: '⏰ ' + t.from + '–' + t.to + ' • ' + cat.icon + ' ' + cat.label + (t.note ? ' (' + t.note + ')' : ''),
                     repeat: t.repeat || 'once',
                     doneDates: [],
-                    isTimeSlot: true
+                    isTimeSlot: true,
+                    isSoul: !!cat.soul   // «Храм и молитва» (для фильтра календаря)
                 };
             });
+
+            // Выбранные грехи отмечаются значком на ближайшей воскресной службе
+            const confSins = getSinsForConfession();
+            if (confSins.length && ds === getConfessionSundayISO()) {
+                let marked = false;
+                (typeof timeLogs !== 'undefined' ? timeLogs : []).forEach((t, i) => {
+                    if (!marked && isSundayServiceLog(t)) {
+                        const tn = timeNotes.find(x => x.id === 'tm_' + t.id);
+                        if (tn) {
+                            tn.text += ' ⚖️ Исповедь: ' + confSins.length;
+                            tn.confessionSins = confSins;
+                            marked = true;
+                        }
+                    }
+                });
+                if (!marked) { // служба в расписании не найдена: отдельная запись на это воскресенье
+                    timeNotes.push({ id: 'conf_' + ds, text: '⚖️ Исповедь: ' + confSins.length, repeat: 'once', doneDates: [], isTimeSlot: false, isSoul: true, isConfession: true, confessionSins: confSins });
+                }
+            }
 
             return [...timeNotes, ...regularNotes];
         }
@@ -1468,6 +1492,18 @@
         }
 
         function setCalViewMode(mode) {
+            if (mode === 'week') {
+                // неделя выбранного дня; если выбранный день вне показанного месяца, берём сегодня или 1-е число
+                const sameMonth = selectedDate.getFullYear() === viewDate.getFullYear() && selectedDate.getMonth() === viewDate.getMonth();
+                if (!sameMonth) {
+                    const t = new Date();
+                    selectedDate = (t.getFullYear() === viewDate.getFullYear() && t.getMonth() === viewDate.getMonth())
+                        ? t : new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+                }
+                viewDate = new Date(selectedDate);
+            } else if (mode === 'month' && calViewMode === 'week') {
+                viewDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+            }
             calViewMode = mode;
             ['Week', 'Month', 'Year'].forEach(m => {
                 document.getElementById('view' + m + 'Btn').classList.toggle('active', m.toLowerCase() === mode);
@@ -1509,11 +1545,24 @@
         }
 
         function render() {
-            let calViewMode = 'month';
-        let popupDateISO = null;
             const container = document.getElementById('garminCalendarContainer');
             const filterVal = document.getElementById('calCatFilter') ? document.getElementById('calCatFilter').value : 'all';
             const y = viewDate.getFullYear(), m = viewDate.getMonth();
+
+            // Подпись периода: месяц / неделя / год
+            const periodLbl = document.getElementById('monthLabel');
+            if (periodLbl) {
+                if (calViewMode === 'year') {
+                    periodLbl.textContent = String(y);
+                } else if (calViewMode === 'week') {
+                    const ws = addD(selectedDate, -((selectedDate.getDay() + 6) % 7)), we = addD(ws, 6);
+                    periodLbl.textContent = (ws.getMonth() === we.getMonth())
+                        ? ws.getDate() + '–' + we.getDate() + ' ' + mGen[we.getMonth()] + ' ' + we.getFullYear()
+                        : ws.getDate() + ' ' + mGen[ws.getMonth()] + ' – ' + we.getDate() + ' ' + mGen[we.getMonth()] + ' ' + we.getFullYear();
+                } else {
+                    periodLbl.textContent = mNom[m] + ' ' + y;
+                }
+            }
             const hdrToday = document.getElementById('calHeaderTodayDate');
             if (hdrToday) {
                 const tNow = new Date();
@@ -1644,8 +1693,8 @@
                     }
 
                     let dayEvents = getNotesForDate(cellDate);
-                    if (filterVal === 'time') dayEvents = dayEvents.filter(e => e.isTimeSlot);
-                    if (filterVal === 'notes') dayEvents = dayEvents.filter(e => !e.isTimeSlot);
+                    if (filterVal === 'prayer') dayEvents = dayEvents.filter(e => e.isSoul);
+                    if (filterVal === 'work') dayEvents = dayEvents.filter(e => !e.isSoul);
                     weekNotesTotal += dayEvents.length;
 
                    const circlesWrap = document.createElement('div');
@@ -1700,10 +1749,20 @@
                             icon = '🎂';
                         }
 
+                        if (ev.isConfession) icon = '⚖️';
                         badge.className = 'garmin-circle-badge' + (isPastEvent ? ' past-badge' : '');
                         if (isPastEvent) cleanTip += ' (прошедшее)';
-                        badge.innerHTML = icon + '<div class="garmin-circle-tooltip">' + cleanTip + '</div>';
+                        badge.innerHTML = icon + '<div class="garmin-circle-tooltip">' + (ev.isConfession ? confessionTip(ev.confessionSins) : cleanTip) + '</div>';
                         circlesWrap.appendChild(badge);
+
+                        // Значок исповеди рядом со службой
+                        if (ev.confessionSins && !ev.isConfession) {
+                            const cBadge = document.createElement('div');
+                            cBadge.className = 'garmin-circle-badge';
+                            cBadge.style.borderColor = '#2563eb';
+                            cBadge.innerHTML = '⚖️<div class="garmin-circle-tooltip">' + confessionTip(ev.confessionSins) + '</div>';
+                            circlesWrap.appendChild(cBadge);
+                        }
                     });
 
                     cell.appendChild(circlesWrap);
@@ -1788,7 +1847,7 @@
             notes.forEach(n => {
                 const isDone = (n.doneDates || []).includes(ds), row = document.createElement('div');
                 row.className = 'sin-row' + (isDone ? ' done' : '');
-                row.innerHTML = '<div>' + n.text + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span></div>';
+                row.innerHTML = '<div>' + n.text + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span>' + (n.confessionSins ? '<div style="font-size:12px; color:#1e40af; margin-top:2px;">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div>';
                 const acts = document.createElement('div'); acts.className = 'sin-actions';
                 const b1 = document.createElement('button'); b1.className = 'btn'; b1.style.padding = '4px 8px'; b1.textContent = isDone ? '↩' : '✓'; b1.onclick = () => toggleNoteDone(n.id, ds);
                 const b2 = document.createElement('button'); b2.className = 'btn'; b2.style.padding = '4px 8px'; b2.textContent = '✕'; b2.onclick = () => deleteNote(n.id);
@@ -1997,6 +2056,7 @@ const defaultSinsCatalog = [
         function saveMySins() {
             localStorage.setItem('lifehub_sins_v2', JSON.stringify(mySinsList));
             renderSinsModule();
+            try { render(); renderDetails(); renderHomeToday(); } catch (e) { }
         }
 
         // Справочник грехов: показать / скрыть
@@ -2910,8 +2970,21 @@ const timeCategories = [
             });
         }
 
-document.getElementById('prevBtn').onclick = () => { viewDate.setMonth(viewDate.getMonth() - 1); render(); };
-document.getElementById('nextBtn').onclick = () => { viewDate.setMonth(viewDate.getMonth() + 1); render(); };
+// Стрелки листают тот период, который открыт: неделю, месяц или год
+function shiftCalPeriod(dir) {
+    if (calViewMode === 'week') {
+        selectedDate = addD(selectedDate, 7 * dir);
+        viewDate = new Date(selectedDate);
+    } else if (calViewMode === 'year') {
+        viewDate = new Date(viewDate.getFullYear() + dir, viewDate.getMonth(), 1);
+    } else {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + dir, 1);
+    }
+    render();
+    renderDetails();
+}
+document.getElementById('prevBtn').onclick = () => shiftCalPeriod(-1);
+document.getElementById('nextBtn').onclick = () => shiftCalPeriod(1);
 document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); selectedDate = new Date(); render(); renderDetails(); };
  renderHomeToday();
 
