@@ -621,9 +621,9 @@
         /* Фон: старая жёлтая бумага (рисуется кодом, отдельный файл не нужен) */
         body {
             background:
-                radial-gradient(ellipse at 50% 45%, rgba(255, 244, 205, 0) 45%, rgba(110, 62, 14, 0.15) 100%),
-                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .33  0 0 0 0 .08  .475 0 0 0 -.135'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .26  0 0 0 0 .08  .275 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
-                linear-gradient(160deg, #f8edd2 0%, #f4e7c7 55%, #f1e1be 100%);
+                radial-gradient(ellipse at 50% 45%, rgba(255, 244, 205, 0) 45%, rgba(110, 62, 14, 0.075) 100%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.011' numOctaves='4' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .33  0 0 0 0 .08  .2375 0 0 0 -.0675'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42  0 0 0 0 .26  0 0 0 0 .08  .1375 0 0 0 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+                linear-gradient(160deg, #fcf6e8 0%, #faf3e3 55%, #f8f0de 100%);
             background-size: 100% 100%, 700px 700px, 100% 100%;
             background-attachment: fixed;
         }
@@ -657,6 +657,19 @@
         .gc-nav-item:hover { color: #ffffff; }
         .gc-nav-item.active { color: #ffffff; border-left-color: #d6b05c; }
         .gc-nav-badge { background: rgba(0,0,0,0.25); color: #fff0c4; }
+    
+        /* Левое меню уже на 0,5 см (только на компьютере; мобильная шторка не меняется) */
+        @media (min-width: 769px) {
+            .gc-sidebar { width: calc(60px - 0.5cm); }
+            .gc-sidebar:hover { width: calc(240px - 0.5cm); }
+            .gc-main { margin-left: calc(60px - 0.5cm); }
+            .gc-sidebar:hover ~ .gc-main { margin-left: calc(240px - 0.5cm); }
+            .gc-sidebar.expanded ~ .gc-main { margin-left: calc(235px - 0.5cm); }
+            .gc-brand { padding-left: 7px; padding-right: 7px; }
+            .gc-nav-item { padding-left: 8px; padding-right: 10px; }
+            .gc-sidebar::before { left: 4px; right: 9px; }
+            .gc-sidebar::after { right: 3px; }
+        }
     </style>
 </head>
 
