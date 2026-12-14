@@ -53,6 +53,22 @@
         }
         .module-view { display: none; }
      .module-view.active { display: block; }
+        /* Главный экран: блок опущен на 3 см, в освободившемся месте — шапка-заглавие */
+        #homeView { position: relative; padding-top: 3cm; }
+        .home-title {
+            position: absolute; top: 0; left: 0; right: 0;
+            height: calc(3cm - 14px);
+            max-width: 720px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: center;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #d1d5db; border-radius: 8px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            color: #7f1d1d;
+            font-size: clamp(18px, 3.4vw, 32px);
+            font-weight: 400; line-height: 1.25;
+            letter-spacing: 0.04em; text-transform: uppercase; text-align: center;
+        }
 
        :root {
             --bg-main: #f4f5f7;
@@ -586,7 +602,22 @@
             #rTabTree { grid-template-columns: 1fr !important; }
             .tabs-bar { overflow-x: auto; white-space: nowrap; }
         }
-</style>
+
+        /* Без рамок везде (кроме кольца логотипа и метки перетаскивания пунктов меню) */
+        *:not(.gc-logo-ring):not(.drag-over) { border: none !important; }
+        /* Поля ввода без рамки остаются заметными за счёт светлой заливки */
+        input:not([type="checkbox"]):not([type="radio"]), select, textarea { background-color: #f3f4f6; }
+    
+        /* Без белых полей: блоки лежат на общем фоне (всплывающие окна и подсказки остаются белыми для читаемости) */
+        .gc-topbar { background: transparent; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        .gc-home-square-frame, .garmin-cal-wrap, .garmin-grid-header, .garmin-day-cell,
+        .garmin-day-cell.other-month, .garmin-view-btn, .gc-toggle-btn, .cal-side-arrow,
+        .add-ancestor-btn, .person-card, .person-card.deceased, .home-title { background: transparent; box-shadow: none; }
+        [style*="background:#fff"], [style*="background: #fff"], [style*="background:#f9fafb"], [style*="background: #f9fafb"],
+        [style*="background:#ffffff"], [style*="background: #ffffff"] { background: transparent !important; box-shadow: none !important; }
+        /* Окно заметок дня и всплывающие карточки — снова белые */
+        #calDayModalOverlay > div, .garmin-popup, .garmin-day-hover-card { background: #fff !important; }
+    </style>
 </head>
 
 <body>
@@ -622,6 +653,7 @@
         <main class="gc-content">
            <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
             <section id="homeView" class="module-view active">
+                <h1 class="home-title">Разрушьте храм сей, и Я в три дня воздвигну его.</h1>
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 520px; justify-content: flex-start; gap: 16px;">
                     <!-- Рамка с датой и временем -->
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 20px; border:2px solid #d1d5db; border-radius:10px; padding:14px 20px; background:#f9fafb;">
