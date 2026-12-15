@@ -718,6 +718,20 @@
             .gc-sidebar:hover ~ .gc-main { margin-left: calc(240px - 1.5cm); }
             .gc-sidebar.expanded ~ .gc-main { margin-left: calc(235px - 1.5cm); }
         }
+    
+        /* Календарь: настройки в меню «три жирные точки» */
+        .cal-settings { position: relative; }
+        .cal-kebab { background: transparent; color: #4a2f1a; cursor: pointer; padding: 6px 8px; line-height: 0; border-radius: 8px; }
+        .cal-kebab:hover, .cal-kebab[aria-expanded="true"] { background: rgba(90, 60, 30, 0.14); }
+        .cal-settings-menu {
+            display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 600; min-width: 240px;
+            flex-direction: column; align-items: stretch; gap: 10px; padding: 14px;
+            background: #fff; border-radius: 8px; box-shadow: 0 10px 28px rgba(40, 25, 10, 0.28);
+        }
+        .cal-settings-menu.open { display: flex; }
+        .cal-settings-menu select { width: 100%; }
+        .cal-settings-menu .garmin-view-tabs { display: flex; }
+        .cal-settings-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8b6b3d; }
     </style>
 </head>
 
@@ -795,7 +809,12 @@
                                 <span class="garmin-month-title" id="monthLabel">Декабрь 2026</span>
                             </div>
 
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <div class="cal-settings">
+                                <button type="button" id="calSettingsBtn" class="cal-kebab" title="Настройки" aria-label="Настройки" aria-haspopup="true" aria-expanded="false">
+                                    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
+                                </button>
+                                <div id="calSettingsMenu" class="cal-settings-menu">
+                                <div class="cal-settings-title">Настройки календаря</div>
                                 <select id="calStyleSelect" class="sin-select" onchange="changeCalStyle()" style="font-size:13px; padding:5px 10px;">
                                     <option value="new_julian" selected>Новоюлианский</option>
                                     <option value="julian">Юлианский (ст. ст.)</option>
@@ -809,6 +828,7 @@
                                     <button class="garmin-tab-btn" id="viewWeekBtn" onclick="setCalViewMode('week')">Неделя</button>
                                     <button class="garmin-tab-btn active" id="viewMonthBtn" onclick="setCalViewMode('month')">Месяц</button>
                                     <button class="garmin-tab-btn" id="viewYearBtn" onclick="setCalViewMode('year')">Год</button>
+                                </div>
                                 </div>
                             </div>
                         </div>
@@ -3418,6 +3438,26 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 st.textContent = 'Очищено';
             };
             upd();
+        })();
+    </script>
+<script>
+        // ===== Меню настроек календаря (три точки) =====
+        (function () {
+            const btn = document.getElementById('calSettingsBtn');
+            const menu = document.getElementById('calSettingsMenu');
+            if (!btn || !menu) return;
+            function setOpen(o) {
+                menu.classList.toggle('open', o);
+                btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+            }
+            btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+            menu.addEventListener('click', function (e) { e.stopPropagation(); });
+            document.addEventListener('click', function () { setOpen(false); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+            ['viewWeekBtn', 'viewMonthBtn', 'viewYearBtn'].forEach(function (id) {
+                const b = document.getElementById(id);
+                if (b) b.addEventListener('click', function () { setOpen(false); });
+            });
         })();
     </script>
 <!-- Всплывающее окно добавления и просмотра заметок при клике на день календаря -->
