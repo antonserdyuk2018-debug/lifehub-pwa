@@ -674,6 +674,19 @@
         /* Календарь: колонка «Результаты за неделю» убрана, остаются 7 дней */
         .garmin-grid-header, .garmin-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
         .garmin-th-summary, .garmin-week-summary { display: none !important; }
+    
+        /* Рамки: календарь, дела на сегодня, блокнот (ID-селекторы, чтобы пересилить общее «без рамок») */
+        #garminCalendarContainer, #homeTodayBlock, #notebookFrame {
+            border: 2px solid #8b6b3d !important; border-radius: 6px;
+        }
+        #garminCalendarContainer { padding: 8px; }
+        #homeTodayBlock { padding: 14px 18px; }
+        .notebook-paper {
+            display: block; width: 100%; min-height: 420px; resize: vertical;
+            font-size: 18px; line-height: 32px; padding: 0 6px; outline: none; color: #2a1f1a;
+            background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(139, 107, 61, 0.35) 31px, rgba(139, 107, 61, 0.35) 32px);
+            background-attachment: local;
+        }
     </style>
 </head>
 
@@ -729,8 +742,8 @@
                     </div>
 
                     <!-- Список событий и расписания на сегодняшний день -->
-                    <div style="flex:1; display:none;">
-                        <div style="font-size:13px; font-weight:600; color:#4b5563; margin-bottom:8px;">План и события на сегодня:</div>
+                    <div id="homeTodayBlock" style="flex:1;">
+                        <div style="font-size:18px; font-weight:700; color:#7f1d1d; margin-bottom:10px;">Дела на сегодня</div>
                         <div id="homeTodayEventsList"></div>
                     </div>
                 </div>
@@ -967,6 +980,19 @@
             </section>
 
 <!-- РАЗДЕЛ: РАСЧЁТ ВРЕМЕНИ -->
+    <section id="notebookView" class="module-view">
+        <div id="notebookFrame" style="max-width:820px; margin:0 auto; padding:16px 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+                <h2 style="margin:0; font-size:22px; color:#7f1d1d;">Блокнот</h2>
+                <span id="notebookStatus" style="font-size:13px; color:#6b7280;"></span>
+            </div>
+            <textarea id="notebookText" class="notebook-paper" placeholder="Записывайте мысли, планы, молитвенные нужды..." spellcheck="true"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px;">
+                <span id="notebookCount" style="font-size:13px; color:#6b7280;"></span>
+                <button type="button" class="btn" onclick="clearNotebook()">Очистить</button>
+            </div>
+        </div>
+    </section>
     <section id="timeView" class="module-view">
         <div class="sins-stats">
             <div class="stat-box">
@@ -1044,7 +1070,7 @@
         const hubNodes = [
             { id: 'home', label: 'Главная', icon: '🏠', ready: true },
             { id: 'calendar', label: 'Календарь', icon: '📅', ready: true },
-            { id: 'work', label: 'Расчёт времени', icon: '⏳', ready: true },
+            { id: 'notebook', label: 'Блокнот', icon: '📓', ready: true },
             { id: 'sins', label: 'Грехи', icon: '⚖️', ready: true },
             { id: 'habits', label: 'Вредные привычки', icon: '🚫', ready: true },
             { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
@@ -1073,7 +1099,7 @@
             if (listEl && typeof getNotesForDate === 'function') {
                 const todayEvents = getNotesForDate(now);
                 if (!todayEvents.length) {
-                    listEl.innerHTML = '<p style="color:#6b7280;font-size:13px;">На сегодня событий пока нет. Добавьте задачу выше или настройте расписание в «Расчёте времени».</p>';
+                    listEl.innerHTML = '<p style="color:#6b7280;font-size:13px;">На сегодня дел пока нет. Записи появятся здесь, когда вы добавите их в календаре.</p>';
                 } else {
                     listEl.innerHTML = '';
                     const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -1168,7 +1194,8 @@
          let draggedNavIndex = null;
 
         function applySavedMenuOrder() {
-            const savedOrder = JSON.parse(localStorage.getItem('lifehub_menu_order') || 'null');
+            let savedOrder = JSON.parse(localStorage.getItem('lifehub_menu_order') || 'null');
+            if (Array.isArray(savedOrder)) savedOrder = savedOrder.map(id => id === 'work' ? 'notebook' : id);
             if (Array.isArray(savedOrder) && savedOrder.length) {
                 hubNodes.sort((a, b) => {
                     const idxA = savedOrder.indexOf(a.id);
@@ -1408,6 +1435,8 @@
             } else if (node.id === 'prayfor') {
                 document.getElementById('prayforView').classList.add('active');
                 renderPrayFor();
+            } else if (node.id === 'notebook') {
+                document.getElementById('notebookView').classList.add('active');
             } else if (node.id === 'work') {
                 document.getElementById('timeView').classList.add('active');
                 if (typeof renderTimeModule === 'function') renderTimeModule();
@@ -3325,6 +3354,40 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW не зарегистрирован:', err));
             });
         }
+    </script>
+<script>
+        // ===== Блокнот: автосохранение в памяти браузера (входит в экспорт/импорт) =====
+        (function () {
+            const KEY = 'lifehub_notebook_v1';
+            const ta = document.getElementById('notebookText');
+            const st = document.getElementById('notebookStatus');
+            const cnt = document.getElementById('notebookCount');
+            if (!ta) return;
+            try { ta.value = localStorage.getItem(KEY) || ''; } catch (e) { }
+            function upd() {
+                const t = ta.value.trim();
+                cnt.textContent = (t ? t.split(/\s+/).length : 0) + ' слов • ' + ta.value.length + ' символов';
+            }
+            let timer;
+            ta.addEventListener('input', function () {
+                st.textContent = 'Сохранение…';
+                upd();
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    try { localStorage.setItem(KEY, ta.value); st.textContent = 'Сохранено'; }
+                    catch (e) { st.textContent = 'Не удалось сохранить'; }
+                }, 400);
+            });
+            window.clearNotebook = function () {
+                if (!ta.value) return;
+                if (!confirm('Очистить блокнот? Текст будет удалён.')) return;
+                ta.value = '';
+                try { localStorage.setItem(KEY, ''); } catch (e) { }
+                upd();
+                st.textContent = 'Очищено';
+            };
+            upd();
+        })();
     </script>
 <!-- Всплывающее окно добавления и просмотра заметок при клике на день календаря -->
     <div id="calDayModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(17,24,39,0.45); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this) closeCalDayModal()">
