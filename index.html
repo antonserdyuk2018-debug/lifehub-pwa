@@ -4690,6 +4690,222 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             <div id="calNotesList" style="max-height:240px; overflow-y:auto;"></div>
         </div>
     </div>
+<script>
+// ===== Календарь: экран дня при нажатии на дату (как в календаре iPhone) =====
+(function () {
+    const MODE_KEY = 'lifehub_cdv_mode', HOUR = 56;
+    const MONTHS = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    const WD1 = ['В', 'П', 'В', 'С', 'Ч', 'П', 'С'];
+    const MODES = { day: ['▭', 'Один день'], days: ['▥', 'Несколько дней'], list: ['≡', 'Список'] };
+    let mode = 'day';
+    try { const v = localStorage.getItem(MODE_KEY); if (MODES[v]) mode = v; } catch (e) { }
+
+    const ov = document.createElement('div');
+    ov.id = 'cdvOverlay';
+    ov.innerHTML = '<div class="cdv-sheet">' +
+        '<div class="cdv-bar"><button type="button" class="cdv-pill" data-a="close" id="cdvBack"></button>' +
+        '<div class="cdv-menuwrap"><button type="button" class="cdv-pill cdv-round" data-a="menu" aria-label="Вид">▭</button><div class="cdv-menu" id="cdvMenu"></div></div></div>' +
+        '<div class="cdv-strip" id="cdvStrip"></div><div class="cdv-title" id="cdvTitle"></div>' +
+        '<div class="cdv-body" id="cdvBody"></div>' +
+        '<div class="cdv-foot"><button type="button" class="cdv-pill" data-a="today">Сегодня</button><button type="button" class="cdv-pill" data-a="add">+ Добавить</button></div></div>';
+    document.body.appendChild(ov);
+    const $ = id => document.getElementById(id);
+
+    const css = document.createElement('style');
+    css.textContent = `
+    #cdvOverlay { display: none; position: fixed; inset: 0; z-index: 9000; background: rgba(40, 30, 20, 0.35); }
+    #cdvOverlay.open { display: block; }
+    .cdv-sheet { position: absolute; inset: 0; max-width: 760px; margin: 0 auto; background: #fffdf8; display: flex; flex-direction: column; font-family: inherit; color: #1c1c1e; }
+    .cdv-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 6px; position: relative; z-index: 3; }
+    .cdv-pill { background: #fff; border-radius: 999px; padding: 11px 20px; font-size: 18px; color: #1c1c1e; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13); cursor: pointer; border: 0; font-family: inherit; }
+    .cdv-round { width: 46px; height: 46px; padding: 0; font-size: 20px; }
+    .cdv-menuwrap { position: relative; }
+    .cdv-menu { display: none; position: absolute; right: 0; top: 54px; width: min(300px, 80vw); background: #fff; border-radius: 28px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28); padding: 10px 0; }
+    .cdv-menu.open { display: block; }
+    .cdv-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; background: transparent; border: 0; font-size: 19px; color: #1c1c1e; text-align: left; font-family: inherit; cursor: pointer; }
+    .cdv-menu button:hover { background: #f2f2f7; }
+    .cdv-menu .ck { width: 20px; font-size: 20px; }
+    .cdv-menu .ic { width: 26px; text-align: center; font-size: 22px; }
+    .cdv-strip { display: flex; padding: 6px 8px 2px; }
+    .cdv-sd { flex: 1; text-align: center; cursor: pointer; padding: 2px 0; }
+    .cdv-sd small { display: block; font-size: 13px; color: #8e8e93; font-weight: 600; margin-bottom: 4px; }
+    .cdv-sd span { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-size: 21px; }
+    .cdv-sd.sel span { background: #1c1c1e; color: #fff; }
+    .cdv-sd.today span { color: #ff3b30; font-weight: 700; }
+    .cdv-sd.today.sel span { background: #ff3b30; color: #fff; }
+    .cdv-title { padding: 8px 18px 10px; font-size: 16px; font-weight: 700; text-align: center; border-bottom: 1px solid #e5e5ea; }
+    .cdv-title small { font-weight: 400; color: #8e8e93; margin-left: 6px; }
+    .cdv-body { flex: 1; overflow-y: auto; position: relative; padding-bottom: 96px; -webkit-overflow-scrolling: touch; }
+    .cdv-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 14px 16px 22px; pointer-events: none; }
+    .cdv-foot .cdv-pill { pointer-events: auto; }
+    .cdv-allday { padding: 8px 16px; border-bottom: 1px solid #e5e5ea; }
+    .cdv-ad { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 15px; line-height: 1.3; }
+    .cdv-ad i, .cdv-li i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; display: inline-block; }
+    .cdv-tl { position: relative; height: ${HOUR * 24}px; margin-top: 8px; }
+    .cdv-hr { position: absolute; left: 0; right: 0; height: 0; }
+    .cdv-hr b { position: absolute; left: 0; width: 48px; text-align: right; top: -9px; font-size: 13px; color: #8e8e93; font-weight: 400; }
+    .cdv-hr u { position: absolute; left: 56px; right: 0; border-top: 1px solid #e5e5ea; }
+    .cdv-cols { position: absolute; left: 56px; right: 6px; top: 0; bottom: 0; display: flex; }
+    .cdv-col { flex: 1; position: relative; }
+    .cdv-col + .cdv-col { border-left: 1px solid #e5e5ea; }
+    .cdv-ev { position: absolute; box-sizing: border-box; padding: 3px 7px; border-radius: 7px; font-size: 13px; line-height: 1.25; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, white); border-left: 4px solid var(--c); color: #1c1c1e; }
+    .cdv-ev.done { opacity: .45; text-decoration: line-through; }
+    .cdv-ev small { display: block; color: #6c6c70; font-size: 11px; }
+    .cdv-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #ff3b30; z-index: 2; }
+    .cdv-now b { position: absolute; left: -2px; top: -11px; background: #ff3b30; color: #fff; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 10px; }
+    .cdv-dh { display: flex; padding: 6px 8px 0 56px; border-bottom: 1px solid #e5e5ea; }
+    .cdv-dh > div { flex: 1; text-align: center; padding-bottom: 6px; font-size: 14px; cursor: pointer; }
+    .cdv-dh > div.today { color: #ff3b30; font-weight: 700; }
+    .cdv-dh .ads { font-size: 11px; color: #6c6c70; margin-top: 3px; font-weight: 400; line-height: 1.2; }
+    .cdv-li { display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; }
+    .cdv-li + .cdv-li { border-top: 1px solid #efeff4; }
+    .cdv-ld { width: 54px; flex-shrink: 0; text-align: center; line-height: 1.15; }
+    .cdv-ld b { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; align-items: center; justify-content: center; font-size: 20px; }
+    .cdv-li.today .cdv-ld b { background: #ff3b30; color: #fff; }
+    .cdv-ld small { display: block; font-size: 12px; color: #8e8e93; }
+    .cdv-lr { display: flex; gap: 10px; padding: 3px 0; font-size: 15px; line-height: 1.3; }
+    .cdv-lr small { color: #6c6c70; }
+    .cdv-empty { padding: 28px 16px; text-align: center; color: #8e8e93; }
+    `;
+    document.head.appendChild(css);
+
+    const pad = n => (n < 10 ? '0' : '') + n;
+    const sd = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const isToday = d => fmtISO(d) === fmtISO(new Date());
+
+    function dayData(d) {
+        const ds = fmtISO(d), o = getOrtho(d), allday = [], timed = [];
+        (o.ev || []).forEach(e => allday.push({ color: e.great ? '#ff3b30' : '#ff9500', text: e.m }));
+        if (o.fast && o.fast !== 'Поста нет') allday.push({ color: '#5856d6', text: o.fast });
+        let notes = [];
+        try { notes = getNotesForDate(d); } catch (e) { }
+        notes.forEach(n => {
+            const raw = String(n.text || ''), color = evDotColor(n), done = (n.doneDates || []).includes(ds);
+            let m = raw.match(/⏰\s*(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})\s*•?\s*([\s\S]*)/);
+            if (m) { timed.push({ s: +m[1] * 60 + +m[2], e: +m[3] * 60 + +m[4], color, done, text: stripIcons(m[5]).trim() || 'Событие' }); return; }
+            m = raw.match(/^\s*(\d{1,2}):(\d{2})\s*•\s*([\s\S]*)$/);
+            if (m) { const s = +m[1] * 60 + +m[2]; timed.push({ s, e: s + 60, color, done, text: stripIcons(m[3]).trim(), sub: n.confessionSins ? confessionTip(n.confessionSins) : '' }); return; }
+            allday.push({ color, text: stripIcons(raw), sub: n.confessionSins ? confessionTip(n.confessionSins) : '', done });
+        });
+        timed.forEach(t => { if (t.e <= t.s) t.e = Math.min(t.s + 60, 1440); if (t.e > 1440) t.e = 1440; });
+        return { allday, timed };
+    }
+    function layout(evs) {
+        evs.sort((a, b) => a.s - b.s || a.e - b.e);
+        let cluster = [], cEnd = -1;
+        const flush = () => { const n = Math.max(1, ...cluster.map(x => x.lane + 1)); cluster.forEach(x => x.n = n); cluster = []; };
+        evs.forEach(ev => {
+            if (cluster.length && ev.s >= cEnd) { flush(); cEnd = -1; }
+            const used = cluster.filter(x => x.e > ev.s).map(x => x.lane);
+            let l = 0; while (used.indexOf(l) >= 0) l++;
+            ev.lane = l; cluster.push(ev); cEnd = Math.max(cEnd, ev.e);
+        });
+        flush();
+        return evs;
+    }
+    function colHtml(d) {
+        return layout(dayData(d).timed).map(ev => {
+            const top = ev.s / 60 * HOUR, h = Math.max(22, (ev.e - ev.s) / 60 * HOUR - 2);
+            return '<div class="cdv-ev' + (ev.done ? ' done' : '') + '" style="--c:' + ev.color + ';top:' + top + 'px;height:' + h + 'px;left:' + (ev.lane / ev.n * 100) + '%;width:calc(' + (100 / ev.n) + '% - 3px)">' +
+                escHtmlSafe(ev.text) + '<small>' + pad(Math.floor(ev.s / 60)) + ':' + pad(ev.s % 60) + '–' + pad(Math.floor(ev.e / 60) % 24) + ':' + pad(ev.e % 60) + '</small></div>';
+        }).join('');
+    }
+    function escHtmlSafe(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+    function grid(days) {
+        let h = '<div class="cdv-tl">';
+        for (let i = 0; i < 24; i++) h += '<div class="cdv-hr" style="top:' + i * HOUR + 'px"><b>' + pad(i) + ':00</b><u></u></div>';
+        h += '<div class="cdv-cols">' + days.map(d => '<div class="cdv-col">' + colHtml(d) + (isToday(d) ? nowLine() : '') + '</div>').join('') + '</div></div>';
+        return h;
+    }
+    function nowLine() { const n = new Date(), mm = n.getHours() * 60 + n.getMinutes(); return '<div class="cdv-now" style="top:' + mm / 60 * HOUR + 'px"><b>' + pad(n.getHours()) + ':' + pad(n.getMinutes()) + '</b></div>'; }
+
+    function render() {
+        const d = sd(selectedDate);
+        $('cdvBack').textContent = '‹ ' + MONTHS[d.getMonth()];
+        $('cdvMenu').innerHTML = Object.keys(MODES).map(k => '<button type="button" data-a="mode" data-k="' + k + '"><span class="ck">' + (k === mode ? '✓' : '') + '</span><span class="ic">' + MODES[k][0] + '</span><span>' + MODES[k][1] + '</span></button>').join('');
+        ov.querySelector('.cdv-round').textContent = MODES[mode][0];
+        // полоска недели
+        const mon = addD(d, -((d.getDay() + 6) % 7));
+        let st = '';
+        for (let i = 0; i < 7; i++) {
+            const x = addD(mon, i);
+            st += '<div class="cdv-sd' + (fmtISO(x) === fmtISO(d) ? ' sel' : '') + (isToday(x) ? ' today' : '') + '" data-a="pick" data-iso="' + fmtISO(x) + '"><small>' + WD1[x.getDay()] + '</small><span>' + x.getDate() + '</span></div>';
+        }
+        $('cdvStrip').innerHTML = st;
+        const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
+        $('cdvTitle').innerHTML = wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + '<small>ст. ст. ' + old.getDate() + ' ' + mGen[old.getMonth()] + '</small>';
+        const body = $('cdvBody'); let html = '', focus = null;
+        if (mode === 'day') {
+            const data = dayData(d);
+            if (data.allday.length) html += '<div class="cdv-allday">' + data.allday.map(a => '<div class="cdv-ad"><i style="background:' + a.color + '"></i><div' + (a.done ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + escHtmlSafe(a.text) + (a.sub ? '<div style="font-size:12px;color:#6c6c70">' + escHtmlSafe(a.sub) + '</div>' : '') + '</div></div>').join('') + '</div>';
+            html += grid([d]);
+            focus = data.timed.length ? Math.min.apply(null, data.timed.map(t => t.s)) : 7 * 60;
+        } else if (mode === 'days') {
+            const days = [d, addD(d, 1), addD(d, 2)];
+            html += '<div class="cdv-dh">' + days.map(x => { const a = dayData(x).allday; return '<div class="' + (isToday(x) ? 'today' : '') + '" data-a="pickday" data-iso="' + fmtISO(x) + '">' + wFull[x.getDay()].slice(0, 2) + ' ' + x.getDate() + a.slice(0, 2).map(y => '<div class="ads">' + escHtmlSafe(y.text.length > 34 ? y.text.slice(0, 33) + '…' : y.text) + '</div>').join('') + '</div>'; }).join('') + '</div>';
+            html += grid(days);
+            const ts = [].concat.apply([], days.map(x => dayData(x).timed.map(t => t.s)));
+            focus = ts.length ? Math.min.apply(null, ts) : 7 * 60;
+        } else {
+            for (let i = 0; i < 31; i++) {
+                const x = addD(d, i), data = dayData(x), items = data.allday.concat(data.timed.slice().sort((a, b) => a.s - b.s).map(t => ({ color: t.color, text: t.text, time: pad(Math.floor(t.s / 60)) + ':' + pad(t.s % 60), done: t.done })));
+                if (!items.length) continue;
+                html += '<div class="cdv-li' + (isToday(x) ? ' today' : '') + '" data-a="pickday" data-iso="' + fmtISO(x) + '"><div class="cdv-ld"><b>' + x.getDate() + '</b><small>' + wFull[x.getDay()].slice(0, 2) + '</small></div><div style="flex:1">' +
+                    items.map(a => '<div class="cdv-lr"><i style="background:' + a.color + ';width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:6px"></i><div' + (a.done ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + (a.time ? '<small>' + a.time + '</small> ' : '') + escHtmlSafe(a.text) + '</div></div>').join('') + '</div></div>';
+            }
+            if (!html) html = '<div class="cdv-empty">В ближайшие 30 дней событий нет.</div>';
+        }
+        body.innerHTML = html;
+        if (focus !== null) {
+            const n = new Date();
+            const target = (mode !== 'list' && isToday(d) && focus > n.getHours() * 60) ? Math.max(0, n.getHours() * 60 - 90) : Math.max(0, focus - 60);
+            body.scrollTop = target / 60 * HOUR + (mode === 'day' && body.querySelector('.cdv-allday') ? 0 : 0);
+        }
+    }
+    function open() { ov.classList.add('open'); render(); }
+    function close() {
+        ov.classList.remove('open'); $('cdvMenu').classList.remove('open');
+        try { viewDate = new Date(selectedDate); render_cal(); } catch (e) { }
+    }
+    function render_cal() { window.render(); if (typeof renderDetails === 'function') renderDetails(); if (typeof renderHomeToday === 'function') renderHomeToday(); }
+    window.openCalDayView = open;
+    window.cdvRefresh = function () { if (ov.classList.contains('open')) render(); };
+
+    ov.addEventListener('click', function (e) {
+        const menu = $('cdvMenu'), b = e.target.closest('[data-a]');
+        if (menu.classList.contains('open') && (!b || b.getAttribute('data-a') !== 'menu')) menu.classList.remove('open');
+        if (e.target === ov) { close(); return; }
+        if (!b) return;
+        const a = b.getAttribute('data-a');
+        if (a === 'close') close();
+        else if (a === 'menu') menu.classList.toggle('open');
+        else if (a === 'mode') { mode = b.getAttribute('data-k'); try { localStorage.setItem(MODE_KEY, mode); } catch (err) { } render(); }
+        else if (a === 'pick') { selectedDate = new Date(b.getAttribute('data-iso') + 'T00:00:00'); render(); }
+        else if (a === 'pickday') { selectedDate = new Date(b.getAttribute('data-iso') + 'T00:00:00'); mode = 'day'; render(); }
+        else if (a === 'today') { selectedDate = new Date(); render(); }
+        else if (a === 'add') { try { openCalDayModal(); } catch (err) { } }
+    });
+    // свайп влево/вправо — следующий/предыдущий день
+    let tx = null, ty = null;
+    $('cdvBody').addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+    $('cdvBody').addEventListener('touchend', e => {
+        if (tx === null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) { selectedDate = addD(selectedDate, (dx < 0 ? 1 : -1) * (mode === 'days' ? 3 : 1)); render(); }
+    }, { passive: true });
+
+    // нажатие на дату в календаре открывает экран дня
+    const cont = document.getElementById('garminCalendarContainer');
+    if (cont) cont.addEventListener('click', function (e) {
+        if (e.target.closest('.cal-cell-add-btn, .garmin-popup, .garmin-week-summary, button, select, input')) return;
+        if (!e.target.closest('.garmin-day-cell')) return;
+        open();
+    });
+    // записи, добавленные в окне заметок, сразу видны на экране дня
+    const baseDetails = window.renderDetails;
+    if (typeof baseDetails === 'function') window.renderDetails = function () { const r = baseDetails.apply(this, arguments); try { window.cdvRefresh(); } catch (e) { } return r; };
+    setInterval(function () { if (ov.classList.contains('open') && mode !== 'list') window.cdvRefresh(); }, 60000);
+})();
+</script>
 </body>
 </html>
         
