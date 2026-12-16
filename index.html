@@ -772,7 +772,9 @@
         .sin-menu button { background: transparent; color: #f2e7cf; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
         .sin-menu button:hover { background: rgba(242, 231, 207, 0.16); }
         #mySinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid rgba(214, 176, 92, 0.7) !important; border-radius: 8px; }
-        #mySinsPanel.open { display: block; }
+        #mySinsPanel.open, #confSinsPanel.open { display: block; }
+        #confSinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid rgba(214, 176, 92, 0.7) !important; border-radius: 8px; }
+        #selectedSinsField { display: none !important; }
         .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: rgba(242, 231, 207, 0.55); text-underline-offset: 4px; }
         #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #f6ecd6; border-radius: 8px; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
     
@@ -1247,6 +1249,7 @@
                 <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
                     <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start;">
                         <button type="button" class="sin-top-btn" id="mySinsBtn" onclick="toggleMySinsPanel()">⚖️ Мои грехи <span id="mySinsCount">0</span></button>
+                        <button type="button" class="sin-top-btn" id="confSinsBtn" onclick="toggleConfSinsPanel()">✝️ Исповеданные <span id="confSinsCount">0</span></button>
                         <div style="position:relative;">
                             <button type="button" class="sin-top-btn" id="sinConfBtn" aria-haspopup="true" aria-expanded="false">Добавить к исповеди ▾</button>
                             <div class="sin-menu" id="sinConfMenu">
@@ -1266,6 +1269,10 @@
                 <div id="mySinsPanel">
                     <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Мои грехи</div>
                     <div id="mySinsList"></div>
+                </div>
+                <div id="confSinsPanel">
+                    <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Исповеданные</div>
+                    <div id="confSinsList"></div>
                 </div>
 
                 <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
@@ -3889,9 +3896,57 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     del.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
                     del.textContent = '✕ Убрать';
                     del.onclick = function () { deleteSinItem(s.id); };
-                    row.append(left, del);
+                    const conf = document.createElement('button');
+                    conf.className = 'btn';
+                    conf.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    conf.textContent = '✝️ Исповедал';
+                    conf.onclick = function () { markSinConfessed(s.id); };
+                    const acts = document.createElement('div');
+                    acts.style.cssText = 'display:flex; gap:6px; flex-shrink:0;';
+                    acts.append(conf, del);
+                    row.append(left, acts);
                     box.appendChild(row);
                 });
+            };
+            // «Исповеданные»: список грехов, которые уже исповеданы
+            window.renderConfSinsPanel = function () {
+                const box = document.getElementById('confSinsList');
+                const cnt = document.getElementById('confSinsCount');
+                const items = mySinsList.filter(function (s) { return s.status === 'confessed'; });
+                if (cnt) cnt.textContent = items.length;
+                if (!box) return;
+                box.innerHTML = '';
+                if (!items.length) {
+                    box.innerHTML = '<div style="font-size:14px; opacity:0.9;">Пока пусто. Нажмите «Исповедал» у греха в списке «Мои грехи», и он появится здесь.</div>';
+                    return;
+                }
+                items.forEach(function (s) {
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 0;';
+                    const left = document.createElement('div');
+                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
+                        '<span style="font-size:12px; opacity:0.8; margin-left:10px;">исповедано ' + escHtml(s.confessedDate || '') + '</span>';
+                    const back = document.createElement('button');
+                    back.className = 'btn'; back.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    back.textContent = '↩ Вернуть';
+                    back.onclick = function () { returnSinToActive(s.id); };
+                    const del = document.createElement('button');
+                    del.className = 'btn'; del.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    del.textContent = '✕';
+                    del.onclick = function () { deleteSinItem(s.id); };
+                    const acts = document.createElement('div');
+                    acts.style.cssText = 'display:flex; gap:6px; flex-shrink:0;';
+                    acts.append(back, del);
+                    row.append(left, acts);
+                    box.appendChild(row);
+                });
+            };
+            window.toggleConfSinsPanel = function () {
+                const p = document.getElementById('confSinsPanel');
+                if (!p) return;
+                p.classList.toggle('open');
+                renderConfSinsPanel();
             };
             window.toggleMySinsPanel = function () {
                 const p = document.getElementById('mySinsPanel');
@@ -3903,7 +3958,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             const origRender = renderSinsModule;
             renderSinsModule = function () {
                 const r = origRender.apply(this, arguments);
-                try { renderMySinsPanel(); } catch (e) { }
+                try { renderMySinsPanel(); renderConfSinsPanel(); } catch (e) { }
                 return r;
             };
 
@@ -3953,7 +4008,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 status('Грехи (' + sins.length + ') добавлены к исповеди: ' + fmtDate(iso) + ', ' + label + '. Значок ⚖️ виден в календаре на эту дату.');
             };
 
-            renderMySinsPanel();
+            renderMySinsPanel(); renderConfSinsPanel();
         })();
     </script>
 <script>
