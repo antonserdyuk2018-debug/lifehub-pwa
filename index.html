@@ -883,58 +883,83 @@
         .remind-item b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #d6b05c; margin-bottom: 4px; }
         .remind-item button { margin-top: 8px; background: rgba(246, 236, 214, 0.18); color: #f6ecd6; padding: 5px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     
-        /* ===== Окно «Напоминания» в стиле iPhone ===== */
-        #rmOverlay { position: fixed; inset: 0; z-index: 3500; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.38); padding: 12px; }
-        #rmOverlay.open { display: flex; }
-        .rm-sheet { width: min(440px, 100%); max-height: calc(100vh - 24px); overflow-y: auto; background: #f2f2f7; color: #1c1c1e; border-radius: 22px; padding: 18px 16px 16px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); text-shadow: none; }
-        .rm-sheet button { cursor: pointer; background: transparent; color: #007aff; font-size: 16px; }
-        .rm-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-        .rm-big { font-size: 32px; font-weight: 700; line-height: 1.1; }
-        .rm-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-        .rm-tile, .rm-wide { background: #fff; border-radius: 16px; padding: 12px 14px; text-align: left; color: #1c1c1e !important; }
-        .rm-tile { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; row-gap: 8px; min-height: 84px; }
-        .rm-dot { display: inline-block; width: 30px; height: 30px; border-radius: 50%; }
-        .rm-cnt { justify-self: end; font-size: 30px; font-weight: 700; }
-        .rm-tname { grid-column: 1 / 3; font-size: 15px; font-weight: 700; color: #6c6c70; }
-        .rm-wide { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 16px; font-weight: 700; margin-bottom: 4px; }
-        .rm-wide .rm-dot { width: 26px; height: 26px; }
-        .rm-wide .rm-cnt { margin-left: auto; font-size: 18px; color: #6c6c70; }
-        .rm-foot { display: flex; justify-content: space-between; margin-top: 14px; }
-        .rm-foot button { font-weight: 700; }
-        .rm-back { font-size: 17px; }
-        .rm-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; background: #fff; }
-        .rm-row + .rm-row { box-shadow: 0 -1px 0 #e5e5ea; }
-        .rm-group { background: #fff; border-radius: 14px; overflow: hidden; margin-bottom: 14px; }
-        .rm-circle { flex-shrink: 0; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--c, #8e8e93); background: transparent; position: relative; }
-        .rm-circle.on { background: var(--c, #8e8e93); }
-        .rm-circle.on::after { content: ''; position: absolute; top: 5px; left: 8px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-        .rm-main { flex: 1; min-width: 0; cursor: pointer; }
-        .rm-title { font-size: 17px; line-height: 1.25; word-break: break-word; }
-        .rm-title.done { color: #8e8e93; text-decoration: line-through; }
-        .rm-sub { font-size: 13px; color: #8e8e93; margin-top: 2px; }
-        .rm-sub.late { color: #ff3b30; }
-        .rm-del { font-size: 13px !important; color: #ff3b30 !important; padding: 2px 4px; }
-        .rm-empty { text-align: center; color: #8e8e93; padding: 28px 10px; background: #fff; border-radius: 14px; }
-        .rm-form-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-        .rm-form-top b { font-size: 17px; }
-        .rm-field { width: 100%; box-sizing: border-box; padding: 12px 14px; font-size: 17px; color: #1c1c1e; background: #fff !important; border-radius: 0; }
-        .rm-field + .rm-field { box-shadow: 0 -1px 0 #e5e5ea; }
-        textarea.rm-field { min-height: 64px; resize: vertical; }
-        .rm-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; font-size: 17px; background: #fff; }
-        .rm-line + .rm-line, .rm-field + .rm-line, .rm-line + .rm-field { box-shadow: 0 -1px 0 #e5e5ea; }
-        .rm-line input[type="date"], .rm-line input[type="time"], .rm-line select { font-size: 16px; padding: 6px 8px; border-radius: 8px; color: #1c1c1e; }
-        .rm-sw { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 16px; background: #e5e5ea; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
-        .rm-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
-        .rm-sw:checked { background: #34c759; }
-        .rm-sw:checked::after { transform: translateX(20px); }
-        .rm-err { color: #ff3b30; font-size: 13px; min-height: 16px; margin: -6px 4px 8px; }
-        .rm-red { color: #ff3b30 !important; width: 100%; padding: 12px; background: #fff !important; border-radius: 14px; font-size: 17px; }
     
         /* Левое меню: фон — мраморная колонна; подписи читаются за счёт светлого свечения */
         .gc-sidebar { background-color: transparent; }
         .gc-nav-item, .gc-brand-title { color: #4a2f1a; font-weight: 700; text-shadow: 0 0 4px rgba(255, 248, 230, 0.95), 0 0 2px rgba(255, 248, 230, 0.9); }
         .gc-nav-item:hover, .gc-nav-item.active { color: #2a1a0d; }
-    </style>
+    
+    
+        /* ===== Блокнот и напоминания в стиле iPhone ===== */
+        #riOverlay { position: fixed; inset: 0; z-index: 3500; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.38); padding: 12px; }
+        #riOverlay.open { display: flex; }
+        .ri-sheet { width: min(440px, 100%); height: min(780px, calc(100vh - 24px)); overflow-y: auto; background: #f2f2f7; color: #1c1c1e; border-radius: 26px; padding: 16px 16px 0; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45); text-shadow: none; -webkit-overflow-scrolling: touch; }
+        .ri-sheet button { cursor: pointer; font-family: inherit; }
+        .ri-sheet input, .ri-sheet textarea, .ri-sheet select { font-family: inherit; color: #1c1c1e; }
+        .ri-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; min-height: 44px; }
+        .ri-round { width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #1c1c1e; font-size: 22px; line-height: 1; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); flex-shrink: 0; }
+        .ri-ok { color: #3478f6; font-weight: 700; }
+        .ri-pill { display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 22px; padding: 0 6px; height: 44px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
+        .ri-pill button { background: transparent; color: #3478f6; font-size: 16px; font-weight: 700; padding: 8px 10px; }
+        .ri-ftitle { font-size: 18px; }
+        .ri-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+        .ri-tile { position: relative; height: 88px; border-radius: 20px; color: #fff; text-align: left; padding: 10px 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+        .ri-ticon { position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #5a5a5e; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+        .ri-ticon-sq { border-radius: 8px; font-size: 14px; }
+        .ri-tcnt { position: absolute; right: 14px; top: 8px; font-size: 32px; font-weight: 700; }
+        .ri-tname { position: absolute; left: 14px; bottom: 10px; font-size: 17px; font-weight: 700; }
+        .ri-h2 { font-size: 24px; font-weight: 700; margin: 0 4px 10px; }
+        .ri-h3 { font-size: 15px; font-weight: 700; color: #6c6c70; margin: 18px 6px 8px; }
+        .ri-group, .ri-card { background: #fff; border-radius: 20px; overflow: hidden; margin-bottom: 14px; }
+        .ri-lrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: transparent; text-align: left; color: #1c1c1e; font-size: 18px; }
+        .ri-lrow + .ri-lrow { box-shadow: 0 -1px 0 #e9e9ee; }
+        .ri-lic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ri-glyph { color: #fff; font-size: 22px; font-weight: 700; line-height: 1; }
+        .ri-lname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .ri-lcnt { color: #8e8e93; font-size: 18px; }
+        .ri-chev { color: #c4c4c8; font-size: 22px; }
+        .ri-fab-wrap { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 10px 0 16px; pointer-events: none; }
+        .ri-fab { pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; background: #3478f6; color: #fff; font-size: 34px; line-height: 1; box-shadow: 0 6px 18px rgba(52, 120, 246, 0.45); }
+        .ri-big { font-size: 34px; font-weight: 700; line-height: 1.1; margin: 4px 4px 16px; }
+        .ri-empty { text-align: center; color: #8e8e93; padding: 28px 10px; }
+        .ri-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: #fff; border-radius: 16px; margin-bottom: 8px; }
+        .ri-circle { flex-shrink: 0; width: 26px; height: 26px; margin-top: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px #b8b8bd; background: transparent; position: relative; }
+        .ri-circle:hover { box-shadow: inset 0 0 0 2px var(--c, #8e8e93); }
+        .ri-circle.on { background: var(--c, #8e8e93); box-shadow: none; }
+        .ri-circle.on::after { content: ''; position: absolute; top: 5px; left: 9px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+        .ri-dotted { box-shadow: none; border: 2px dotted #c4c4c8; box-sizing: border-box; }
+        .ri-main { flex: 1; min-width: 0; cursor: pointer; }
+        .ri-title { font-size: 18px; line-height: 1.3; word-break: break-word; }
+        .ri-title.done { color: #8e8e93; text-decoration: line-through; }
+        .ri-urg { color: #eb4d3d; }
+        .ri-sub { font-size: 13px; color: #8e8e93; margin-top: 2px; }
+        .ri-sub.late { color: #eb4d3d; }
+        .ri-quickrow { align-items: center; }
+        .ri-quick { flex: 1; min-width: 0; font-size: 18px; background: transparent; border: none; outline: none; padding: 2px 0; }
+        .ri-field { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 17px; background: transparent; border: none; outline: none; resize: none; }
+        .ri-fbig { font-size: 24px; font-weight: 700; }
+        textarea.ri-field { min-height: 70px; }
+        .ri-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 16px; font-size: 18px; background: transparent; text-align: left; color: #1c1c1e; }
+        .ri-line + .ri-line, #riDetails .ri-line { box-shadow: 0 -1px 0 #e9e9ee; }
+        .ri-lbl { flex-shrink: 0; }
+        .ri-ctl { display: flex; align-items: center; gap: 10px; }
+        .ri-line input[type="date"], .ri-line input[type="time"], .ri-line select { font-size: 16px; padding: 6px 8px; border-radius: 10px; background: #f2f2f7; border: none; max-width: 190px; }
+        .ri-sw { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 16px; background: #e5e5ea; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+        .ri-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
+        .ri-sw:checked { background: #34c759; }
+        .ri-sw:checked::after { transform: translateX(20px); }
+        .ri-note { font-size: 13px; color: #8e8e93; margin: -6px 8px 4px; }
+        .ri-err { color: #eb4d3d; font-size: 13px; min-height: 16px; margin: -6px 8px 6px; }
+        .ri-red { width: 100%; padding: 14px; background: #fff; color: #eb4d3d; border-radius: 16px; font-size: 18px; margin-bottom: 14px; }
+        .ri-center { padding: 22px 16px 16px; text-align: center; }
+        .ri-bigic { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
+        .ri-bigic .ri-glyph { font-size: 48px; }
+        .ri-listname { width: 100%; box-sizing: border-box; padding: 14px; font-size: 26px; font-weight: 700; text-align: center; background: #f2f2f7; border: none; border-radius: 14px; outline: none; }
+        .ri-colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 18px 16px; }
+        .ri-color { aspect-ratio: 1; width: 100%; border-radius: 50%; box-shadow: none; }
+        .ri-color.sel { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #bdbdc2; }
+    
+</style>
 </head>
 
 <body data-page="home">
@@ -1986,6 +2011,7 @@
         function evDotColor(ev) {
             const t = ev.text || '';
             if (ev.isConfession) return '#32ade6';
+            if (ev.dotColor) return ev.dotColor;
             if (ev.remind) return '#a2845e';
             if (ev.isTimeSlot) {
                 if (/Храм|Литург|Служб|Молитв|правило|🙏|⛪/.test(t)) return '#af52de';
@@ -2317,7 +2343,7 @@
                     if (cellStart < todayStart) cell.classList.add('past-day');
 
                     dayEvents.forEach(ev => {
-                        let icon = calDot(ev.remind ? '#a2845e' : '#8e8e93');
+                        let icon = calDot(ev.dotColor || (ev.remind ? '#a2845e' : '#8e8e93'));
                         const badge = document.createElement('div');
                         let cleanTip = stripIcons(ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, ''));
 
@@ -4160,35 +4186,45 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         })();
     </script>
 <script>
-        // ===== Приложение «Напоминания» (как на iPhone) =====
+        // ===== Блокнот и напоминания в стиле приложения «Напоминания» на iPhone =====
         (function () {
-            const KEY = 'lifehub_reminders_v1', FKEY = 'lifehub_rm_fired';
+            const KEY = 'lifehub_reminders_v1', FKEY = 'lifehub_rm_fired', LKEY = 'lifehub_rm_lists_v1';
+            const COLORS = ['#eb4d3d', '#f29d38', '#f7cd46', '#5ac569', '#65a9ee', '#3478f6', '#5856d6', '#d9506a', '#b479d8', '#98836a', '#5a636d', '#d1a8a0'];
             const REP = { none: 'Никогда', daily: 'Каждый день', weekly: 'Каждую неделю', biweekly: 'Каждые 2 недели', monthly: 'Каждый месяц', yearly: 'Каждый год' };
             const LEAD = { 0: 'В момент события', 5: 'За 5 минут', 15: 'За 15 минут', 30: 'За 30 минут', 60: 'За 1 час', 1440: 'За 1 день' };
-            const PRI = ['Нет', 'Низкий', 'Средний', 'Высокий'];
-            const COL = { today: '#007aff', sched: '#ff3b30', all: '#3a3a3c', flag: '#ff9500', done: '#8e8e93' };
-            const NAME = { today: 'Сегодня', sched: 'По расписанию', all: 'Все', flag: 'С флажком', done: 'Завершённые' };
+            const SMART = {
+                today: { name: 'Сегодня', color: '#4f95e0', bg: 'linear-gradient(135deg,#86b9ee,#4f95e0)' },
+                all: { name: 'Все', color: '#3a3a3c', bg: 'linear-gradient(135deg,#5b5b5f,#38383a)' },
+                urgent: { name: 'Срочные', color: '#d4607f', bg: 'linear-gradient(135deg,#e58fa8,#d4607f)' },
+                done: { name: 'Выполненные', color: '#868b92', bg: 'linear-gradient(135deg,#a6aaaf,#868b92)' }
+            };
+            const rd = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+            let list = rd(KEY, []); if (!Array.isArray(list)) list = [];
+            let lists = rd(LKEY, null);
+            const saveR = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { } };
+            const saveL = () => { try { localStorage.setItem(LKEY, JSON.stringify(lists)); } catch (e) { } };
+            const newId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 
-            function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
-            let list = load();
-            function save() { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { } }
+            // Первый запуск: список по умолчанию; прежние текстовые блокноты становятся списками (каждая строка текста — запись)
+            if (!Array.isArray(lists)) {
+                lists = [{ id: 'default', name: 'Напоминания', color: COLORS[5] }];
+                const nbs = rd('lifehub_notebooks_v1', []);
+                if (Array.isArray(nbs)) nbs.forEach(nb => {
+                    const lid = 'nb' + nb.id;
+                    lists.push({ id: lid, name: String(nb.title || '').trim() || 'Блокнот', color: COLORS[4] });
+                    String(nb.text || '').split(/\n+/).map(x => x.trim()).filter(Boolean).forEach((line, i) => list.push({
+                        id: 'm' + nb.id + '_' + i, title: line, notes: '', date: '', time: '', repeat: 'none', lead: 0, urgent: false, done: false, doneDates: [], listId: lid
+                    }));
+                });
+                saveL(); saveR();
+            }
+            list.forEach(r => { if (!r.listId) r.listId = 'default'; if (r.flag && !r.urgent) r.urgent = true; });
+            const getList = id => lists.find(l => String(l.id) === String(id)) || lists[0];
             const todayISO = () => fmtISO(new Date());
             const parseISO = ds => { const p = ds.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); };
+            const esc = escHtml;
 
-            // Перенос напоминаний, созданных прежней формой, в новое приложение
-            (function () {
-                let moved = false;
-                for (let i = calNotes.length - 1; i >= 0; i--) {
-                    const n = calNotes[i];
-                    if (!n.remind) continue;
-                    list.push({ id: n.id, title: String(n.text || '').replace(/^\d{1,2}:\d{2}\s*•\s*/, ''), notes: '', date: n.startDate || '', time: n.remind.time || '',
-                        repeat: 'none', lead: Number(n.remind.lead) || 0, flag: false, priority: 0, done: false, doneDates: [] });
-                    calNotes.splice(i, 1); moved = true;
-                }
-                if (moved) { save(); try { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); } catch (e) { } }
-            })();
-
-            // ---- логика повторов ----
+            // ---- повторы ----
             function occursOn(r, date) {
                 if (!r.date) return false;
                 const ds = fmtISO(date);
@@ -4217,186 +4253,263 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 return r.date;
             }
             const active = r => isRepeat(r) ? true : !r.done;
-            function inList(r, k) {
+            function inSmart(r, k) {
                 const t = todayISO();
                 if (k === 'done') return !isRepeat(r) && !!r.done;
                 if (!active(r)) return false;
                 if (k === 'all') return true;
-                if (k === 'flag') return !!r.flag;
-                if (k === 'sched') return !!r.date;
+                if (k === 'urgent') return !!r.urgent;
                 if (k === 'today') return isRepeat(r) ? eff(r) === t : (!!r.date && r.date <= t);
                 return false;
             }
-            const items = k => list.filter(r => inList(r, k)).sort((a, b) => {
+            const byDate = (a, b) => {
                 const da = eff(a) || '9999', db = eff(b) || '9999';
                 return da === db ? String(a.time || '99').localeCompare(String(b.time || '99')) : da.localeCompare(db);
-            });
+            };
+            const smartItems = k => list.filter(r => inSmart(r, k)).sort(byDate);
+            const listItems = id => list.filter(r => String(r.listId) === String(id));
+            const listCount = id => listItems(id).filter(active).length;
 
             function dayLabel(ds) {
-                const t = todayISO(), d = parseISO(ds);
-                if (ds === t) return 'Сегодня';
+                const d = parseISO(ds);
+                if (ds === todayISO()) return 'Сегодня';
                 if (ds === fmtISO(addD(new Date(), 1))) return 'Завтра';
                 if (ds === fmtISO(addD(new Date(), -1))) return 'Вчера';
                 return d.getDate() + ' ' + mGen[d.getMonth()];
             }
-            function subText(r) {
-                const parts = [];
-                const e = eff(r);
-                if (e) parts.push(dayLabel(e) + (r.time ? ', ' + r.time : ''));
-                else if (r.time) parts.push(r.time);
+            function subText(r, withList) {
+                const parts = [], e = eff(r);
+                if (e) parts.push(dayLabel(e) + (r.time ? ', ' + r.time : '')); else if (r.time) parts.push(r.time);
                 if (isRepeat(r)) parts.push(REP[r.repeat]);
                 if (r.notes) parts.push(r.notes);
+                if (withList) parts.push(getList(r.listId).name);
                 return parts.join(' • ');
             }
             const isLate = r => !isRepeat(r) && !r.done && r.date && (r.date < todayISO() || (r.date === todayISO() && r.time && r.time < new Date().toTimeString().slice(0, 5)));
 
             // ---- окно ----
             const root = document.createElement('div');
-            root.id = 'rmOverlay';
-            root.innerHTML = '<div class="rm-sheet" id="rmSheet"></div>';
+            root.id = 'riOverlay';
+            root.innerHTML = '<div class="ri-sheet" id="riSheet"></div>';
             document.body.appendChild(root);
             const sheet = root.firstChild;
-            let screen = 'home', curList = 'today', editId = null;
-            const esc = escHtml;
-
-            function refreshOutside() { try { render(); renderDetails(); renderHomeToday(); } catch (e) { } }
+            const st = { screen: 'home', smart: null, listId: null, editId: null, editList: null, ret: null, color: COLORS[5] };
+            const close = () => root.classList.remove('open');
+            function refreshOutside() { try { window.render(); renderDetails(); renderHomeToday(); } catch (e) { } }
+            const glyph = '<span class="ri-glyph">≡</span>';
 
             function homeScreen() {
-                const tile = k => '<button type="button" class="rm-tile" data-act="open" data-list="' + k + '"><span class="rm-dot" style="background:' + COL[k] + '"></span>' +
-                    '<span class="rm-cnt">' + items(k).length + '</span><span class="rm-tname">' + NAME[k] + '</span></button>';
-                sheet.innerHTML = '<div class="rm-top"><div class="rm-big">Напоминания</div><button type="button" data-act="close" style="font-weight:700;">Готово</button></div>' +
-                    '<div class="rm-tiles">' + tile('today') + tile('sched') + tile('all') + tile('flag') + '</div>' +
-                    '<button type="button" class="rm-wide" data-act="open" data-list="done"><span class="rm-dot" style="background:' + COL.done + '"></span>Завершённые<span class="rm-cnt">' + items('done').length + '</span></button>' +
-                    '<div class="rm-foot"><button type="button" data-act="new">+ Новое напоминание</button></div>';
-            }
-            function listScreen() {
-                const k = curList, arr = items(k), c = COL[k];
-                let h = '<div class="rm-top"><button type="button" class="rm-back" data-act="home">‹ Напоминания</button><button type="button" data-act="close" style="font-weight:700;">Готово</button></div>' +
-                    '<div class="rm-big" style="color:' + c + '; margin-bottom:12px;">' + NAME[k] + '</div>';
-                if (!arr.length) h += '<div class="rm-empty">Здесь пока ничего нет</div>';
-                else {
-                    h += '<div class="rm-group">';
-                    arr.forEach(r => {
-                        const done = k === 'done';
-                        h += '<div class="rm-row"><button type="button" class="rm-circle' + (done ? ' on' : '') + '" style="--c:' + c + '" data-act="toggle" data-id="' + r.id + '" aria-label="Отметить"></button>' +
-                            '<div class="rm-main" data-act="edit" data-id="' + r.id + '"><div class="rm-title' + (done ? ' done' : '') + '">' + (r.priority ? '<b style="color:' + COL.sched + '">' + '!'.repeat(r.priority) + '</b> ' : '') + esc(r.title) + (r.flag ? ' <span class="rm-dot" style="width:9px;height:9px;background:' + COL.flag + '"></span>' : '') + '</div>' +
-                            '<div class="rm-sub' + (isLate(r) ? ' late' : '') + '">' + esc(subText(r)) + '</div></div>' +
-                            '<button type="button" class="rm-del" data-act="del" data-id="' + r.id + '">Удалить</button></div>';
-                    });
-                    h += '</div>';
-                }
-                if (k !== 'done') h += '<div class="rm-foot"><button type="button" data-act="new">+ Новое напоминание</button></div>';
+                const tile = k => {
+                    const s = SMART[k];
+                    const ic = k === 'today' ? '<span class="ri-ticon ri-ticon-sq">' + new Date().getDate() + '</span>'
+                        : '<span class="ri-ticon">' + (k === 'urgent' ? '!' : k === 'done' ? '✓' : '') + '</span>';
+                    return '<button type="button" class="ri-tile" style="background:' + s.bg + '" data-act="smart" data-k="' + k + '">' + ic +
+                        '<span class="ri-tcnt">' + smartItems(k).length + '</span><span class="ri-tname">' + s.name + '</span></button>';
+                };
+                let h = '<div class="ri-bar"><span></span><div class="ri-pill"><button type="button" data-act="newlist">+ Список</button><button type="button" data-act="close">Готово</button></div></div>' +
+                    '<div class="ri-tiles">' + tile('today') + tile('all') + tile('urgent') + tile('done') + '</div>' +
+                    '<div class="ri-h2">Мои списки</div><div class="ri-group">';
+                lists.forEach(l => {
+                    h += '<button type="button" class="ri-lrow" data-act="openlist" data-id="' + esc(l.id) + '"><span class="ri-lic" style="background:' + l.color + '">' + glyph + '</span>' +
+                        '<span class="ri-lname">' + esc(l.name) + '</span><span class="ri-lcnt">' + listCount(l.id) + '</span><span class="ri-chev">›</span></button>';
+                });
+                h += '</div><div class="ri-fab-wrap"><button type="button" class="ri-fab" data-act="newitem" aria-label="Новое напоминание">+</button></div>';
                 sheet.innerHTML = h;
             }
-            function formScreen() {
-                const r = editId ? list.find(x => String(x.id) === String(editId)) : null;
-                const v = r || { title: '', notes: '', date: '', time: '', repeat: 'none', lead: 0, flag: false, priority: 0 };
-                let d = v.date, flag = v.flag;
-                if (!r) { if (curList === 'today' || curList === 'sched') d = todayISO(); if (curList === 'flag') flag = true; }
+
+            function rowHtml(r, color, withList, doneView) {
+                const isDone = doneView || (!isRepeat(r) && r.done);
+                return '<div class="ri-row"><button type="button" class="ri-circle' + (isDone ? ' on' : '') + '" style="--c:' + color + '" data-act="toggle" data-id="' + r.id + '" aria-label="Отметить"></button>' +
+                    '<div class="ri-main" data-act="edit" data-id="' + r.id + '"><div class="ri-title' + (isDone ? ' done' : '') + '">' + (r.urgent ? '<b class="ri-urg">!</b> ' : '') + esc(r.title) + '</div>' +
+                    (subText(r, withList) ? '<div class="ri-sub' + (isLate(r) ? ' late' : '') + '">' + esc(subText(r, withList)) + '</div>' : '') + '</div></div>';
+            }
+            function listScreen() {
+                const isSmart = !!st.smart;
+                const meta = isSmart ? SMART[st.smart] : getList(st.listId);
+                const color = isSmart ? meta.color : meta.color;
+                let arr;
+                if (isSmart) arr = smartItems(st.smart);
+                else { const all = listItems(st.listId); arr = all.filter(active).concat(all.filter(r => !active(r))); }
+                let h = '<div class="ri-bar"><button type="button" class="ri-round" data-act="home" aria-label="Назад">‹</button><div class="ri-pill">' +
+                    (isSmart ? '' : '<button type="button" data-act="editlist">Изменить</button>') + '<button type="button" data-act="close">Готово</button></div></div>' +
+                    '<div class="ri-big" style="color:' + color + '">' + esc(meta.name) + '</div>';
+                if (!arr.length && isSmart) h += '<div class="ri-empty">Здесь пока ничего нет</div>';
+                arr.forEach(r => { h += rowHtml(r, isSmart ? getList(r.listId).color : color, isSmart, st.smart === 'done'); });
+                if (!isSmart) h += '<div class="ri-row ri-quickrow"><span class="ri-circle ri-dotted"></span><input type="text" id="riQuick" class="ri-quick" placeholder="Новая запись" enterkeyhint="done"></div>';
+                h += '<div class="ri-fab-wrap"><button type="button" class="ri-fab" style="background:' + (isSmart ? '#3478f6' : color) + '" data-act="newitem" aria-label="Новое напоминание">+</button></div>';
+                sheet.innerHTML = h;
+            }
+
+            function itemForm() {
+                const r = st.editId ? list.find(x => String(x.id) === String(st.editId)) : null;
+                const v = r || { title: '', notes: '', date: '', time: '', repeat: 'none', lead: 0, urgent: false, listId: st.listId || 'default' };
+                let d = v.date, urgent = v.urgent, lid = v.listId;
+                if (!r) {
+                    if (st.smart === 'today') d = todayISO();
+                    if (st.smart === 'urgent') urgent = true;
+                    if (!st.listId) lid = 'default';
+                }
                 const opt = (obj, sel) => Object.keys(obj).map(k => '<option value="' + k + '"' + (String(sel) === String(k) ? ' selected' : '') + '>' + obj[k] + '</option>').join('');
-                sheet.innerHTML = '<div class="rm-form-top"><button type="button" data-act="cancel">Отмена</button><b>' + (r ? 'Изменить' : 'Новое напоминание') + '</b><button type="button" data-act="save" style="font-weight:700;">' + (r ? 'Готово' : 'Добавить') + '</button></div>' +
-                    '<div class="rm-group"><input type="text" class="rm-field" id="rmTitle" placeholder="Название" value="' + esc(v.title) + '">' +
-                    '<textarea class="rm-field" id="rmNotes" placeholder="Заметки">' + esc(v.notes || '') + '</textarea></div><div class="rm-err" id="rmErr"></div>' +
-                    '<div class="rm-group">' +
-                    '<div class="rm-line"><span>Дата</span><span style="display:flex;align-items:center;gap:10px;"><input type="date" id="rmDate" value="' + (d || todayISO()) + '"' + (d ? '' : ' hidden') + '><input type="checkbox" class="rm-sw" id="rmDateOn"' + (d ? ' checked' : '') + '></span></div>' +
-                    '<div class="rm-line"><span>Время</span><span style="display:flex;align-items:center;gap:10px;"><input type="time" id="rmTime" value="' + (v.time || '') + '"' + (v.time ? '' : ' hidden') + '><input type="checkbox" class="rm-sw" id="rmTimeOn"' + (v.time ? ' checked' : '') + '></span></div>' +
-                    '<div class="rm-line" id="rmRepLine"><span>Повтор</span><select id="rmRepeat">' + opt(REP, v.repeat || 'none') + '</select></div>' +
-                    '<div class="rm-line" id="rmLeadLine"' + (v.time ? '' : ' hidden') + '><span>Напомнить заранее</span><select id="rmLead">' + opt(LEAD, v.lead || 0) + '</select></div></div>' +
-                    '<div class="rm-group"><div class="rm-line"><span>Флажок</span><input type="checkbox" class="rm-sw" id="rmFlag"' + (flag ? ' checked' : '') + '></div>' +
-                    '<div class="rm-line"><span>Приоритет</span><select id="rmPri">' + opt(PRI, v.priority || 0) + '</select></div></div>' +
-                    (r ? '<button type="button" class="rm-red" data-act="del" data-id="' + r.id + '">Удалить напоминание</button>' : '');
-                setTimeout(() => { const t = document.getElementById('rmTitle'); if (t && !r) t.focus(); }, 0);
+                const lopt = lists.map(l => '<option value="' + esc(l.id) + '"' + (String(lid) === String(l.id) ? ' selected' : '') + '>' + esc(l.name) + '</option>').join('');
+                sheet.innerHTML = '<div class="ri-bar"><button type="button" class="ri-round" data-act="cancel" aria-label="Отмена">✕</button><b class="ri-ftitle">' + (r ? 'Изменить' : 'Новое напоминание') + '</b><button type="button" class="ri-round ri-ok" data-act="save" aria-label="Сохранить">✓</button></div>' +
+                    '<div class="ri-card"><input type="text" class="ri-field ri-fbig" id="riTitle" placeholder="Название" value="' + esc(v.title) + '"><textarea class="ri-field" id="riNotes" placeholder="Примечания">' + esc(v.notes || '') + '</textarea></div><div class="ri-err" id="riErr"></div>' +
+                    '<div class="ri-h3">Дата и время</div><div class="ri-card">' +
+                    '<div class="ri-line"><span class="ri-lbl">Дата</span><span class="ri-ctl"><input type="date" id="riDate" value="' + (d || todayISO()) + '"' + (d ? '' : ' hidden') + '><input type="checkbox" class="ri-sw" id="riDateOn"' + (d ? ' checked' : '') + '></span></div>' +
+                    '<div class="ri-line"><span class="ri-lbl">Время</span><span class="ri-ctl"><input type="time" id="riTime" value="' + (v.time || '') + '"' + (v.time ? '' : ' hidden') + '><input type="checkbox" class="ri-sw" id="riTimeOn"' + (v.time ? ' checked' : '') + '></span></div>' +
+                    '<div class="ri-line"><span class="ri-lbl">Срочное</span><input type="checkbox" class="ri-sw" id="riUrgent"' + (urgent ? ' checked' : '') + '></div></div>' +
+                    '<div class="ri-note">Отметьте напоминание как срочное, чтобы оно попало в список «Срочные».</div>' +
+                    '<div class="ri-h3">Дополнительные параметры</div><div class="ri-card">' +
+                    '<div class="ri-line"><span class="ri-lbl">Список</span><select id="riList">' + lopt + '</select></div></div>' +
+                    '<div class="ri-card"><button type="button" class="ri-line ri-det" data-act="details"><span class="ri-lbl">Детали</span><span class="ri-chev" id="riDetChev">›</span></button>' +
+                    '<div id="riDetails" hidden><div class="ri-line"><span class="ri-lbl">Повтор</span><select id="riRepeat">' + opt(REP, v.repeat || 'none') + '</select></div>' +
+                    '<div class="ri-line" id="riLeadLine"><span class="ri-lbl">Напомнить заранее</span><select id="riLead">' + opt(LEAD, v.lead || 0) + '</select></div></div></div>' +
+                    (r ? '<button type="button" class="ri-red" data-act="del" data-id="' + r.id + '">Удалить напоминание</button>' : '');
+                setTimeout(() => { const t = document.getElementById('riTitle'); if (t && !r) t.focus(); }, 0);
+            }
+            function listForm() {
+                const l = st.editList ? getList(st.editList) : null;
+                st.color = l ? l.color : COLORS[5];
+                sheet.innerHTML = '<div class="ri-bar"><button type="button" class="ri-round" data-act="cancel" aria-label="Отмена">✕</button><b class="ri-ftitle">' + (l ? 'Изменить список' : 'Новый список') + '</b><button type="button" class="ri-round ri-ok" data-act="savelist" aria-label="Сохранить">✓</button></div>' +
+                    '<div class="ri-card ri-center"><div class="ri-bigic" id="riBigIc" style="background:' + st.color + '">' + glyph + '</div>' +
+                    '<input type="text" class="ri-listname" id="riListName" placeholder="Название списка" value="' + (l ? esc(l.name) : '') + '" style="color:' + st.color + '"></div><div class="ri-err" id="riErr"></div>' +
+                    '<div class="ri-card ri-colors">' + COLORS.map(c => '<button type="button" class="ri-color' + (c === st.color ? ' sel' : '') + '" style="background:' + c + '" data-act="color" data-c="' + c + '" aria-label="Цвет"></button>').join('') + '</div>' +
+                    (l && lists.length > 1 ? '<button type="button" class="ri-red" data-act="dellist" data-id="' + esc(l.id) + '">Удалить список</button>' : '');
+                setTimeout(() => { const t = document.getElementById('riListName'); if (t && !l) t.focus(); }, 0);
             }
             function render() {
-                if (screen === 'home') homeScreen(); else if (screen === 'list') listScreen(); else formScreen();
+                if (st.screen === 'home') homeScreen();
+                else if (st.screen === 'list') listScreen();
+                else if (st.screen === 'item') itemForm();
+                else listForm();
             }
             window.renderRemindApp = () => { if (root.classList.contains('open')) render(); };
-            window.openRemindApp = function () { screen = 'home'; editId = null; root.classList.add('open'); render(); };
-            const close = () => root.classList.remove('open');
+            window.openRemindApp = function () { st.screen = 'home'; st.smart = null; st.listId = null; st.editId = null; root.classList.add('open'); render(); };
+            window.openNotebooks = window.openRemindApp;
             document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
             root.addEventListener('click', e => { if (e.target === root) close(); });
+            const back = () => { const r = st.ret || { screen: 'home' }; Object.assign(st, { screen: r.screen, smart: r.smart || null, listId: r.listId || null, editId: null, editList: null }); render(); };
+            const goForm = (screen) => { st.ret = { screen: st.screen, smart: st.smart, listId: st.listId }; st.screen = screen; render(); };
 
             function syncForm() {
-                const dOn = document.getElementById('rmDateOn'), tOn = document.getElementById('rmTimeOn');
+                const dOn = document.getElementById('riDateOn'), tOn = document.getElementById('riTimeOn');
                 if (!dOn) return;
                 if (tOn.checked && !dOn.checked) dOn.checked = true;
-                document.getElementById('rmDate').hidden = !dOn.checked;
-                const tm = document.getElementById('rmTime');
+                document.getElementById('riDate').hidden = !dOn.checked;
+                const tm = document.getElementById('riTime');
                 tm.hidden = !tOn.checked;
                 if (tOn.checked && !tm.value) { const t = new Date(Date.now() + 3600000); tm.value = String(t.getHours()).padStart(2, '0') + ':00'; }
-                document.getElementById('rmLeadLine').hidden = !tOn.checked;
-                if (!dOn.checked) document.getElementById('rmRepeat').value = 'none';
-                document.getElementById('rmRepeat').disabled = !dOn.checked;
+                document.getElementById('riLeadLine').hidden = !tOn.checked;
+                const rep = document.getElementById('riRepeat');
+                if (!dOn.checked) rep.value = 'none';
+                rep.disabled = !dOn.checked;
             }
             sheet.addEventListener('change', e => {
-                if (e.target.id === 'rmDateOn' || e.target.id === 'rmTimeOn' || e.target.id === 'rmRepeat') {
-                    if (e.target.id === 'rmRepeat' && e.target.value !== 'none') document.getElementById('rmDateOn').checked = true;
-                    syncForm();
-                }
+                if (e.target.id === 'riDateOn' || e.target.id === 'riTimeOn') syncForm();
+                if (e.target.id === 'riRepeat' && e.target.value !== 'none') { document.getElementById('riDateOn').checked = true; syncForm(); }
             });
-            function saveForm() {
-                const title = document.getElementById('rmTitle').value.trim();
-                if (!title) { document.getElementById('rmErr').textContent = 'Введите название напоминания.'; return; }
-                const dOn = document.getElementById('rmDateOn').checked, tOn = document.getElementById('rmTimeOn').checked;
+            sheet.addEventListener('input', e => {
+                if (e.target.id === 'riListName') { /* цвет названия остаётся цветом списка */ }
+            });
+            sheet.addEventListener('keydown', e => {
+                if (e.target.id === 'riQuick' && e.key === 'Enter') {
+                    e.preventDefault();
+                    const v = e.target.value.trim();
+                    if (!v) return;
+                    list.push({ id: newId(), title: v, notes: '', date: '', time: '', repeat: 'none', lead: 0, urgent: false, done: false, doneDates: [], listId: st.listId });
+                    saveR(); render(); refreshOutside();
+                    const q = document.getElementById('riQuick'); if (q) q.focus();
+                } else if (e.target.id === 'riTitle' && e.key === 'Enter') { e.preventDefault(); saveItem(); }
+                else if (e.target.id === 'riListName' && e.key === 'Enter') { e.preventDefault(); saveListForm(); }
+            });
+
+            function saveItem() {
+                const title = document.getElementById('riTitle').value.trim();
+                if (!title) { document.getElementById('riErr').textContent = 'Введите название.'; return; }
+                const dOn = document.getElementById('riDateOn').checked, tOn = document.getElementById('riTimeOn').checked;
                 const o = {
-                    title, notes: document.getElementById('rmNotes').value.trim(),
-                    date: dOn ? (document.getElementById('rmDate').value || todayISO()) : '',
-                    time: tOn ? document.getElementById('rmTime').value : '',
-                    repeat: dOn ? document.getElementById('rmRepeat').value : 'none',
-                    lead: tOn ? Number(document.getElementById('rmLead').value) : 0,
-                    flag: document.getElementById('rmFlag').checked, priority: Number(document.getElementById('rmPri').value)
+                    title, notes: document.getElementById('riNotes').value.trim(),
+                    date: dOn ? (document.getElementById('riDate').value || todayISO()) : '',
+                    time: tOn ? document.getElementById('riTime').value : '',
+                    repeat: dOn ? document.getElementById('riRepeat').value : 'none',
+                    lead: tOn ? Number(document.getElementById('riLead').value) : 0,
+                    urgent: document.getElementById('riUrgent').checked, listId: document.getElementById('riList').value
                 };
-                let r = editId ? list.find(x => String(x.id) === String(editId)) : null;
+                let r = st.editId ? list.find(x => String(x.id) === String(st.editId)) : null;
                 if (r) { Object.assign(r, o); r.done = false; r.doneDates = []; }
-                else { r = Object.assign({ id: Date.now(), done: false, doneDates: [] }, o); list.push(r); }
-                // уже прошедший момент не должен сразу срабатывать
+                else { r = Object.assign({ id: newId(), done: false, doneDates: [] }, o); list.push(r); }
                 if (r.date && r.time) {
-                    const at = parseISO(r.date); const hm = r.time.split(':');
+                    const at = parseISO(r.date), hm = r.time.split(':');
                     at.setHours(Number(hm[0]), Number(hm[1]), 0, 0);
                     if (at.getTime() - r.lead * 60000 < Date.now()) markFired(r, r.date);
                     try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
                 }
-                save(); editId = null; screen = (curList && screen === 'form' && prevScreen === 'list') ? 'list' : 'home';
-                refreshOutside(); render(); checkReminders();
+                saveR(); back(); refreshOutside(); checkReminders();
             }
-            let prevScreen = 'home';
+            function saveListForm() {
+                const name = document.getElementById('riListName').value.trim();
+                if (!name) { document.getElementById('riErr').textContent = 'Введите название списка.'; return; }
+                if (st.editList) { const l = getList(st.editList); l.name = name; l.color = st.color; }
+                else { const l = { id: 'l' + newId(), name, color: st.color }; lists.push(l); st.listId = l.id; st.smart = null; st.ret = { screen: 'list', listId: l.id }; }
+                saveL(); back(); refreshOutside();
+            }
+
             sheet.addEventListener('click', e => {
                 const b = e.target.closest('[data-act]');
                 if (!b) return;
                 const act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
                 if (act === 'close') close();
-                else if (act === 'home') { screen = 'home'; render(); }
-                else if (act === 'open') { curList = b.getAttribute('data-list'); screen = 'list'; render(); }
-                else if (act === 'new') { prevScreen = screen; editId = null; screen = 'form'; render(); syncForm(); }
-                else if (act === 'edit') { prevScreen = screen; editId = id; screen = 'form'; render(); syncForm(); }
-                else if (act === 'cancel') { editId = null; screen = prevScreen === 'list' ? 'list' : 'home'; render(); }
-                else if (act === 'save') saveForm();
+                else if (act === 'home') { st.screen = 'home'; st.smart = null; st.listId = null; render(); }
+                else if (act === 'smart') { st.screen = 'list'; st.smart = b.getAttribute('data-k'); st.listId = null; render(); }
+                else if (act === 'openlist') { st.screen = 'list'; st.smart = null; st.listId = id; render(); }
+                else if (act === 'newitem') { st.editId = null; goForm('item'); }
+                else if (act === 'edit') { st.editId = id; goForm('item'); syncForm(); }
+                else if (act === 'newlist') { st.editList = null; goForm('listform'); }
+                else if (act === 'editlist') { st.editList = st.listId; goForm('listform'); }
+                else if (act === 'cancel') back();
+                else if (act === 'save') saveItem();
+                else if (act === 'savelist') saveListForm();
+                else if (act === 'color') {
+                    st.color = b.getAttribute('data-c');
+                    sheet.querySelectorAll('.ri-color').forEach(x => x.classList.toggle('sel', x === b));
+                    document.getElementById('riBigIc').style.background = st.color;
+                    document.getElementById('riListName').style.color = st.color;
+                }
+                else if (act === 'details') {
+                    const d = document.getElementById('riDetails'); d.hidden = !d.hidden;
+                    document.getElementById('riDetChev').textContent = d.hidden ? '›' : '⌄';
+                }
                 else if (act === 'toggle') {
                     const r = list.find(x => String(x.id) === String(id)); if (!r) return;
                     if (isRepeat(r)) { r.doneDates = r.doneDates || []; const ds = eff(r); if (ds && !r.doneDates.includes(ds)) r.doneDates.push(ds); }
                     else r.done = !r.done;
-                    save(); render(); refreshOutside();
-                } else if (act === 'del') {
+                    saveR(); render(); refreshOutside();
+                }
+                else if (act === 'del') {
                     if (!confirm('Удалить это напоминание?')) return;
-                    list = list.filter(x => String(x.id) !== String(id)); save();
-                    if (screen === 'form') { editId = null; screen = prevScreen === 'list' ? 'list' : 'home'; }
-                    render(); refreshOutside();
+                    list = list.filter(x => String(x.id) !== String(id)); saveR(); back(); refreshOutside();
+                }
+                else if (act === 'dellist') {
+                    if (!confirm('Удалить список вместе со всеми записями?')) return;
+                    list = list.filter(x => String(x.listId) !== String(id)); lists = lists.filter(l => String(l.id) !== String(id)); saveR(); saveL();
+                    st.ret = { screen: 'home' }; back(); refreshOutside();
                 }
             });
+            syncFormSafe();
+            function syncFormSafe() { }
 
-            // ---- в календарь и на главную попадают напоминания с датой ----
+            // ---- напоминания с датой видны в календаре и на главной ----
             const baseNotes = getNotesForDate;
             getNotesForDate = function (date) {
                 const arr = baseNotes.apply(this, arguments);
                 const ds = fmtISO(date);
                 list.forEach(r => {
                     if (!occursOn(r, date)) return;
-                    arr.push({ id: 'rm_' + r.id, text: (r.time ? r.time + ' • ' : '') + r.title, repeat: 'once', doneDates: doneOn(r, ds) ? [ds] : [], remind: { time: r.time || '', lead: r.lead || 0 }, isReminder: true });
+                    arr.push({ id: 'rm_' + r.id, text: (r.time ? r.time + ' • ' : '') + r.title, repeat: 'once', doneDates: doneOn(r, ds) ? [ds] : [], remind: { time: r.time || '', lead: r.lead || 0 }, isReminder: true, dotColor: getList(r.listId).color });
                 });
                 return arr;
             };
 
-            // ---- срабатывание напоминаний (пока сайт открыт) ----
+            // ---- срабатывание (пока сайт открыт) ----
             function firedMap() { try { return JSON.parse(localStorage.getItem(FKEY) || '{}'); } catch (e) { return {}; } }
             function markFired(r, ds) { const f = firedMap(); f[r.id + '_' + ds] = Date.now(); try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) { } }
             function banner() {
@@ -4404,10 +4517,10 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (!b) { b = document.createElement('div'); b.id = 'remindBanner'; document.body.appendChild(b); }
                 return b;
             }
-            function showBanner(r, ds, late) {
+            function showBanner(r, late) {
                 const item = document.createElement('div');
                 item.className = 'remind-item';
-                const t = document.createElement('b'); t.textContent = late ? 'Пропущенное напоминание' : 'Напоминание';
+                const t = document.createElement('b'); t.textContent = (r.urgent ? 'Срочно: ' : '') + (late ? 'пропущенное напоминание' : 'напоминание');
                 const body = document.createElement('div');
                 body.textContent = r.title + (r.time ? ' • ' + r.time : '') + (r.notes ? ' — ' + r.notes : '');
                 const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Понятно'; ok.onclick = () => item.remove();
@@ -4426,13 +4539,23 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                         const at = ev - (r.lead || 0) * 60000;
                         if (now < at) return;
                         f[key] = now; changed = true;
-                        if (now - ev < 24 * 3600000) showBanner(r, ds, now - at > 15 * 60000);
+                        if (now - ev < 24 * 3600000) showBanner(r, now - at > 15 * 60000);
                     });
                 });
                 if (changed) { try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) { } }
             };
             setInterval(checkReminders, 20000);
             document.addEventListener('visibilitychange', () => { if (!document.hidden) checkReminders(); });
+
+            // вкладка «Блокнот» в левом меню открывает это приложение
+            const nbFrame = document.getElementById('notebookFrame');
+            if (nbFrame) nbFrame.innerHTML = '<div style="text-align:center; padding:40px 10px;"><div style="font-size:22px; font-weight:700; color:#7f1d1d; margin-bottom:14px;">Блокнот</div><button type="button" class="home-add-btn" onclick="openRemindApp()">Открыть блокнот</button></div>';
+            const baseOpenModule = openModule;
+            openModule = function (node) {
+                const r = baseOpenModule.apply(this, arguments);
+                if (node && node.id === 'notebook') openRemindApp();
+                return r;
+            };
             refreshOutside();
             checkReminders();
         })();
