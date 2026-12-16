@@ -959,7 +959,23 @@
         .ri-color { aspect-ratio: 1; width: 100%; border-radius: 50%; box-shadow: none; }
         .ri-color.sel { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #bdbdc2; }
     
-</style>
+
+        /* Меню списка («три точки») */
+        .ri-menuwrap { position: relative; }
+        .ri-dots { letter-spacing: 1px; }
+        .ri-menu { display: none; position: absolute; right: 0; top: 52px; z-index: 6; width: min(310px, 86vw); background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28); padding: 8px 0; }
+        .ri-menu.open { display: block; }
+        .ri-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 18px; background: transparent; font-size: 17px; color: #1c1c1e; text-align: left; }
+        .ri-menu button:hover { background: #f2f2f7; }
+        .ri-menu small { display: block; color: #8e8e93; font-size: 13px; }
+        .ri-menu hr { border: 0; height: 1px; background: #e5e5ea; margin: 6px 18px; }
+        .ri-mi { width: 24px; text-align: center; font-size: 20px; flex-shrink: 0; }
+        .ri-sortopts button { padding-left: 34px; }
+        .ri-danger, .ri-menu button.ri-danger { color: #eb4d3d !important; }
+        .ri-flash { background: #fff; border-radius: 14px; padding: 10px 14px; margin: -6px 0 12px; font-size: 14px; color: #166534; }
+        .ri-selcount { font-size: 14px; color: #6c6c70; padding: 0 6px; white-space: nowrap; }
+        .ri-val { color: #8e8e93; }
+    </style>
 </head>
 
 <body data-page="home">
@@ -1934,6 +1950,16 @@
         }
 
         let calNotes = JSON.parse(localStorage.getItem('lifehub_cal_notes') || '[]');
+        // Расписание футбольных тренировок (еженедельно, до конца 2027 г.) — добавляется один раз
+        try {
+            if (!localStorage.getItem('lifehub_football_seeded_v1')) {
+                [[2, '18:00'], [3, '19:00'], [5, '19:00'], [6, '17:00'], [0, '17:00']].forEach(function (x, i) {
+                    calNotes.push({ id: Date.now() + i, text: x[1] + ' • Футбольная тренировка', startDate: '2026-12-16', endDate: '2027-12-31', dow: x[0], repeat: 'weekly', doneDates: [] });
+                });
+                localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes));
+                localStorage.setItem('lifehub_football_seeded_v1', '1');
+            }
+        } catch (e) { }
         const repeatLabels = { once: 'Разово', yearly: 'Каждый год', monthly: 'Каждый месяц', weekly: 'Каждую неделю', mon_sat: 'Пн–Сб (кроме вс)', daily: 'Каждый день' };
         function saveCalNotes() { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); render(); renderDetails(); }
         // ===== Исповедь: выбранные грехи автоматически отмечаются значком на ближайшей воскресной службе =====
@@ -2032,6 +2058,7 @@
             const m = date.getMonth() + 1, d = date.getDate(), dow = date.getDay(), ds = fmtISO(date);
             const regularNotes = calNotes.filter(n => {
                 if (n.startDate && ds < n.startDate) return false;
+                if (n.endDate && ds > n.endDate) return false;
                 if (n.repeat === 'once') return n.startDate === ds;
                 if (n.repeat === 'daily') return true;
                 if (n.repeat === 'weekly') return n.dow === dow;
@@ -4204,6 +4231,9 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             const saveR = () => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { } };
             const saveL = () => { try { localStorage.setItem(LKEY, JSON.stringify(lists)); } catch (e) { } };
             const newId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
+            const TKEY = 'lifehub_rm_templates_v1';
+            let templates = rd(TKEY, []); if (!Array.isArray(templates)) templates = [];
+            const saveT = () => { try { localStorage.setItem(TKEY, JSON.stringify(templates)); } catch (e) { } };
 
             // Первый запуск: список по умолчанию; прежние текстовые блокноты становятся списками (каждая строка текста — запись)
             if (!Array.isArray(lists)) {
@@ -4293,7 +4323,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             root.innerHTML = '<div class="ri-sheet" id="riSheet"></div>';
             document.body.appendChild(root);
             const sheet = root.firstChild;
-            const st = { screen: 'home', smart: null, listId: null, editId: null, editList: null, ret: null, color: COLORS[5] };
+            const st = { screen: 'home', smart: null, listId: null, editId: null, editList: null, ret: null, color: COLORS[5], select: false, sel: new Set(), flash: '' };
+            const SORTS = { manual: 'Вручную', title: 'По названию', date: 'По дате', urgent: 'Срочные сверху' };
             const close = () => root.classList.remove('open');
             function refreshOutside() { try { window.render(); renderDetails(); renderHomeToday(); } catch (e) { } }
             const glyph = '<span class="ri-glyph">≡</span>';
@@ -4317,27 +4348,63 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 sheet.innerHTML = h;
             }
 
-            function rowHtml(r, color, withList, doneView) {
+            function rowHtml(r, color, withList, doneView, selMode) {
                 const isDone = doneView || (!isRepeat(r) && r.done);
-                return '<div class="ri-row"><button type="button" class="ri-circle' + (isDone ? ' on' : '') + '" style="--c:' + color + '" data-act="toggle" data-id="' + r.id + '" aria-label="Отметить"></button>' +
-                    '<div class="ri-main" data-act="edit" data-id="' + r.id + '"><div class="ri-title' + (isDone ? ' done' : '') + '">' + (r.urgent ? '<b class="ri-urg">!</b> ' : '') + esc(r.title) + '</div>' +
+                const picked = selMode && st.sel.has(String(r.id));
+                const act = selMode ? 'pick' : 'toggle', mainAct = selMode ? 'pick' : 'edit';
+                return '<div class="ri-row"><button type="button" class="ri-circle' + ((selMode ? picked : isDone) ? ' on' : '') + '" style="--c:' + color + '" data-act="' + act + '" data-id="' + r.id + '" aria-label="Отметить"></button>' +
+                    '<div class="ri-main" data-act="' + mainAct + '" data-id="' + r.id + '"><div class="ri-title' + (isDone ? ' done' : '') + '">' + (r.urgent ? '<b class="ri-urg">!</b> ' : '') + esc(r.title) + '</div>' +
                     (subText(r, withList) ? '<div class="ri-sub' + (isLate(r) ? ' late' : '') + '">' + esc(subText(r, withList)) + '</div>' : '') + '</div></div>';
+            }
+            function sortItems(arr, mode) {
+                const a = arr.slice();
+                if (mode === 'title') a.sort((x, y) => String(x.title).localeCompare(String(y.title), 'ru'));
+                else if (mode === 'date') a.sort(byDate);
+                else if (mode === 'urgent') a.sort((x, y) => (y.urgent ? 1 : 0) - (x.urgent ? 1 : 0));
+                return a;
             }
             function listScreen() {
                 const isSmart = !!st.smart;
                 const meta = isSmart ? SMART[st.smart] : getList(st.listId);
-                const color = isSmart ? meta.color : meta.color;
+                const color = meta.color, sel = st.select && !isSmart;
                 let arr;
                 if (isSmart) arr = smartItems(st.smart);
-                else { const all = listItems(st.listId); arr = all.filter(active).concat(all.filter(r => !active(r))); }
-                let h = '<div class="ri-bar"><button type="button" class="ri-round" data-act="home" aria-label="Назад">‹</button><div class="ri-pill">' +
-                    (isSmart ? '' : '<button type="button" data-act="editlist">Изменить</button>') + '<button type="button" data-act="close">Готово</button></div></div>' +
+                else {
+                    const all = listItems(st.listId), act = sortItems(all.filter(active), meta.sort || 'manual');
+                    arr = meta.hideDone ? act : act.concat(all.filter(r => !active(r)));
+                }
+                let right;
+                if (sel) right = '<div class="ri-pill"><span class="ri-selcount">Выбрано: ' + st.sel.size + '</span><button type="button" data-act="selcomplete">Завершить</button><button type="button" class="ri-danger" data-act="seldelete">Удалить</button><button type="button" data-act="selcancel">Отмена</button></div>';
+                else if (isSmart) right = '<div class="ri-pill"><button type="button" data-act="close">Готово</button></div>';
+                else {
+                    const cur = meta.sort || 'manual';
+                    right = '<div class="ri-menuwrap"><div class="ri-pill"><button type="button" data-act="menu" aria-label="Меню" class="ri-dots">•••</button><button type="button" data-act="close">Готово</button></div>' +
+                        '<div class="ri-menu" id="riMenu">' +
+                        '<button type="button" data-act="info"><span class="ri-mi">ⓘ</span><span>Показать досье списка</span></button>' +
+                        '<button type="button" data-act="select"><span class="ri-mi">✓</span><span>Выбрать напоминания</span></button>' +
+                        '<button type="button" data-act="submenu"><span class="ri-mi">⇅</span><span style="flex:1">Сортировка<small>' + SORTS[cur] + '</small></span><span class="ri-chev">›</span></button>' +
+                        '<div class="ri-sortopts" id="riSortOpts" hidden>' + Object.keys(SORTS).map(k => '<button type="button" data-act="sort" data-k="' + k + '"><span class="ri-mi">' + (k === cur ? '✓' : '') + '</span><span>' + SORTS[k] + '</span></button>').join('') + '</div>' +
+                        '<button type="button" data-act="hidedone"><span class="ri-mi">◌</span><span>' + (meta.hideDone ? 'Показать выполненные' : 'Скрыть выполненные') + '</span></button>' +
+                        '<button type="button" data-act="template"><span class="ri-mi">⧉</span><span>Сохранить как шаблон</span></button><hr>' +
+                        '<button type="button" class="ri-danger" data-act="dellist" data-id="' + esc(meta.id) + '"><span class="ri-mi">✕</span><span>Удалить список</span></button></div></div>';
+                }
+                let h = '<div class="ri-bar"><button type="button" class="ri-round" data-act="' + (sel ? 'selcancel' : 'home') + '" aria-label="Назад">‹</button>' + right + '</div>' +
                     '<div class="ri-big" style="color:' + color + '">' + esc(meta.name) + '</div>';
+                if (st.flash) { h += '<div class="ri-flash">' + esc(st.flash) + '</div>'; st.flash = ''; }
                 if (!arr.length && isSmart) h += '<div class="ri-empty">Здесь пока ничего нет</div>';
-                arr.forEach(r => { h += rowHtml(r, isSmart ? getList(r.listId).color : color, isSmart, st.smart === 'done'); });
-                if (!isSmart) h += '<div class="ri-row ri-quickrow"><span class="ri-circle ri-dotted"></span><input type="text" id="riQuick" class="ri-quick" placeholder="Новая запись" enterkeyhint="done"></div>';
-                h += '<div class="ri-fab-wrap"><button type="button" class="ri-fab" style="background:' + (isSmart ? '#3478f6' : color) + '" data-act="newitem" aria-label="Новое напоминание">+</button></div>';
+                arr.forEach(r => { h += rowHtml(r, isSmart ? getList(r.listId).color : color, isSmart, st.smart === 'done', sel); });
+                if (!isSmart && !sel) h += '<div class="ri-row ri-quickrow"><span class="ri-circle ri-dotted"></span><input type="text" id="riQuick" class="ri-quick" placeholder="Новая запись" enterkeyhint="done"></div>';
+                if (!sel) h += '<div class="ri-fab-wrap"><button type="button" class="ri-fab" style="background:' + (isSmart ? '#3478f6' : color) + '" data-act="newitem" aria-label="Новое напоминание">+</button></div>';
                 sheet.innerHTML = h;
+            }
+            function infoScreen() {
+                const l = getList(st.listId), all = listItems(l.id);
+                const row = (a, b) => '<div class="ri-line"><span class="ri-lbl">' + a + '</span><span class="ri-val">' + b + '</span></div>';
+                sheet.innerHTML = '<div class="ri-bar"><button type="button" class="ri-round" data-act="openlist" data-id="' + esc(l.id) + '" aria-label="Назад">‹</button><b class="ri-ftitle">Досье списка</b><span style="width:44px"></span></div>' +
+                    '<div class="ri-card ri-center"><div class="ri-bigic" style="background:' + l.color + '">' + glyph + '</div><div class="ri-big" style="color:' + l.color + '; margin:0">' + esc(l.name) + '</div></div>' +
+                    '<div class="ri-card">' + row('Всего записей', all.length) + row('Не выполнено', all.filter(active).length) + row('Выполнено', all.filter(r => !active(r)).length) +
+                    row('Срочных', all.filter(r => active(r) && r.urgent).length) + row('С датой', all.filter(r => r.date).length) + row('Сортировка', SORTS[l.sort || 'manual']) + '</div>' +
+                    '<button type="button" class="ri-red" style="color:#3478f6" data-act="editlist">Изменить название и цвет</button>';
             }
 
             function itemForm() {
@@ -4373,6 +4440,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     '<div class="ri-card ri-center"><div class="ri-bigic" id="riBigIc" style="background:' + st.color + '">' + glyph + '</div>' +
                     '<input type="text" class="ri-listname" id="riListName" placeholder="Название списка" value="' + (l ? esc(l.name) : '') + '" style="color:' + st.color + '"></div><div class="ri-err" id="riErr"></div>' +
                     '<div class="ri-card ri-colors">' + COLORS.map(c => '<button type="button" class="ri-color' + (c === st.color ? ' sel' : '') + '" style="background:' + c + '" data-act="color" data-c="' + c + '" aria-label="Цвет"></button>').join('') + '</div>' +
+                    (!l && templates.length ? '<div class="ri-h3">Шаблон</div><div class="ri-card"><div class="ri-line"><span class="ri-lbl">Из шаблона</span><select id="riTpl"><option value="">Без шаблона</option>' + templates.map(x => '<option value="' + x.id + '">' + esc(x.name) + '</option>').join('') + '</select></div></div>' : '') +
                     (l && lists.length > 1 ? '<button type="button" class="ri-red" data-act="dellist" data-id="' + esc(l.id) + '">Удалить список</button>' : '');
                 setTimeout(() => { const t = document.getElementById('riListName'); if (t && !l) t.focus(); }, 0);
             }
@@ -4380,6 +4448,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (st.screen === 'home') homeScreen();
                 else if (st.screen === 'list') listScreen();
                 else if (st.screen === 'item') itemForm();
+                else if (st.screen === 'info') infoScreen();
                 else listForm();
             }
             window.renderRemindApp = () => { if (root.classList.contains('open')) render(); };
@@ -4449,18 +4518,44 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 const name = document.getElementById('riListName').value.trim();
                 if (!name) { document.getElementById('riErr').textContent = 'Введите название списка.'; return; }
                 if (st.editList) { const l = getList(st.editList); l.name = name; l.color = st.color; }
-                else { const l = { id: 'l' + newId(), name, color: st.color }; lists.push(l); st.listId = l.id; st.smart = null; st.ret = { screen: 'list', listId: l.id }; }
+                else { const l = { id: 'l' + newId(), name, color: st.color }; lists.push(l);
+                    const tv = document.getElementById('riTpl'), tp = tv && tv.value ? templates.find(x => String(x.id) === tv.value) : null;
+                    if (tp) { tp.items.forEach(tt => list.push({ id: newId(), title: tt, notes: '', date: '', time: '', repeat: 'none', lead: 0, urgent: false, done: false, doneDates: [], listId: l.id })); saveR(); }
+                    st.listId = l.id; st.smart = null; st.ret = { screen: 'list', listId: l.id }; }
                 saveL(); back(); refreshOutside();
             }
 
             sheet.addEventListener('click', e => {
                 const b = e.target.closest('[data-act]');
+                const openMenu = sheet.querySelector('.ri-menu.open');
+                if (openMenu && (!b || (b.getAttribute('data-act') !== 'menu' && b.getAttribute('data-act') !== 'submenu'))) openMenu.classList.remove('open');
                 if (!b) return;
                 const act = b.getAttribute('data-act'), id = b.getAttribute('data-id');
                 if (act === 'close') close();
-                else if (act === 'home') { st.screen = 'home'; st.smart = null; st.listId = null; render(); }
-                else if (act === 'smart') { st.screen = 'list'; st.smart = b.getAttribute('data-k'); st.listId = null; render(); }
-                else if (act === 'openlist') { st.screen = 'list'; st.smart = null; st.listId = id; render(); }
+                else if (act === 'menu') { const m = document.getElementById('riMenu'); if (m) m.classList.toggle('open'); }
+                else if (act === 'submenu') { const o = document.getElementById('riSortOpts'); if (o) o.hidden = !o.hidden; }
+                else if (act === 'sort') { getList(st.listId).sort = b.getAttribute('data-k'); saveL(); render(); }
+                else if (act === 'hidedone') { const l = getList(st.listId); l.hideDone = !l.hideDone; saveL(); render(); }
+                else if (act === 'info') { st.screen = 'info'; render(); }
+                else if (act === 'select') { st.select = true; st.sel = new Set(); render(); }
+                else if (act === 'selcancel') { st.select = false; st.sel = new Set(); render(); }
+                else if (act === 'pick') { const k = String(id); if (st.sel.has(k)) st.sel.delete(k); else st.sel.add(k); const sc = sheet.scrollTop; render(); sheet.scrollTop = sc; }
+                else if (act === 'selcomplete') {
+                    list.forEach(r => { if (!st.sel.has(String(r.id))) return; if (isRepeat(r)) { r.doneDates = r.doneDates || []; const ds = eff(r); if (ds && !r.doneDates.includes(ds)) r.doneDates.push(ds); } else r.done = true; });
+                    saveR(); st.select = false; st.sel = new Set(); render(); refreshOutside();
+                }
+                else if (act === 'seldelete') {
+                    if (!st.sel.size || !confirm('Удалить выбранные записи (' + st.sel.size + ')?')) return;
+                    list = list.filter(r => !st.sel.has(String(r.id))); saveR(); st.select = false; st.sel = new Set(); render(); refreshOutside();
+                }
+                else if (act === 'template') {
+                    const l = getList(st.listId);
+                    templates.push({ id: newId(), name: l.name, color: l.color, items: listItems(l.id).map(r => r.title) }); saveT();
+                    st.flash = 'Шаблон «' + l.name + '» сохранён. Выберите его при создании нового списка.'; render();
+                }
+                else if (act === 'home') { st.screen = 'home'; st.smart = null; st.listId = null; st.select = false; render(); }
+                else if (act === 'smart') { st.screen = 'list'; st.smart = b.getAttribute('data-k'); st.listId = null; st.select = false; render(); }
+                else if (act === 'openlist') { st.screen = 'list'; st.smart = null; st.listId = id; st.select = false; render(); }
                 else if (act === 'newitem') { st.editId = null; goForm('item'); }
                 else if (act === 'edit') { st.editId = id; goForm('item'); syncForm(); }
                 else if (act === 'newlist') { st.editList = null; goForm('listform'); }
