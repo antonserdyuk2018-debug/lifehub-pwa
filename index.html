@@ -761,6 +761,20 @@
         }
         body[data-page="sins"] #sinsView { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
         body[data-page="sins"] .gc-topbar *:not(button):not(select):not(input) { color: #f2e7cf !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+    
+        /* Раздел «Грехи»: кнопки, меню «К литургии», подсказка с полным текстом */
+        .sin-top-btn { background: rgba(242, 231, 207, 0.16); color: #f2e7cf; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(242, 231, 207, 0.4); }
+        .sin-top-btn:hover, .sin-top-btn[aria-expanded="true"] { background: rgba(242, 231, 207, 0.28); }
+        #mySinsCount { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: rgba(214, 176, 92, 0.85); color: #1b1109; text-align: center; font-size: 12px; }
+        .sin-menu { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 700; min-width: 290px; flex-direction: column; gap: 4px; padding: 10px; background: rgba(24, 17, 11, 0.96); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
+        .sin-menu.open { display: flex; }
+        .sin-menu-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #d6b05c; padding: 2px 10px 6px; }
+        .sin-menu button { background: transparent; color: #f2e7cf; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .sin-menu button:hover { background: rgba(242, 231, 207, 0.16); }
+        #mySinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid rgba(214, 176, 92, 0.7) !important; border-radius: 8px; }
+        #mySinsPanel.open { display: block; }
+        .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: rgba(242, 231, 207, 0.55); text-underline-offset: 4px; }
+        #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #f6ecd6; border-radius: 8px; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
     </style>
 </head>
 
@@ -998,10 +1012,28 @@
     <!-- РАЗДЕЛ: ГРЕХИ -->
             <section id="sinsView" class="module-view">
                 <!-- Кнопка справочника грехов: показывает и скрывает список -->
-                <div style="display:flex; justify-content:flex-end; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-start;">
+                        <button type="button" class="sin-top-btn" id="mySinsBtn" onclick="toggleMySinsPanel()">⚖️ Мои грехи <span id="mySinsCount">0</span></button>
+                        <div style="position:relative;">
+                            <button type="button" class="sin-top-btn" id="sinConfBtn" aria-haspopup="true" aria-expanded="false">Добавить к исповеди ▾</button>
+                            <div class="sin-menu" id="sinConfMenu">
+                                <div class="sin-menu-title">Добавить к литургии</div>
+                                <button type="button" onclick="addSinsToLiturgy('tomorrow')">Завтра, к утренней службе</button>
+                                <button type="button" onclick="addSinsToLiturgy('holiday')">К ближайшему празднику</button>
+                                <button type="button" onclick="addSinsToLiturgy('sunday')">К ближайшей воскресной литургии</button>
+                            </div>
+                        </div>
+                    </div>
                     <button class="btn" id="sinTabBtnCatalog" onclick="toggleSinsCatalog()" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; font-weight:700; background:#e5e7eb;">
                         ✕ Скрыть список грехов
                     </button>
+                </div>
+
+                <div id="sinsConfStatus" style="display:none; margin-bottom:12px; font-size:14px;"></div>
+                <div id="mySinsPanel">
+                    <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Мои грехи</div>
+                    <div id="mySinsList"></div>
                 </div>
 
                 <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
@@ -1700,8 +1732,40 @@
             try { return mySinsList.filter(s => s.status === 'active'); } catch (e) { return []; }
         }
 
-        // Ближайшее воскресенье: сегодня, если служба ещё не закончилась, иначе следующее
+        // Куда добавлены грехи: {mode:'tomorrow'|'holiday', iso:'ГГГГ-ММ-ДД'}; без записи — ближайшая воскресная литургия
+        function getConfessionTarget() {
+            try { return JSON.parse(localStorage.getItem('lifehub_confession_target') || 'null'); } catch (e) { return null; }
+        }
+
+        // Служба, к которой привязывается значок исповеди: воскресная или (для выбранной даты) утренняя в храме
+        function isConfessionServiceLog(t, ds) {
+            if (isSundayServiceLog(t)) return true;
+            const tg = getConfessionTarget();
+            if (!tg || tg.iso !== ds) return false;
+            return t.catId === 'temple' && /^\d{1,2}:/.test(t.from || '') && parseInt(t.from, 10) < 13;
+        }
+
+        // Ближайший большой праздник (сегодняшний учитывается, пока не наступил полдень)
+        function findNearestHolidayISO() {
+            const now = new Date();
+            const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let firstAny = null;
+            for (let i = (now.getHours() < 12 ? 0 : 1); i <= 400; i++) {
+                const d = new Date(start); d.setDate(start.getDate() + i);
+                const info = getOrtho(d);
+                if (info.ev && info.ev.length) {
+                    const g = info.ev.find(e => e.great);
+                    if (g) return { iso: fmtISO(d), name: g.m };
+                    if (!firstAny) firstAny = { iso: fmtISO(d), name: info.ev[0].m };
+                }
+            }
+            return firstAny;
+        }
+
+        // Дата исповеди: выбранная пользователем (если ещё не прошла) или ближайшее воскресенье: сегодня, если служба ещё не закончилась, иначе следующее
         function getConfessionSundayISO() {
+            const tg = getConfessionTarget();
+            if (tg && tg.iso && tg.iso >= fmtISO(new Date())) return tg.iso;
             const now = new Date();
             const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
             const dow = d.getDay();
@@ -1761,7 +1825,7 @@
             if (confSins.length && ds === getConfessionSundayISO()) {
                 let marked = false;
                 (typeof timeLogs !== 'undefined' ? timeLogs : []).forEach((t, i) => {
-                    if (!marked && isSundayServiceLog(t)) {
+                    if (!marked && isConfessionServiceLog(t, ds)) {
                         const tn = timeNotes.find(x => x.id === 'tm_' + t.id);
                         if (tn) {
                             tn.text += ' ⚖️ Исповедь: ' + confSins.length;
@@ -2262,7 +2326,15 @@ row.innerHTML = '' + it.text + 'Страсть: ' + it.passion + ' • К исп
 box.appendChild(row);
 });
 }
-const defaultSinsCatalog = [
+var sinShortNames = {"Маловерие, сомнения в бытии Божием и в истинах веры": "Маловерие", "Неверие, хула и ропот на Бога и на Промысл Божий": "Неверие", "Упование только на себя и на людей, а не на помощь Божию; отчаяние в милости Божией": "Самонадеянность", "Суеверия: гадания, гороскопы, приметы, обращение к экстрасенсам, колдунам и гадалкам": "Суеверия", "Увлечение оккультизмом, магией, эзотерикой, участие в сектах и лжеучениях": "Оккультизм", "Стыд исповедовать веру, малодушие, отступление от веры из страха или выгоды": "Стыд веры", "Богохульство, кощунственные шутки о святыне, Церкви и священных предметах": "Богохульство", "Употребление имени Божия всуе, божба и клятвы": "Божба", "Неисполнение обетов, данных Богу": "Нарушение обетов", "Искушение Бога: требование чудес и знамений, испытание Его воли": "Искушение Бога", "Идолопоклонство: когда вещи, деньги, карьера, люди или удовольствия становятся важнее Бога": "Идолопоклонство", "Неблагодарность Богу за Его милости и дары": "Неблагодарность", "Оставление или небрежное исполнение утреннего и вечернего молитвенного правила": "Молитвенное правило", "Рассеянность, спешка и невнимание на молитве": "Рассеянность", "Молитва без усердия и сокрушения, по одной привычке": "Холодная молитва", "Пропуск воскресных и праздничных богослужений без уважительной причины": "Пропуск богослужений", "Опоздания, разговоры, суета и неблагоговение в храме": "Неблагоговение", "Редкое причащение или приступание к Чаше без должной подготовки": "Редкое причащение", "Нарушение евхаристического поста перед Причастием": "Евхаристический пост", "Утаивание грехов на исповеди, исповедь по привычке, без раскаяния и решимости исправиться": "Утаивание грехов", "Приступание к исповеди и Причастию без примирения с ближними": "Без примирения", "Нерадение о чтении Священного Писания и духовной литературы": "Нечтение Писания", "Праздное и развлекательное проведение воскресных и праздничных дней": "Праздные воскресенья", "Непослушание Церкви и духовнику, осуждение священников и церковных людей": "Непослушание Церкви", "Стыд креститься и носить нательный крест": "Стыд креста", "Нарушение многодневных постов, а также среды и пятницы без нужды": "Нарушение постов", "Чревоугодие, объедание, пристрастие к лакомствам, еда впрок и без меры": "Чревоугодие", "Невоздержание в еде и питье, еда без молитвы и благодарения": "Невоздержание", "Пьянство, употребление алкоголя сверх меры": "Пьянство", "Курение, наркотики и иные пагубные пристрастия": "Курение", "Пристрастие к азартным играм, ставкам и лотереям": "Азарт", "Невоздержание в удовольствиях, любовь к комфорту, изнеженность": "Изнеженность", "Гордость, высокомерие, превозношение над ближними": "Гордость", "Самолюбие, эгоизм, самомнение, самооправдание": "Эгоизм", "Тщеславие, любовь к похвале, хвастовство своими делами, умом или достатком": "Тщеславие", "Желание быть первым, властолюбие, стремление командовать и поучать других": "Властолюбие", "Нежелание принять замечание и совет, упрямство": "Упрямство", "Обидчивость, нежелание уступить и попросить прощения": "Обидчивость", "Лицемерие, показное благочестие, угодничество перед людьми": "Лицемерие", "Самовольство, непослушание старшим и начальству": "Самовольство", "Раздражительность, вспыльчивость, гнев, крик на близких": "Раздражительность", "Злопамятство, затаённая обида, нежелание простить": "Злопамятство", "Ненависть, вражда, ссоры, мстительность": "Ненависть", "Брань, проклятия и сквернословие, в том числе в адрес детей и близких": "Брань", "Грубость, жестокость, рукоприкладство, причинение боли людям и животным": "Жестокость", "Зависть к успехам и благополучию других, злорадство при их неудачах": "Злорадство", "Пожелание зла другим": "Пожелание зла", "Черствость, немилосердие, отказ помочь нуждающимся": "Черствость", "Осуждение ближних в мыслях и в словах": "Осуждение", "Сплетни, пересуды, разглашение чужих тайн": "Сплетни", "Клевета и наговор": "Клевета", "Ложь, обман, лукавство, преувеличения": "Ложь", "Празднословие и многословие, пустые споры": "Празднословие", "Насмешки, издевательства над людьми, злые шутки": "Насмешки", "Неисполнение обещаний и данного слова": "Нарушение слова", "Лесть, двуличие": "Лесть", "Срамные слова и непристойные шутки": "Срамословие", "Уныние, малодушие, жалобы на жизнь и обстоятельства": "Уныние", "Ропот на людей и на судьбу, нетерпение в скорбях и болезнях": "Ропот", "Лень, праздность, нерадение о делах и обязанностях": "Лень", "Бесполезная трата времени: телевизор, интернет, игры, соцсети": "Трата времени", "Нерадивое отношение к работе, опоздания, необязательность": "Небрежность в работе", "Беспечность о спасении души, откладывание покаяния": "Беспечность о душе", "Чрезмерные тревоги и страхи, недоверие Промыслу Божию": "Тревога", "Нечистые помыслы, мечтания и сладострастные воспоминания": "Нечистые помыслы", "Невоздержание взгляда, непристойные зрелища, изображения и порнография": "Невоздержание взгляда", "Блуд, внебрачное сожительство": "Блуд", "Нарушение супружеской верности, прелюбодеяние, в том числе в помыслах": "Прелюбодеяние", "Рукоблудие и иные нечистые действия": "Рукоблудие", "Нескромные одежда и поведение, соблазн других на грех": "Нескромность", "Нарушение целомудрия и воздержания в браке в посты и в дни, положенные Церковью": "Нарушение воздержания", "Соблазн ближних словом, примером или советом": "Соблазн", "Сребролюбие, жадность, скупость": "Сребролюбие", "Чрезмерная привязанность к вещам и имуществу, стяжательство": "Стяжательство", "Воровство, присвоение чужого, в том числе мелкое": "Воровство", "Обман в работе и торговле, неоплаченный труд, взятки": "Обман в работе", "Невозвращённые долги, неисполнение финансовых обязательств": "Долги", "Расточительство, траты на прихоти и излишества": "Расточительство", "Зависть к достатку, успехам и дарованиям других": "Зависть", "Скупость на милостыню и на нужды Церкви, отказ в помощи нуждающимся": "Скупость на милостыню", "Непочтение, грубость и неблагодарность к родителям": "Непочтение к родителям", "Невнимание к старым и больным родителям, недостаток заботы о них": "Невнимание к родителям", "Нерадение о детях и об их воспитании в вере, несправедливость и жестокость к ним": "Нерадение о детях", "Ссоры в семье, невнимание и холодность к супругу или супруге": "Ссоры в семье", "Невнимание к больным, одиноким, скорбящим, равнодушие к чужому горю": "Равнодушие", "Нежелание примириться, непрощение обид": "Непрощение", "Нерадение о молитве за живых и усопших родных и близких": "Молитва за родных", "Небрежность к памяти усопших, к могилам родных": "Память усопших", "Аборт, участие в нём или склонение к нему": "Аборт", "Убийство, угрозы, нанесение вреда здоровью": "Убийство", "Небрежение своим здоровьем, вредные привычки": "Небрежение здоровьем", "Неоправданный риск для жизни, помыслы о самоубийстве": "Риск для жизни", "Отказ помочь человеку, находящемуся в опасности": "Отказ в помощи", "Нечестность на работе, нерадивое исполнение долга перед людьми": "Нечестность на работе", "Несправедливость к подчинённым, неоплата и притеснение работников": "Притеснение работников", "Неповиновение законной власти, если это не противоречит совести и вере": "Неповиновение власти", "Небрежение общественным и чужим имуществом, порча чужой собственности": "Порча имущества", "Участие в несправедливых делах, лжесвидетельство, пособничество чужим грехам": "Лжесвидетельство"};
+        // Короткое «корневое» название греха (1–2 слова); полный текст показывается при наведении
+        function sinShort(title) {
+            title = String(title || '');
+            if (typeof sinShortNames !== 'undefined' && sinShortNames[title]) return sinShortNames[title];
+            const first = title.split(/[,:;]/)[0].trim().split(/\s+/);
+            return first.slice(0, 2).join(' ');
+        }
+        const defaultSinsCatalog = [
             {"cat": "Грехи против Бога и веры", "title": "Маловерие, сомнения в бытии Божием и в истинах веры"},
             {"cat": "Грехи против Бога и веры", "title": "Неверие, хула и ропот на Бога и на Промысл Божий"},
             {"cat": "Грехи против Бога и веры", "title": "Упование только на себя и на людей, а не на помощь Божию; отчаяние в милости Божией"},
@@ -2443,8 +2515,8 @@ const defaultSinsCatalog = [
                 chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:999px; padding:3px 6px 3px 11px; font-size:13px; max-width:100%;';
                 const txt = document.createElement('span');
                 txt.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:300px;';
-                txt.textContent = s.title;
-                txt.title = s.title;
+                txt.textContent = sinShort(s.title);
+                txt.setAttribute('data-full', s.title);
                 const x = document.createElement('button');
                 x.type = 'button';
                 x.textContent = '×';
@@ -2531,12 +2603,12 @@ const defaultSinsCatalog = [
                     const row = document.createElement('div');
                     row.className = 'sin-row';
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
-                    row.innerHTML = '<div style="font-size:13px; color:#1f2937;">' + (searching ? highlightSin(item.title, words) : item.title) + '</div>';
+                    row.innerHTML = '<div><div class="sin-short" data-full="' + escHtml(item.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(item.title)) + '</div>' + (searching ? '<div style="font-size:12px; opacity:0.85; margin-top:2px;">' + highlightSin(item.title, words) + '</div>' : '') + '</div>';
 
                     const btn = document.createElement('button');
                     btn.className = inList ? 'btn' : 'garmin-btn-today';
-                    btn.style.flexShrink = '0';
-                    btn.textContent = inList ? '✓ В списке' : '+ На исповедь';
+                    btn.style.cssText = 'flex-shrink:0; font-size:11px; padding:3px 9px; line-height:1.3;';
+                    btn.textContent = inList ? '✓ В списке' : 'Добавить';
                     btn.disabled = inList;
                     btn.onclick = () => addSinToConfession(item.title, item.cat);
 
@@ -3488,6 +3560,126 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 const b = document.getElementById(id);
                 if (b) b.addEventListener('click', function () { setOpen(false); });
             });
+        })();
+    </script>
+<script>
+        // ===== «Грехи»: подсказка с полным текстом, «Мои грехи», «Добавить к исповеди» =====
+        (function () {
+            // Подсказка при наведении на короткое название (работает и для динамически созданных элементов)
+            const tip = document.createElement('div');
+            tip.id = 'sinTip';
+            document.body.appendChild(tip);
+            function move(e) {
+                const pad = 14;
+                let x = e.clientX + pad, y = e.clientY + pad;
+                const w = tip.offsetWidth, h = tip.offsetHeight;
+                if (x + w > window.innerWidth - 8) x = Math.max(8, window.innerWidth - w - 8);
+                if (y + h > window.innerHeight - 8) y = Math.max(8, e.clientY - h - pad);
+                tip.style.left = x + 'px'; tip.style.top = y + 'px';
+            }
+            document.addEventListener('mouseover', function (e) {
+                const el = e.target.closest && e.target.closest('[data-full]');
+                if (!el) return;
+                tip.textContent = el.getAttribute('data-full');
+                tip.style.display = 'block';
+                move(e);
+            });
+            document.addEventListener('mousemove', function (e) { if (tip.style.display === 'block') move(e); });
+            document.addEventListener('mouseout', function (e) {
+                const el = e.target.closest && e.target.closest('[data-full]');
+                if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) tip.style.display = 'none';
+            });
+            window.addEventListener('scroll', function () { tip.style.display = 'none'; }, true);
+
+            // «Мои грехи»: список добавленных из справочника (и своих) грехов
+            window.renderMySinsPanel = function () {
+                const box = document.getElementById('mySinsList');
+                const cnt = document.getElementById('mySinsCount');
+                const items = mySinsList.filter(function (s) { return s.status === 'active'; });
+                if (cnt) cnt.textContent = items.length;
+                if (!box) return;
+                box.innerHTML = '';
+                if (!items.length) {
+                    box.innerHTML = '<div style="font-size:14px; opacity:0.9;">Пока пусто. Нажмите «Добавить» рядом с грехом в списке ниже, и он появится здесь.</div>';
+                    return;
+                }
+                items.forEach(function (s) {
+                    const row = document.createElement('div');
+                    row.className = 'sin-row';
+                    row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 0;';
+                    const left = document.createElement('div');
+                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
+                        '<span style="font-size:12px; opacity:0.8; margin-left:10px;">' + escHtml(s.date || '') + '</span>';
+                    const del = document.createElement('button');
+                    del.className = 'btn';
+                    del.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    del.textContent = '✕ Убрать';
+                    del.onclick = function () { deleteSinItem(s.id); };
+                    row.append(left, del);
+                    box.appendChild(row);
+                });
+            };
+            window.toggleMySinsPanel = function () {
+                const p = document.getElementById('mySinsPanel');
+                if (!p) return;
+                p.classList.toggle('open');
+                renderMySinsPanel();
+            };
+            // после любого изменения списка грехов обновляем панель
+            const origRender = renderSinsModule;
+            renderSinsModule = function () {
+                const r = origRender.apply(this, arguments);
+                try { renderMySinsPanel(); } catch (e) { }
+                return r;
+            };
+
+            // «Добавить к исповеди»: выпадающее меню
+            const btn = document.getElementById('sinConfBtn'), menu = document.getElementById('sinConfMenu');
+            function setOpen(o) {
+                if (!menu || !btn) return;
+                menu.classList.toggle('open', o);
+                btn.setAttribute('aria-expanded', o ? 'true' : 'false');
+            }
+            if (btn && menu) {
+                btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!menu.classList.contains('open')); });
+                menu.addEventListener('click', function (e) { e.stopPropagation(); setOpen(false); });
+                document.addEventListener('click', function () { setOpen(false); });
+                document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+            }
+            function status(msg) {
+                const el = document.getElementById('sinsConfStatus');
+                if (el) { el.textContent = msg; el.style.display = msg ? 'block' : 'none'; }
+            }
+            function fmtDate(iso) {
+                return new Date(iso + 'T00:00:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+            }
+            window.addSinsToLiturgy = function (mode) {
+                const sins = getSinsForConfession();
+                if (!sins.length) {
+                    status('Сначала добавьте грехи в «Мои грехи»: нажмите «Добавить» рядом с нужным грехом в списке.');
+                    return;
+                }
+                let iso, label;
+                try {
+                    if (mode === 'tomorrow') {
+                        const d = new Date(); d.setDate(d.getDate() + 1);
+                        iso = fmtISO(d); label = 'утренняя служба';
+                        localStorage.setItem('lifehub_confession_target', JSON.stringify({ mode: mode, iso: iso }));
+                    } else if (mode === 'holiday') {
+                        const h = findNearestHolidayISO();
+                        if (!h) { status('Ближайший праздник не найден.'); return; }
+                        iso = h.iso; label = h.name;
+                        localStorage.setItem('lifehub_confession_target', JSON.stringify({ mode: mode, iso: iso }));
+                    } else {
+                        localStorage.removeItem('lifehub_confession_target');
+                        iso = getConfessionSundayISO(); label = 'воскресная литургия';
+                    }
+                } catch (e) { status('Не удалось сохранить выбор.'); return; }
+                try { render(); renderDetails(); renderHomeToday(); } catch (e) { }
+                status('Грехи (' + sins.length + ') добавлены к исповеди: ' + fmtDate(iso) + ', ' + label + '. Значок ⚖️ виден в календаре на эту дату.');
+            };
+
+            renderMySinsPanel();
         })();
     </script>
 <!-- Всплывающее окно добавления и просмотра заметок при клике на день календаря -->
