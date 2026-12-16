@@ -775,6 +775,102 @@
         #mySinsPanel.open { display: block; }
         .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: rgba(242, 231, 207, 0.55); text-underline-offset: 4px; }
         #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #f6ecd6; border-radius: 8px; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+    
+        /* Календарь: вместо значков цветные точки (стиль календаря iPhone) */
+        .cal-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .cal-dot-inline { margin-right: 7px; vertical-align: middle; }
+        .garmin-circle-badge { font-size: 0; }
+        .garmin-circle-badge .cal-dot { width: 9px; height: 9px; }
+        .garmin-circles-wrap { gap: 5px; margin-top: 6px; }
+        .garmin-circle-badge:hover { transform: scale(1.5); filter: none; }
+    
+        /* Месяц в стиле календаря iPhone: компактные ячейки, число по центру, точки под числом */
+        #garminCalendarContainer .garmin-day-cell {
+            min-height: 66px; height: auto; padding: 6px 2px 4px; display: flex; flex-direction: column;
+            align-items: center; justify-content: flex-start; gap: 3px; text-align: center; cursor: pointer;
+        }
+        #garminCalendarContainer .garmin-day-cell.cal-feast-day,
+        #garminCalendarContainer .garmin-day-cell.cal-fast-day,
+        #garminCalendarContainer .garmin-day-cell.cal-feast-fast-day { background: transparent !important; }
+        #garminCalendarContainer .garmin-day-num { justify-content: center; font-size: 18px; width: 100%; }
+        #garminCalendarContainer .garmin-day-num span {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%;
+        }
+        #garminCalendarContainer .today-cell .garmin-day-num span { background: #ff3b30; color: #fff; font-weight: 700; }
+        #garminCalendarContainer .selected-cell:not(.today-cell) .garmin-day-num span { background: #2b1d12; color: #fff; }
+        #garminCalendarContainer .garmin-day-cell.selected-cell { outline: none; box-shadow: none; }
+        #garminCalendarContainer .cal-cell-ortho, #garminCalendarContainer .cal-cell-add-btn { display: none !important; }
+        #garminCalendarContainer .garmin-circles-wrap { justify-content: center; margin-top: 0; min-height: 10px; gap: 4px; }
+        /* прошедшие дни: точки видны приглушённо, а не скрыты */
+        #garminCalendarContainer .garmin-day-cell.past-day .garmin-circle-badge,
+        #garminCalendarContainer .garmin-day-cell .garmin-circle-badge.past-badge { opacity: 0.4; pointer-events: auto; filter: none; }
+
+        /* Список дел выбранного дня под сеткой */
+        #calDayList { margin-top: 12px; padding: 14px 18px 16px; border: 2px solid #8b6b3d !important; border-radius: 6px; }
+        .cdl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+        .cdl-date { font-size: 20px; font-weight: 700; color: #2a1f1a; }
+        .cdl-old { font-size: 13px; color: #6d5d52; }
+        .cdl-add { background: rgba(139, 107, 61, 0.14); color: #4a2f1a; padding: 5px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .cdl-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; line-height: 1.35; }
+        .cdl-row .cal-dot { margin-top: 5px; }
+        .cdl-sub { font-size: 12px; color: #6d5d52; margin-top: 2px; }
+        .cdl-empty { font-size: 14px; color: #6d5d52; padding: 6px 0; }
+    
+        /* Вид календаря: меню «Компактно / Стопка / Детали / Список» */
+        .cal-style-opts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+        .cal-style-opts button { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px; font-size: 15px; color: #2a1f1a; background: transparent; cursor: pointer; text-align: left; }
+        .cal-style-opts button::before { content: ''; display: inline-block; width: 16px; text-align: center; font-weight: 700; }
+        .cal-style-opts button.active::before { content: '✓'; }
+        .cal-style-opts button:hover { background: rgba(139, 107, 61, 0.12); }
+        .cal-style-sep { height: 1px; margin: 4px 6px; background: rgba(139, 107, 61, 0.3); }
+
+        /* Стопка: события полосками друг под другом */
+        #calendarView.cal-style-stack #garminCalendarContainer .garmin-day-cell { min-height: 96px; }
+        #calendarView.cal-style-stack #garminCalendarContainer .garmin-circles-wrap,
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circles-wrap { flex-direction: column; align-items: stretch; width: 100%; gap: 3px; padding: 0 3px; }
+        #calendarView.cal-style-stack #garminCalendarContainer .garmin-circle-badge { display: block; height: 7px; border-radius: 4px; background: var(--dc, #8e8e93); width: 100%; }
+        #calendarView.cal-style-stack #garminCalendarContainer .garmin-circle-badge .cal-dot { display: none; }
+        #calendarView.cal-style-stack #garminCalendarContainer .garmin-circle-badge:hover { transform: none; }
+
+        /* Детали: события цветными «таблетками» с названием */
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-day-cell { min-height: 124px; }
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-badge {
+            display: block; width: 100%; font-size: 11px; line-height: 1.3; padding: 2px 6px; border-radius: 7px; text-align: left;
+            background: color-mix(in srgb, var(--dc, #8e8e93) 22%, transparent);
+            color: color-mix(in srgb, var(--dc, #8e8e93) 65%, #000); overflow: hidden;
+        }
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-badge .cal-dot { display: none; }
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-badge:hover { transform: none; }
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-tooltip {
+            display: block; position: static; transform: none; background: transparent; color: inherit; padding: 0; margin: 0;
+            font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; max-width: 100%;
+        }
+        #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-tooltip::after { display: none; }
+
+        /* Список: дни месяца с событиями подряд */
+        #calAgenda { display: none; padding: 6px 4px; border: 2px solid #8b6b3d !important; border-radius: 6px; }
+        #calendarView.cal-style-list #calAgenda { display: block; }
+        #calendarView.cal-style-list #garminCalendarContainer, #calendarView.cal-style-list #calDayList { display: none !important; }
+        .cag-day { display: flex; gap: 14px; padding: 10px 14px; cursor: pointer; }
+        .cag-day + .cag-day { box-shadow: 0 -1px 0 rgba(139, 107, 61, 0.25); }
+        .cag-day:hover { background: rgba(139, 107, 61, 0.08); }
+        .cag-date { width: 52px; flex-shrink: 0; text-align: center; line-height: 1.1; }
+        .cag-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; font-weight: 700; }
+        .cag-day.today .cag-num { background: #ff3b30; color: #fff; }
+        .cag-wd { font-size: 12px; color: #6d5d52; margin-top: 2px; }
+        .cag-items { flex: 1; min-width: 0; }
+        .cag-empty { padding: 14px; font-size: 14px; color: #6d5d52; }
+    
+        /* Сегодняшняя дата: число в рамке вместо красной заливки */
+        #garminCalendarContainer .today-cell .garmin-day-num span {
+            background: transparent; color: #d92b20; font-weight: 700;
+            border: 2px solid #ff3b30 !important; border-radius: 10px;
+        }
+        #calAgenda .cag-day.today .cag-num {
+            background: transparent; color: #d92b20;
+            border: 2px solid #ff3b30 !important; border-radius: 10px;
+        }
     </style>
 </head>
 
@@ -857,6 +953,14 @@
                                     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
                                 </button>
                                 <div id="calSettingsMenu" class="cal-settings-menu">
+                                <div class="cal-settings-title">Вид календаря</div>
+                                <div class="cal-style-opts" id="calStyleOpts">
+                                    <button type="button" data-style="compact" onclick="setCalStyle('compact')">Компактно</button>
+                                    <button type="button" data-style="stack" onclick="setCalStyle('stack')">Стопка</button>
+                                    <button type="button" data-style="details" onclick="setCalStyle('details')">Детали</button>
+                                    <div class="cal-style-sep"></div>
+                                    <button type="button" data-style="list" onclick="setCalStyle('list')">Список</button>
+                                </div>
                                 <div class="cal-settings-title">Настройки календаря</div>
                                 <select id="calStyleSelect" class="sin-select" onchange="changeCalStyle()" style="font-size:13px; padding:5px 10px;">
                                     <option value="new_julian" selected>Новоюлианский</option>
@@ -1521,7 +1625,7 @@
             document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
            
             const titleEl = document.getElementById('gcPageTitle');
-            if (titleEl) titleEl.innerHTML = node.icon + ' ' + node.label;
+            if (titleEl) titleEl.innerHTML = calDot(({ home: '#007aff', calendar: '#ff3b30', notebook: '#ff9500', sins: '#af52de', habits: '#ff2d55', relatives: '#34c759', tithe: '#ffcc00', prayers: '#5856d6' })[node.id] || '#8e8e93', true) + node.label;
 
             if (node.id === 'home') {
                 document.getElementById('homeView').classList.add('active');
@@ -1782,6 +1886,28 @@
             return fmtISO(d);
         }
 
+        // ===== Календарь: цветные точки вместо значков =====
+        function calDot(color, inline) {
+            return '<span class="cal-dot' + (inline ? ' cal-dot-inline' : '') + '" style="background:' + color + '"></span>';
+        }
+        // Убирает эмодзи из текста события (остаются слова)
+        function stripIcons(t) {
+            return String(t == null ? '' : t).replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, '').replace(/\s{2,}/g, ' ').trim();
+        }
+        // Цвет точки по типу события (как в основном календаре)
+        function evDotColor(ev) {
+            const t = ev.text || '';
+            if (ev.isConfession) return '#32ade6';
+            if (ev.isTimeSlot) {
+                if (/Храм|Литург|Служб|Молитв|правило|🙏|⛪/.test(t)) return '#af52de';
+                if (/Помощь|Благотвор/.test(t)) return '#34c759';
+                return '#007aff';
+            }
+            if (t.includes('🎯')) return '#ffcc00';
+            if (t.includes('🎂')) return '#ff2d55';
+            return '#8e8e93';
+        }
+
         // Подпись значка: «К исповеди (3): грех; грех; грех»
         function confessionTip(sinsArr) {
             return 'К исповеди (' + sinsArr.length + '): ' + sinsArr.map(s => escHtml(s.title)).join('; ');
@@ -1942,7 +2068,7 @@
             const hdrToday = document.getElementById('calHeaderTodayDate');
             if (hdrToday) {
                 const tNow = new Date();
-                hdrToday.textContent = tNow.getDate() + ' ' + mGen[tNow.getMonth()];
+                hdrToday.textContent = String(tNow.getDate());
             }
 
             if (calViewMode === 'year') {
@@ -2082,10 +2208,16 @@
                             feastBadge.className = 'garmin-circle-badge';
                             feastBadge.style.borderColor = '#dc2626';
                             feastBadge.innerHTML =
-                                '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:22px;height:22px;object-fit:contain;">' +
+                                calDot(feast.great ? '#ff3b30' : '#ff9500') +
                                 '<div class="garmin-circle-tooltip">' + feast.m + '</div>';
                             circlesWrap.appendChild(feastBadge);
                         });
+                    }
+                    if (isFastDay) {
+                        const fastBadge = document.createElement('div');
+                        fastBadge.className = 'garmin-circle-badge';
+                        fastBadge.innerHTML = calDot('#5856d6') + '<div class="garmin-circle-tooltip">' + orthoInfo.fast + '</div>';
+                        circlesWrap.appendChild(fastBadge);
                     }
                     const nowObj = new Date();
                     const todayStart = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
@@ -2096,9 +2228,9 @@
                     if (cellStart < todayStart) cell.classList.add('past-day');
 
                     dayEvents.forEach(ev => {
-                        let icon = '📌';
+                        let icon = calDot('#8e8e93');
                         const badge = document.createElement('div');
-                        let cleanTip = ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, '');
+                        let cleanTip = stripIcons(ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, ''));
 
                         // Проверяем, прошло ли время этого события в сегодняшнем дне
                         let isPastEvent = false;
@@ -2113,19 +2245,19 @@
 
                         if (ev.isTimeSlot) {
                             if (ev.text.includes('Храм') || ev.text.includes('Литургия') || ev.text.includes('Служба') || ev.text.includes('⛪') || ev.text.includes('Молитв') || ev.text.includes('правило') || ev.text.includes('🙏')) {
-                                icon = '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:22px;height:22px;object-fit:contain;">';
+                                icon = calDot('#af52de');
                             } else if (ev.text.includes('Помощь') || ev.text.includes('Благотвор')) {
-                                icon = '🤝';
+                                icon = calDot('#34c759');
                             } else {
-                                icon = '💼';
+                                icon = calDot('#007aff');
                             }
                         } else if (ev.text.includes('🎯')) {
-                            icon = '🎯';
+                            icon = calDot('#ffcc00');
                         } else if (ev.text.includes('🎂')) {
-                            icon = '🎂';
+                            icon = calDot('#ff2d55');
                         }
 
-                        if (ev.isConfession) icon = '⚖️';
+                        if (ev.isConfession) icon = calDot('#32ade6');
                         badge.className = 'garmin-circle-badge' + (isPastEvent ? ' past-badge' : '');
                         if (isPastEvent) cleanTip += ' (прошедшее)';
                         badge.innerHTML = icon + '<div class="garmin-circle-tooltip">' + (ev.isConfession ? confessionTip(ev.confessionSins) : cleanTip) + '</div>';
@@ -2136,7 +2268,7 @@
                             const cBadge = document.createElement('div');
                             cBadge.className = 'garmin-circle-badge';
                             cBadge.style.borderColor = '#2563eb';
-                            cBadge.innerHTML = '⚖️<div class="garmin-circle-tooltip">' + confessionTip(ev.confessionSins) + '</div>';
+                            cBadge.innerHTML = calDot('#32ade6') + '<div class="garmin-circle-tooltip">' + confessionTip(ev.confessionSins) + '</div>';
                             circlesWrap.appendChild(cBadge);
                         }
                     });
@@ -2158,12 +2290,12 @@
                         pop.onclick = e => e.stopPropagation();
                         pop.innerHTML =
                             '<div class="garmin-popup-header"><span>Добавить</span><span style="cursor:pointer;font-size:16px;" onclick="popupDateISO=null;render();">×</span></div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'goal\')">🎯 Цель</div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'temple\')">⛪ Храм / Молитва</div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'work\')">💼 Занятие / Работа</div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'note\')">📝 Примечание</div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'bday\')">🎂 День рождения</div>' +
-                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'health\')">❤️ Самочувствие / Вес</div>';
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'goal\')"><span class="cal-dot" style="background:#ffcc00"></span> Цель</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'temple\')"><span class="cal-dot" style="background:#af52de"></span> Храм / Молитва</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'work\')"><span class="cal-dot" style="background:#007aff"></span> Занятие / Работа</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'note\')"><span class="cal-dot" style="background:#8e8e93"></span> Примечание</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'bday\')"><span class="cal-dot" style="background:#ff2d55"></span> День рождения</div>' +
+                            '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'health\')"><span class="cal-dot" style="background:#64d2ff"></span> Самочувствие / Вес</div>';
                         cell.appendChild(pop);
                     }
 
@@ -2213,7 +2345,7 @@
 
             if (elDate) elDate.textContent = d.getDate() + ' ' + mGen[d.getMonth()] + ' ' + d.getFullYear() + ' г.';
             if (elWeek) elWeek.textContent = wFull[d.getDay()] + ' (ст. ст.: ' + old.getDate() + ' ' + mGen[old.getMonth()] + ')';
-            if (elFeast) elFeast.innerHTML = o.ev.length ? o.ev.map(e => '<div style="margin-bottom:3px;">• ' + e.m + '</div>').join('') : 'Обычный день без великих праздников.';
+            if (elFeast) elFeast.innerHTML = o.ev.length ? o.ev.map(e => '<div style="margin-bottom:3px;">' + calDot(e.great ? '#ff3b30' : '#ff9500', true) + e.m + '</div>').join('') : 'Обычный день без великих праздников.';
             if (elFast) elFast.textContent = o.fast;
 
             if (!nc) return;
@@ -2223,7 +2355,7 @@
             notes.forEach(n => {
                 const isDone = (n.doneDates || []).includes(ds), row = document.createElement('div');
                 row.className = 'sin-row' + (isDone ? ' done' : '');
-                row.innerHTML = '<div>' + n.text + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span>' + (n.confessionSins ? '<div style="font-size:12px; color:#1e40af; margin-top:2px;">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div>';
+                row.innerHTML = '<div>' + calDot(evDotColor(n), true) + stripIcons(n.text) + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span>' + (n.confessionSins ? '<div style="font-size:12px; color:#1e40af; margin-top:2px;">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div>';
                 const acts = document.createElement('div'); acts.className = 'sin-actions';
                 const b1 = document.createElement('button'); b1.className = 'btn'; b1.style.padding = '4px 8px'; b1.textContent = isDone ? '↩' : '✓'; b1.onclick = () => toggleNoteDone(n.id, ds);
                 const b2 = document.createElement('button'); b2.className = 'btn'; b2.style.padding = '4px 8px'; b2.textContent = '✕'; b2.onclick = () => deleteNote(n.id);
@@ -3680,6 +3812,153 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             };
 
             renderMySinsPanel();
+        })();
+    </script>
+<script>
+        // ===== Календарь: список дел выбранного дня под сеткой (как в календаре iPhone) =====
+        (function () {
+            const cont = document.getElementById('garminCalendarContainer');
+            if (!cont) return;
+            const list = document.createElement('div');
+            list.id = 'calDayList';
+            cont.parentNode.insertBefore(list, cont.nextSibling);
+
+            window.renderCalDayList = function () {
+                if (calViewMode === 'year') { list.style.display = 'none'; return; }
+                list.style.display = 'block';
+                const d = selectedDate, o = getOrtho(d), ds = fmtISO(d);
+                const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
+                const filterEl = document.getElementById('calCatFilter');
+                const filterVal = filterEl ? filterEl.value : 'all';
+                let notes = getNotesForDate(d);
+                if (filterVal === 'prayer') notes = notes.filter(e => e.isSoul);
+                if (filterVal === 'work') notes = notes.filter(e => !e.isSoul);
+
+                let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + '</div>' +
+                    '<div class="cdl-old">' + old.getDate() + ' ' + mGen[old.getMonth()] + ' (ст. ст.)</div></div>' +
+                    '<button type="button" class="cdl-add" onclick="openCalDayModal()">+ Добавить</button></div>';
+                let any = false;
+                (o.ev || []).forEach(function (e) {
+                    any = true;
+                    html += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
+                });
+                if (o.fast && o.fast !== 'Поста нет') {
+                    any = true;
+                    html += '<div class="cdl-row">' + calDot('#5856d6') + '<div>' + o.fast + '</div></div>';
+                }
+                notes.forEach(function (n) {
+                    any = true;
+                    const isDone = (n.doneDates || []).includes(ds);
+                    html += '<div class="cdl-row" style="' + (isDone ? 'opacity:0.55; text-decoration:line-through;' : '') + '">' + calDot(evDotColor(n)) +
+                        '<div>' + stripIcons(n.text) + (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
+                });
+                if (!any) html += '<div class="cdl-empty">В этот день событий нет.</div>';
+                list.innerHTML = html;
+            };
+
+            // перерисовываем список после каждой перерисовки календаря
+            const origRender = render;
+            render = function () {
+                const r = origRender.apply(this, arguments);
+                try { renderCalDayList(); } catch (e) { }
+                return r;
+            };
+            renderCalDayList();
+        })();
+    </script>
+<script>
+        // ===== Вид календаря: Компактно / Стопка / Детали / Список =====
+        (function () {
+            const KEY = 'lifehub_cal_style';
+            const view = document.getElementById('calendarView');
+            const cont = document.getElementById('garminCalendarContainer');
+            if (!view || !cont) return;
+            const STYLES = ['compact', 'stack', 'details', 'list'];
+            let style = 'compact';
+            try { const v = localStorage.getItem(KEY); if (STYLES.indexOf(v) >= 0) style = v; } catch (e) { }
+
+            const agenda = document.createElement('div');
+            agenda.id = 'calAgenda';
+            const anchor = document.getElementById('calDayList') || cont;
+            anchor.parentNode.insertBefore(agenda, anchor.nextSibling);
+
+            // цвет каждого события передаём плашке/полоске через переменную --dc
+            function decorateBadges() {
+                cont.querySelectorAll('.garmin-circle-badge').forEach(function (b) {
+                    const dot = b.querySelector('.cal-dot');
+                    if (dot) b.style.setProperty('--dc', dot.style.background);
+                });
+            }
+
+            window.renderCalAgenda = function () {
+                if (style !== 'list') { agenda.innerHTML = ''; return; }
+                if (calViewMode === 'year') { agenda.innerHTML = '<div class="cag-empty">В годовом виде список недоступен: выберите «Месяц» или «Неделя».</div>'; return; }
+                const filterEl = document.getElementById('calCatFilter');
+                const filterVal = filterEl ? filterEl.value : 'all';
+                let from, to;
+                if (calViewMode === 'week') {
+                    from = addD(strip(selectedDate), -((selectedDate.getDay() + 6) % 7)); to = addD(from, 6);
+                } else {
+                    from = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+                    to = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 0);
+                }
+                const todayISO = fmtISO(new Date());
+                const wd = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+                let html = '';
+                for (let d = new Date(from); d <= to; d = addD(d, 1)) {
+                    const o = getOrtho(d), ds = fmtISO(d);
+                    let notes = getNotesForDate(d);
+                    if (filterVal === 'prayer') notes = notes.filter(function (e) { return e.isSoul; });
+                    if (filterVal === 'work') notes = notes.filter(function (e) { return !e.isSoul; });
+                    let items = '';
+                    (o.ev || []).forEach(function (e) {
+                        items += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
+                    });
+                    if (o.fast && o.fast !== 'Поста нет') items += '<div class="cdl-row">' + calDot('#5856d6') + '<div>' + o.fast + '</div></div>';
+                    notes.forEach(function (n) {
+                        items += '<div class="cdl-row">' + calDot(evDotColor(n)) + '<div>' + stripIcons(n.text) +
+                            (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
+                    });
+                    if (!items) continue;
+                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + '" data-iso="' + ds + '">' +
+                        '<div class="cag-date"><div class="cag-num">' + d.getDate() + '</div><div class="cag-wd">' + wd[d.getDay()] + '</div></div>' +
+                        '<div class="cag-items">' + items + '</div></div>';
+                }
+                agenda.innerHTML = html || '<div class="cag-empty">В этом периоде событий нет.</div>';
+            };
+            agenda.addEventListener('click', function (e) {
+                const row = e.target.closest('.cag-day');
+                if (!row) return;
+                selectedDate = new Date(row.getAttribute('data-iso') + 'T00:00:00');
+                try { openCalDayModal(); } catch (err) { }
+            });
+
+            function apply(st) {
+                style = st;
+                STYLES.forEach(function (x) { view.classList.toggle('cal-style-' + x, x === st); });
+                document.querySelectorAll('#calStyleOpts button').forEach(function (b) {
+                    b.classList.toggle('active', b.getAttribute('data-style') === st);
+                });
+                decorateBadges();
+                renderCalAgenda();
+            }
+            window.setCalStyle = function (st) {
+                if (STYLES.indexOf(st) < 0) return;
+                try { localStorage.setItem(KEY, st); } catch (e) { }
+                apply(st);
+                const m = document.getElementById('calSettingsMenu');
+                if (m) m.classList.remove('open');
+                const b = document.getElementById('calSettingsBtn');
+                if (b) b.setAttribute('aria-expanded', 'false');
+            };
+
+            const origRender = render;
+            render = function () {
+                const r = origRender.apply(this, arguments);
+                try { decorateBadges(); renderCalAgenda(); } catch (e) { }
+                return r;
+            };
+            apply(style);
         })();
     </script>
 <!-- Всплывающее окно добавления и просмотра заметок при клике на день календаря -->
