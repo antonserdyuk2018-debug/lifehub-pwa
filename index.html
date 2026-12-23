@@ -1028,6 +1028,31 @@
     body[data-page] .gc-topbar button * { color: inherit !important; }
     body[data-page] .gc-topbar .garmin-btn-today:not(.garmin-btn-ghost), body[data-page] .gc-topbar .garmin-btn-today:not(.garmin-btn-ghost) * { color: #ffffff !important; }
     .gc-topbar .garmin-btn-today:not(.garmin-btn-ghost) { color: #ffffff !important; }
+
+    /* Постные дни: розоватый фон (сетка месяца/недели и вид «Список») */
+    #garminCalendarContainer .garmin-day-cell.cal-fast-day,
+    #garminCalendarContainer .garmin-day-cell.cal-feast-fast-day { background: #fde3ea !important; }
+    #garminCalendarContainer .garmin-day-cell.other-month.cal-fast-day,
+    #garminCalendarContainer .garmin-day-cell.other-month.cal-feast-fast-day { background: #fef3f6 !important; }
+    #garminCalendarContainer .garmin-day-cell.cal-fast-day:hover,
+    #garminCalendarContainer .garmin-day-cell.cal-feast-fast-day:hover { background: #fbd3de !important; }
+    #calAgenda .cag-day.fast { background: #fde3ea; }
+    #calAgenda .cag-day.fast:hover { background: #fbd3de; }
+    /* Что можно есть в постный день */
+    .fast-food { display: block; font-size: 12px; line-height: 1.2; color: #8f1d45; text-align: center; }
+    .fast-food .f-short { display: none; }
+    #garminCalendarContainer .other-month .fast-food { opacity: 0.6; }
+    #calAgenda .cag-date { width: 84px; }
+    #calAgenda .fast-food { margin-top: 3px; }
+    .cdl-fast { font-weight: 400; color: #8f1d45; }
+    .cdl-food { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: #8f1d45; }
+    .cdv-title .cdl-food { margin: 4px 0 0; font-weight: 400; }
+    .fast-hint { font-size: 12px; line-height: 1.35; color: #5f6368; max-width: 240px; }
+    @media (max-width: 768px) {
+        #garminCalendarContainer .fast-food { font-size: 10px; }
+        #garminCalendarContainer .fast-food .f-full { display: none; }
+        #garminCalendarContainer .fast-food .f-short { display: inline; }
+    }
 </style>
 </head>
 
@@ -1134,6 +1159,12 @@
                                     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
                                 </button>
                                 <div id="calSettingsMenu" class="cal-settings-menu">
+                                <div class="cal-settings-title">Степень поста</div>
+                                <select id="fastLevelSelect" class="sin-select" onchange="setFastLevel(this.value)" aria-label="Степень поста" style="font-size:13px; padding:5px 10px;">
+                                    <option value="lay">Пост для мирян</option>
+                                    <option value="monk">Монашеский пост</option>
+                                </select>
+                                <div class="fast-hint">Меру поста согласуйте с духовником. Больным, беременным, кормящим и детям пост смягчают.</div>
                                 <div class="cal-settings-title">Вид календаря</div>
                                 <div class="cal-style-opts" id="calStyleOpts">
                                     <button type="button" data-style="compact" onclick="setCalStyle('compact')">Компактно</button>
@@ -1147,6 +1178,7 @@
                                     <option value="new_julian" selected>Новоюлианский</option>
                                     <option value="julian">Юлианский (ст. ст.)</option>
                                 </select>
+                                <div class="cal-settings-title">События</div>
                                 <select id="calCatFilter" class="sin-select" onchange="render()" style="font-size:13px; padding:5px 10px;">
                                     <option value="all">Все события</option>
                                     <option value="prayer">Храм и молитва</option>
@@ -1888,7 +1920,13 @@
             return strip(j);
         }
 
+        // Раньше вид календаря (Компактно/Стопка/...) хранился под тем же ключом, что и церковный стиль, и сбивал даты постов
         let calCalendarStyle = localStorage.getItem('lifehub_cal_style') || 'new_julian';
+        if (calCalendarStyle !== 'new_julian' && calCalendarStyle !== 'julian') {
+            if (!localStorage.getItem('lifehub_cal_view_style')) localStorage.setItem('lifehub_cal_view_style', calCalendarStyle);
+            calCalendarStyle = 'new_julian';
+            localStorage.setItem('lifehub_cal_style', calCalendarStyle);
+        }
 
         function changeCalStyle() {
             const sel = document.getElementById('calStyleSelect');
@@ -1985,6 +2023,9 @@
             const isSvyatki = (m === 12 && day >= 25) || (m === 1 && day <= 4);
             const isBrightWeek = (diffDays >= 0 && diffDays <= 6);
             const isTrinityWeek = (diffDays >= 49 && diffDays <= 55);
+            const isPublicanWeek = (diffDays >= -70 && diffDays <= -64); // седмица после Недели о мытаре и фарисее
+            const isCheeseWeek = (diffDays >= -55 && diffDays <= -49);   // Масленица
+            const isTheophany = (mmdd === '01-06');                      // Крещение: поста нет даже в среду и пятницу
 
             // Апостольский (Петров) пост: с понедельника после Недели всех святых (Пасха + 57 дней) до 28 июня (новоюл.)
             const peterStart = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 57);
@@ -2000,12 +2041,86 @@
                 fast = 'Успенский пост';
             } else if ((m === 11 && day >= 15) || (m === 12 && day <= 24)) {
                 fast = 'Рождественский пост';
-            } else if (!isSvyatki && !isBrightWeek && !isTrinityWeek && (dow === 3 || dow === 5)) {
+            } else if (!isSvyatki && !isBrightWeek && !isTrinityWeek && !isPublicanWeek && !isCheeseWeek && !isTheophany && (dow === 3 || dow === 5)) {
                 fast = 'Однодневный пост (среда/пятница)';
             }
 
-            return { ev, fast };
+            return { ev, fast, mmdd, diffDays };
         }
+
+        // ===== Степень поста: что можно есть в конкретный день =====
+        // Монашеский — по Типикону; для мирян — распространённая смягчённая практика (единого устава для мирян нет)
+        let fastLevel = localStorage.getItem('lifehub_fast_level') === 'monk' ? 'monk' : 'lay';
+        const FOODS = {
+            none: ['Без пищи', 'без еды', 'полное воздержание от пищи'],
+            dry: ['Сухоядение', 'сухояд.', 'сухоядение: хлеб, сырые овощи и фрукты, орехи, мёд; без варки и масла'],
+            plain: ['Без масла', 'без масла', 'горячая постная пища без масла: каши, овощи, супы'],
+            oil: ['С маслом', 'с маслом', 'горячая постная пища с растительным маслом'],
+            roe: ['Икра', 'икра', 'рыбная икра, горячая постная пища с растительным маслом'],
+            fish: ['Рыба', 'рыба', 'рыба, горячая постная пища с растительным маслом']
+        };
+        const FISH_FEASTS = ['02-02', '03-25', '05-08', '06-24', '06-29', '08-06', '08-15', '09-08', '09-26', '10-01', '11-21', '12-06'];
+
+        // Возвращает null, если поста нет, иначе { name, code, label, short, text }
+        function getFastInfo(d) {
+            const o = getOrtho(d);
+            if (!o.fast || o.fast === 'Поста нет') return null;
+            const monk = fastLevel === 'monk', dow = d.getDay(), k = o.mmdd, df = o.diffDays;
+            const weekend = dow === 0 || dow === 6, wedFri = dow === 3 || dow === 5, monWedFri = dow === 1 || wedFri;
+            let name = o.fast, code, note = '';
+            if (k === '12-24') {
+                name = 'Рождественский пост, сочельник'; code = monk ? 'oil' : 'dry';
+                note = monk ? 'после вечерни; до неё пищу не вкушают' : 'сочиво; по обычаю не едят до первой звезды';
+            } else if (k === '01-05') {
+                name = 'Крещенский сочельник'; code = 'oil'; note = 'после службы; до неё пищу не вкушают';
+            } else if (k === '08-29') { name = 'пост в день Усекновения главы Иоанна Предтечи'; code = 'oil';
+            } else if (k === '09-14') { name = 'пост в день Воздвижения Креста'; code = 'oil';
+            } else if (o.fast === 'Великий пост') {
+                if (df >= -6) name = 'Великий пост, Страстная седмица';
+                if (df === -2) { code = monk ? 'none' : 'dry'; if (!monk) note = 'после выноса Плащаницы'; }
+                else if (df === -7) code = 'fish';
+                else if (df === -8) code = 'roe';
+                else if (k === '03-25' && df < -7) code = 'fish';
+                else if (!monk) code = 'oil';
+                else if (k === '03-25' && df <= -3) code = 'oil';
+                else if (df <= -47) code = 'none';
+                else if (df <= -44) code = 'dry';
+                else if (df === -3) code = 'oil';
+                else if (df >= -6) code = 'dry';
+                else code = weekend ? 'oil' : (monWedFri ? 'dry' : 'plain');
+            } else if (o.fast === 'Успенский пост') {
+                if (k === '08-06') code = 'fish';
+                else if (!monk || weekend) code = 'oil';
+                else code = monWedFri ? 'dry' : 'plain';
+            } else if (o.fast === 'Рождественский пост' || o.fast === 'Петров пост') {
+                const lastDays = o.fast === 'Рождественский пост' && k >= '12-20';
+                if (FISH_FEASTS.includes(k)) code = 'fish';
+                else if (lastDays) code = (!monk || weekend) ? 'oil' : (monWedFri ? 'dry' : 'plain');
+                else if (weekend) code = 'fish';
+                else if (monk) code = monWedFri ? 'dry' : 'oil';
+                else code = wedFri ? 'oil' : 'fish';
+            } else { // среда и пятница в течение года
+                name = 'однодневный пост';
+                if (FISH_FEASTS.includes(k) || df === 24 || df === 38) code = 'fish';
+                else if (df >= 7 && df <= 48) code = monk ? 'oil' : 'fish';
+                else code = monk ? 'dry' : 'oil';
+            }
+            const f = FOODS[code];
+            return { name, code, label: f[0], short: f[1], text: f[2] + (note ? ' (' + note + ')' : '') };
+        }
+        function fastFoodTag(fi) {
+            return '<span class="fast-food" title="' + fi.name + ': ' + fi.text + '"><span class="f-full">' + fi.label + '</span><span class="f-short">' + fi.short + '</span></span>';
+        }
+        function fastFoodLine(fi) {
+            return '<div class="cdl-food"><b>' + (fastLevel === 'monk' ? 'Монашеский пост' : 'Для мирян') + ':</b> ' + fi.text + '</div>';
+        }
+        function setFastLevel(v) {
+            fastLevel = v === 'monk' ? 'monk' : 'lay';
+            localStorage.setItem('lifehub_fast_level', fastLevel);
+            window.render();
+            window.renderDetails();
+        }
+        document.getElementById('fastLevelSelect').value = fastLevel;
 
         let calNotes = JSON.parse(localStorage.getItem('lifehub_cal_notes') || '[]');
         // Расписание футбольных тренировок (еженедельно, до конца 2027 г.) — добавляется один раз
@@ -2413,12 +2528,7 @@
                             circlesWrap.appendChild(feastBadge);
                         });
                     }
-                    if (isFastDay) {
-                        const fastBadge = document.createElement('div');
-                        fastBadge.className = 'garmin-circle-badge';
-                        fastBadge.innerHTML = calDot('#5856d6') + '<div class="garmin-circle-tooltip">' + orthoInfo.fast + '</div>';
-                        circlesWrap.appendChild(fastBadge);
-                    }
+                    if (isFastDay) cell.insertAdjacentHTML('beforeend', fastFoodTag(getFastInfo(cellDate)));
                     const nowObj = new Date();
                     const todayStart = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
                     const cellStart = new Date(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
@@ -2546,7 +2656,8 @@
             if (elDate) elDate.textContent = d.getDate() + ' ' + mGen[d.getMonth()] + ' ' + d.getFullYear() + ' г.';
             if (elWeek) elWeek.textContent = wFull[d.getDay()] + ' (ст. ст.: ' + old.getDate() + ' ' + mGen[old.getMonth()] + ')';
             if (elFeast) elFeast.innerHTML = o.ev.length ? o.ev.map(e => '<div style="margin-bottom:3px;">' + calDot(e.great ? '#ff3b30' : '#ff9500', true) + e.m + '</div>').join('') : 'Обычный день без великих праздников.';
-            if (elFast) elFast.textContent = o.fast;
+            const fi = getFastInfo(d);
+            if (elFast) elFast.textContent = fi ? fi.name + ': ' + fi.text : o.fast;
 
             if (!nc) return;
             const ds = fmtISO(d), notes = getNotesForDate(d);
@@ -4074,7 +4185,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             window.renderCalDayList = function () {
                 if (calViewMode === 'year') { list.style.display = 'none'; return; }
                 list.style.display = 'block';
-                const d = selectedDate, o = getOrtho(d), ds = fmtISO(d);
+                const d = selectedDate, o = getOrtho(d), ds = fmtISO(d), fi = getFastInfo(d);
                 const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
                 const filterEl = document.getElementById('calCatFilter');
                 const filterVal = filterEl ? filterEl.value : 'all';
@@ -4082,18 +4193,15 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (filterVal === 'prayer') notes = notes.filter(e => e.isSoul);
                 if (filterVal === 'work') notes = notes.filter(e => !e.isSoul);
 
-                let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + '</div>' +
+                let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '</div>' +
                     '<div class="cdl-old">' + old.getDate() + ' ' + mGen[old.getMonth()] + ' (ст. ст.)</div></div>' +
                     '<button type="button" class="cdl-add" onclick="openCalDayModal()">+ Добавить</button></div>';
+                if (fi) html += fastFoodLine(fi);
                 let any = false;
                 (o.ev || []).forEach(function (e) {
                     any = true;
                     html += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
                 });
-                if (o.fast && o.fast !== 'Поста нет') {
-                    any = true;
-                    html += '<div class="cdl-row">' + calDot('#5856d6') + '<div>' + o.fast + '</div></div>';
-                }
                 notes.forEach(function (n) {
                     any = true;
                     const isDone = (n.doneDates || []).includes(ds);
@@ -4117,7 +4225,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
 <script>
         // ===== Вид календаря: Компактно / Стопка / Детали / Список =====
         (function () {
-            const KEY = 'lifehub_cal_style';
+            const KEY = 'lifehub_cal_view_style';
             const view = document.getElementById('calendarView');
             const cont = document.getElementById('garminCalendarContainer');
             if (!view || !cont) return;
@@ -4162,14 +4270,14 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     (o.ev || []).forEach(function (e) {
                         items += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
                     });
-                    if (o.fast && o.fast !== 'Поста нет') items += '<div class="cdl-row">' + calDot('#5856d6') + '<div>' + o.fast + '</div></div>';
+                    const fi = getFastInfo(d);
                     notes.forEach(function (n) {
                         items += '<div class="cdl-row">' + calDot(evDotColor(n)) + '<div>' + stripIcons(n.text) +
                             (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
                     });
-                    if (!items) continue;
-                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + '" data-iso="' + ds + '">' +
-                        '<div class="cag-date"><div class="cag-num">' + d.getDate() + '</div><div class="cag-wd">' + wd[d.getDay()] + '</div></div>' +
+                    if (!items && !fi) continue;
+                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + (fi ? ' fast' : '') + '" data-iso="' + ds + '">' +
+                        '<div class="cag-date"><div class="cag-num">' + d.getDate() + '</div><div class="cag-wd">' + wd[d.getDay()] + '</div>' + (fi ? fastFoodTag(fi) : '') + '</div>' +
                         '<div class="cag-items">' + items + '</div></div>';
                 }
                 agenda.innerHTML = html || '<div class="cag-empty">В этом периоде событий нет.</div>';
@@ -4882,7 +4990,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
     function dayData(d) {
         const ds = fmtISO(d), o = getOrtho(d), allday = [], timed = [];
         (o.ev || []).forEach(e => allday.push({ color: e.great ? '#ff3b30' : '#ff9500', text: e.m }));
-        if (o.fast && o.fast !== 'Поста нет') allday.push({ color: '#5856d6', text: o.fast });
         let notes = [];
         try { notes = getNotesForDate(d); } catch (e) { }
         notes.forEach(n => {
@@ -4939,7 +5046,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         }
         $('cdvStrip').innerHTML = st;
         const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
-        $('cdvTitle').innerHTML = wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + '<small>ст. ст. ' + old.getDate() + ' ' + mGen[old.getMonth()] + '</small>';
+        const fi = getFastInfo(d);
+        $('cdvTitle').innerHTML = wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '<small>ст. ст. ' + old.getDate() + ' ' + mGen[old.getMonth()] + '</small>' + (fi ? fastFoodLine(fi) : '');
         const body = $('cdvBody'); let html = '', focus = null;
         if (mode === 'day') {
             const data = dayData(d);
