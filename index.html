@@ -1033,12 +1033,6 @@
     #homePrayerDesc { margin-top: 4px; font-size: 14px; line-height: 1.4; }
     #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: 15px; font-weight: 700; }
     #homeTodayDateTitle { margin: 0 0 16px; font-size: 22px; text-align: left; }
-    #prayerRemindBtn { margin-top: 14px; }
-    #prayerRemindPanel { margin-top: 14px; font-size: 15px; line-height: 1.4; }
-    #prayerRemindPanel label { display: flex; align-items: center; gap: 8px; padding: 6px 0; cursor: pointer; }
-    #prayerRemindPanel input { width: 18px; height: 18px; flex-shrink: 0; }
-    #prayerRemindPanel p { margin: 6px 0 12px; font-size: 13px; }
-    #prayerRemindList { margin: 6px 0 10px; }
     /* Простой блокнот */
     .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1090,19 +1084,9 @@
                         <div id="homePrayerTitle"></div>
                         <div id="homePrayerDesc"></div>
                         <details id="homePrayerDetails">
-                            <summary>Читать молитву</summary>
+                            <summary>Молиться</summary>
                             <div id="homePrayerText"></div>
                         </details>
-                        <button type="button" class="home-add-btn" id="prayerRemindBtn" aria-expanded="false" aria-controls="prayerRemindPanel">🔔 Напоминать на телефон</button>
-                        <div id="prayerRemindPanel" hidden>
-                            <b>О каких молитвах напоминать</b>
-                            <div id="prayerRemindList"></div>
-                            <button type="button" class="home-add-btn" id="prayerToCalendar">Добавить в календарь телефона</button>
-                            <p>Откройте сайт на телефоне, нажмите кнопку и подтвердите добавление. Напоминания будут приходить каждый день, даже если сайт закрыт. Отключить их можно в самом календаре.</p>
-                            <label><input type="checkbox" id="prayerPushOn"> Уведомления от сайта</label>
-                            <p>Приходят, только пока сайт открыт или свёрнут.</p>
-                            <div id="prayerRemindStatus" role="status"></div>
-                        </div>
                     </div>
 
                     <!-- Добавление задачи: текст, дата и кнопка -->
@@ -2173,6 +2157,44 @@
                 localStorage.setItem('lifehub_football_seeded_v1', '1');
             }
         } catch (e) { }
+        // Семь молитв по часам — в календаре на каждый день (добавляются один раз)
+        try {
+            if (!localStorage.getItem('lifehub_prayers_seeded_v1')) {
+                const from = new Date();
+                prayerHours.slice().sort((a, b) => a.t.localeCompare(b.t)).forEach((p, i) => {
+                    if (calNotes.some(n => n.repeat === 'daily' && !n.endDate && String(n.text).startsWith(p.t) && String(n.text).toLowerCase().includes(p.n.toLowerCase()))) return; // уже внесена вручную
+                    calNotes.push({ id: Date.now() + 100 + i, text: p.t + ' • ' + (/молитв/i.test(p.n) ? '' : 'Молитва: ') + p.n, startDate: fmtISO(from), dow: from.getDay(), day: from.getDate(), month: from.getMonth() + 1, repeat: 'daily', doneDates: [], isSoul: true, dotColor: '#af52de', prayerHour: true });
+                });
+                localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes));
+                localStorage.setItem('lifehub_prayers_seeded_v1', '1');
+            }
+        } catch (e) { }
+        // Кнопки ✓ и ✕ у записей в окне дня
+        function noteFromCalendar(id) {
+            const n = calNotes.find(x => x.id === id);
+            if (!n) alert('Эта запись создана в другом разделе. Изменить её можно там.');
+            return n;
+        }
+        function toggleNoteDone(id, ds) {
+            const n = noteFromCalendar(id); if (!n) return;
+            const done = n.doneDates || [];
+            n.doneDates = done.includes(ds) ? done.filter(x => x !== ds) : done.concat(ds);
+            saveCalNotes(); renderHomeToday();
+        }
+        function deleteNote(id) {
+            const n = noteFromCalendar(id); if (!n) return;
+            if (!confirm(n.repeat === 'once' ? 'Удалить запись?' : 'Удалить эту запись во всех днях?')) return;
+            calNotes = calNotes.filter(x => x.id !== id);
+            saveCalNotes(); renderHomeToday();
+        }
+        // В сетке месяца и в виде «Список» молитвы дня собраны в одну запись, чтобы не занимать семь мест
+        function groupPrayers(events) {
+            const pr = events.filter(e => e.prayerHour);
+            if (pr.length < 2) return events;
+            const one = Object.assign({}, pr[0], { text: 'Молитвы по часам: ' + pr.map(e => e.text.slice(0, 5)).join(', ') });
+            return [one].concat(events.filter(e => !e.prayerHour));
+        }
+        const eventTime = e => { const m = String(e.text || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
         const repeatLabels = { once: 'Разово', yearly: 'Каждый год', monthly: 'Каждый месяц', weekly: 'Каждую неделю', mon_sat: 'Пн–Сб (кроме вс)', daily: 'Каждый день' };
         function saveCalNotes() { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); render(); renderDetails(); }
         // ===== Исповедь: выбранные грехи автоматически отмечаются значком на ближайшей воскресной службе =====
@@ -2576,7 +2598,7 @@
 
                     if (cellStart < todayStart) cell.classList.add('past-day');
 
-                    dayEvents.forEach(ev => {
+                    groupPrayers(dayEvents).forEach(ev => {
                         let icon = calDot(ev.dotColor || (ev.remind ? '#a2845e' : '#8e8e93'));
                         const badge = document.createElement('div');
                         let cleanTip = stripIcons(ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, ''));
@@ -4261,7 +4283,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     any = true;
                     html += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
                 });
-                notes.forEach(function (n) {
+                notes.sort((a, b) => eventTime(a) - eventTime(b)).forEach(function (n) {
                     any = true;
                     const isDone = (n.doneDates || []).includes(ds);
                     html += '<div class="cdl-row" style="' + (isDone ? 'opacity:0.55; text-decoration:line-through;' : '') + '">' + calDot(evDotColor(n)) +
@@ -4330,7 +4352,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                         items += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
                     });
                     const fi = getFastInfo(d);
-                    notes.forEach(function (n) {
+                    groupPrayers(notes).forEach(function (n) {
                         items += '<div class="cdl-row">' + calDot(evDotColor(n)) + '<div>' + stripIcons(n.text) +
                             (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
                     });
@@ -5294,90 +5316,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
     setInterval(check, 30000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
     setTimeout(check, 1500);
-})();
-</script>
-<script>
-// ===== Напоминания о молитвах: файл для календаря телефона и уведомления сайта =====
-(function () {
-    const KEY = 'lifehub_prayer_remind_v1', FKEY = 'lifehub_prayer_remind_fired';
-    const $ = id => document.getElementById(id);
-    const read = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
-    const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
-    // по умолчанию все, кроме полуночной
-    const cfg = Object.assign({ on: false, times: prayerHours.map(p => p.t).filter(t => t !== '00:00') }, read(KEY));
-    const chosen = () => prayerHours.filter(p => cfg.times.includes(p.t));
-    const status = t => { $('prayerRemindStatus').textContent = t; };
-    const title = p => /молитв/i.test(p.n) ? p.n : 'Молитва: ' + p.n;
-
-    prayerHours.forEach(p => {
-        const l = document.createElement('label'), c = document.createElement('input');
-        c.type = 'checkbox'; c.checked = cfg.times.includes(p.t);
-        c.onchange = () => { cfg.times = cfg.times.filter(t => t !== p.t).concat(c.checked ? [p.t] : []); write(KEY, cfg); };
-        l.append(c, p.t + ' — ' + p.n); $('prayerRemindList').appendChild(l);
-    });
-    $('prayerRemindBtn').onclick = function () {
-        const panel = $('prayerRemindPanel'); panel.hidden = !panel.hidden;
-        this.setAttribute('aria-expanded', String(!panel.hidden));
-    };
-
-    // строки файла календаря не длиннее 75 байт
-    function fold(line) {
-        const enc = new TextEncoder(); let out = '', n = 0;
-        for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 73) { out += '\r\n '; n = 1; } out += ch; n += b; }
-        return out;
-    }
-    function buildIcs(now) {
-        const esc = t => t.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
-        const stamp = now.toISOString().replace(/[-:]|\.\d+/g, '');
-        const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//LifeHub//Prayers//RU', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
-        chosen().forEach(p => {
-            const q = p.t.split(':').map(Number), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), q[0], q[1]);
-            if (d <= now) d.setDate(d.getDate() + 1);
-            L.push('BEGIN:VEVENT', 'UID:lifehub-prayer-' + p.t.replace(':', '') + '@lifehub', 'DTSTAMP:' + stamp,
-                'DTSTART:' + fmtISO(d).replace(/-/g, '') + 'T' + p.t.replace(':', '') + '00', 'DURATION:PT15M', 'RRULE:FREQ=DAILY',
-                'SUMMARY:' + esc(title(p)), 'DESCRIPTION:' + esc(p.d), 'TRANSP:TRANSPARENT',
-                'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT0M', 'DESCRIPTION:' + esc(title(p)), 'END:VALARM', 'END:VEVENT');
-        });
-        L.push('END:VCALENDAR');
-        return L.map(fold).join('\r\n') + '\r\n';
-    }
-    $('prayerToCalendar').onclick = () => {
-        if (!chosen().length) { status('Отметьте хотя бы одну молитву.'); return; }
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([buildIcs(new Date())], { type: 'text/calendar;charset=utf-8' }));
-        a.download = 'molitvy.ics';
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-        status('Файл molitvy.ics создан. Откройте его на телефоне и подтвердите добавление в календарь.');
-    };
-
-    const allowed = () => 'Notification' in window && Notification.permission === 'granted';
-    const push = $('prayerPushOn');
-    push.checked = cfg.on && allowed();
-    push.onchange = async () => {
-        if (push.checked && !allowed()) {
-            if (!('Notification' in window)) { push.checked = false; status('Этот браузер не поддерживает уведомления. На iPhone сначала добавьте сайт на экран «Домой» и откройте его оттуда.'); return; }
-            try { await Notification.requestPermission(); } catch (e) { }
-            if (!allowed()) { push.checked = false; status('Уведомления не разрешены. Включите их для этого сайта в настройках браузера.'); return; }
-        }
-        cfg.on = push.checked; write(KEY, cfg);
-        status(cfg.on ? 'Уведомления сайта включены.' : 'Уведомления сайта выключены.');
-    };
-    function check() {
-        if (!cfg.on || !allowed()) return;
-        const now = new Date(), mins = now.getHours() * 60 + now.getMinutes(), day = fmtISO(now);
-        chosen().forEach(p => {
-            const q = p.t.split(':'), late = mins - (Number(q[0]) * 60 + Number(q[1])), key = day + ' ' + p.t;
-            if (late < 0 || late > 15) return;
-            const last = read(FKEY) || {};
-            if (last[p.t] === key) return;
-            last[p.t] = key; write(FKEY, last);
-            lhNotify(title(p), p.t + '. ' + p.d, 'prayer-' + p.t);
-        });
-    }
-    setInterval(check, 15000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-    check();
 })();
 </script>
 </body>
