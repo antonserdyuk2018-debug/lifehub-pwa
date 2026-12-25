@@ -1029,15 +1029,30 @@
     .fast-hint { font-size: 12px; line-height: 1.35; color: #5f6368; max-width: 240px; }
     /* Главная: молитва текущего часа */
     #homePrayerBlock { padding: 14px 18px; background: #ffffff; border: 1px solid #dcdcdc !important; border-radius: 8px; }
-    #homePrayerTitle { font-size: 20px; font-weight: 700; }
-    #homePrayerDesc { margin-top: 4px; font-size: 14px; line-height: 1.4; }
-    #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: 15px; font-weight: 700; }
-    #homeTodayDateTitle { margin: 0 0 16px; font-size: 22px; text-align: left; }
-    #confPrepBtn { padding: 10px 18px; font-size: 16px; }
+    #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
+    #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
+    #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
+    #homeTodayDateTitle { margin: 0; white-space: nowrap; font-size: min(calc(22px * var(--home-fs, 1)), 5.8vw); text-align: left; }
+    #confPrepBtn { padding: 10px 18px; font-size: calc(16px * var(--home-fs, 1)); }
     #confPrepPanel { margin-top: 14px; padding: 6px 18px 16px; border: 1px solid #dcdcdc !important; border-radius: 8px; }
-    #confPrepPanel h3 { margin: 18px 0 6px; font-size: 18px; }
-    #confPrepPanel p { margin: 0; white-space: pre-line; font-size: 16px; line-height: 1.6; }
-    #confPrepPanel .conf-note { margin-top: 18px; font-size: 13px; line-height: 1.4; }
+    #confPrepPanel h3 { margin: 18px 0 6px; font-size: calc(18px * var(--home-fs, 1)); }
+    #confPrepPanel p { margin: 0; white-space: pre-line; font-size: calc(16px * var(--home-fs, 1)); line-height: 1.6; }
+    #confPrepPanel .conf-note { margin-top: 18px; font-size: calc(13px * var(--home-fs, 1)); line-height: 1.4; }
+    /* Главная: дата и настройки остаются на виду при чтении */
+    .home-head { position: sticky; top: 56px; z-index: 250; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; margin-bottom: 8px; background: #ffffff; }
+    .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    #fsValue { font-size: 16px; }
+    #bmInfo { font-size: 14px; line-height: 1.35; }
+    /* Закладка в тексте молитв */
+    .bm-line { display: block; margin-bottom: 1em; }
+    .bm-line:last-child { margin-bottom: 0; }
+    .bm-par { scroll-margin-top: 150px; }
+    .bm-par.bm-on { background: #fff0b3; border-radius: 4px; }
+    .bm-par.bm-on::before { content: '🔖 '; }
+    body.bm-picking .bm-par { cursor: pointer; }
+    body.bm-picking .bm-par:hover { background: #e3eefb; }
+    #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: 15px; line-height: 1.35; }
+    #bmHint[hidden] { display: none; }
     /* Простой блокнот */
     .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1045,7 +1060,7 @@
     #noteList .note-card { padding: 14px 0; border-top: 1px solid #dcdcdc !important; }
     .note-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; }
     .note-date { margin-top: 4px; font-size: 13px; color: #5f6368; }
-    #homePrayerText { margin-top: 10px; white-space: pre-line; font-size: 16px; line-height: 1.6; }
+    #homePrayerText { margin-top: 10px; white-space: pre-line; font-size: calc(16px * var(--home-fs, 1)); line-height: 1.6; }
 
     /* Сегодня — зелёная рамка, воскресенья и праздники — красное число */
     #garminCalendarContainer .garmin-day-cell.today-cell { box-shadow: none; }
@@ -1110,7 +1125,27 @@
         <main class="gc-content">
            <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
             <section id="homeView" class="module-view active">
-                <h2 id="homeTodayDateTitle"></h2>
+                <div class="home-head">
+                    <h2 id="homeTodayDateTitle"></h2>
+                    <div class="cal-settings">
+                        <button type="button" id="homeSettingsBtn" class="cal-kebab" title="Настройки" aria-label="Настройки главной" aria-expanded="false" aria-controls="homeSettingsMenu">
+                            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
+                        </button>
+                        <div id="homeSettingsMenu" class="cal-settings-menu">
+                            <div class="cal-settings-title">Размер шрифта</div>
+                            <div class="fs-row">
+                                <button type="button" class="home-add-btn" id="fsMinus" aria-label="Уменьшить шрифт">А−</button>
+                                <span id="fsValue" role="status"></span>
+                                <button type="button" class="home-add-btn" id="fsPlus" aria-label="Увеличить шрифт">А+</button>
+                            </div>
+                            <div class="cal-settings-title">Закладка</div>
+                            <div id="bmInfo"></div>
+                            <button type="button" class="home-add-btn" id="bmSet"></button>
+                            <button type="button" class="home-add-btn" id="bmGo">Перейти к закладке</button>
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" id="bmClear">Снять закладку</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 0; justify-content: flex-start; gap: 16px;">
                     <!-- Молитва текущего часа: одна из семи, сменяется сама -->
                     <div id="homePrayerBlock">
@@ -1822,6 +1857,31 @@
 
         // ===== Молитвы по часам (7 раз в сутки) =====
         const prayerHours = [{"t": "06:00", "i": "🌅", "n": "Утренние молитвы", "d": "Утреня и 1-й час. Начните с общего начала, затем читайте утренние молитвы по молитвослову.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nСимвол веры:\nВерую во единаго Бога Отца, Вседержителя, Творца небу и земли, видимым же всем и невидимым. И во единаго Господа Иисуса Христа, Сына Божия, Единороднаго, Иже от Отца рожденнаго прежде всех век; Света от Света, Бога истинна от Бога истинна, рожденна, несотворенна, единосущна Отцу, Имже вся быша. Нас ради человек и нашего ради спасения сшедшаго с небес и воплотившагося от Духа Свята и Марии Девы и вочеловечшася. Распятаго же за ны при Понтийстем Пилате, и страдавша, и погребенна. И воскресшаго в третий день по Писанием. И возшедшаго на небеса, и седяща одесную Отца. И паки грядущаго со славою судити живым и мертвым, Егоже Царствию не будет конца. И в Духа Святаго, Господа, Животворящаго, Иже от Отца исходящаго, Иже со Отцем и Сыном спокланяема и сславима, глаголавшаго пророки. Во единую Святую, Соборную и Апостольскую Церковь. Исповедую едино крещение во оставление грехов. Чаю воскресения мертвых, и жизни будущаго века. Аминь."}, {"t": "09:00", "i": "🕘", "n": "3-й час", "d": "Воспоминание Сошествия Святого Духа.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 3-го часа:\nГосподи, Иже Пресвятаго Твоего Духа в третий час апостолом Твоим низпославый, того, Благий, не отъими от нас, но обнови нас, молящихся Ти.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "12:00", "i": "🕛", "n": "6-й час", "d": "Воспоминание Распятия Христова.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 6-го часа:\nИже в шестый день и час на Кресте пригвоздивый в рай дерзновенное Адамово прегрешение, и рукописание грех наших раздери, Христе Боже, и спаси нас.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "15:00", "i": "🕒", "n": "9-й час", "d": "Воспоминание крестной смерти Спасителя.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nТропарь 9-го часа:\nИже в девятый час нас ради плотию смерть вкусивый, умертви плотское наше мудрование, Христе Боже, и спаси нас.\n\nГосподи, помилуй. (12 раз)\n\nСлава, и ныне. Честнейшую Херувим и славнейшую без сравнения Серафим, без истления Бога Слова рождшую, сущую Богородицу Тя величаем."}, {"t": "18:00", "i": "🌇", "n": "Вечерние молитвы", "d": "Вечерня. Благодарение за прожитую часть дня.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте вечерние молитвы по молитвослову."}, {"t": "21:00", "i": "🌙", "n": "На сон грядущим", "d": "Повечерие. Молитвы перед сном и прощение обид дня.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте молитвы на сон грядущим по молитвослову."}, {"t": "00:00", "i": "🕯️", "n": "Полунощница", "d": "Ночное бдение: память о Втором Пришествии.", "x": "Благословен Бог наш всегда, ныне и присно и во веки веков. Аминь.\n\nСлава Тебе, Боже наш, слава Тебе.\n\nЦарю Небесный, Утешителю, Душе истины, Иже везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.\n\nСвятый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (трижды)\n\nСлава Отцу и Сыну и Святому Духу, и ныне и присно и во веки веков. Аминь.\n\nПресвятая Троице, помилуй нас; Господи, очисти грехи наша; Владыко, прости беззакония наша; Святый, посети и исцели немощи наша, имене Твоего ради.\n\nГосподи, помилуй. (трижды)\n\nОтче наш, Иже еси на небесех! Да святится имя Твое, да приидет Царствие Твое, да будет воля Твоя, яко на небеси и на земли. Хлеб наш насущный даждь нам днесь; и остави нам долги наша, якоже и мы оставляем должником нашим; и не введи нас во искушение, но избави нас от лукаваго.\n\nДальше читайте последование Полунощницы по Часослову."}];
+        // ===== Закладка: текст молитв делится на места, которые можно отметить =====
+        const BM_KEY = 'lifehub_home_bookmark';
+        function getBookmark() { try { return localStorage.getItem(BM_KEY) || ''; } catch (e) { return ''; } }
+        function paintBookmark() {
+            const cur = getBookmark();
+            document.querySelectorAll('.bm-par').forEach(el => el.classList.toggle('bm-on', el.dataset.bm === cur));
+        }
+        // Абзацы — отдельные места; длинные абзацы (псалом, Символ веры) делятся по предложениям
+        function fillPrayerText(box, text, key) {
+            box.innerHTML = '';
+            let n = 0;
+            text.split('\n\n').forEach(par => {
+                const line = document.createElement('span');
+                line.className = 'bm-line';
+                const parts = par.length > 400 ? (par.match(/[^.!]+[.!]*\s*/g) || [par]) : [par];
+                parts.forEach(t => {
+                    const el = document.createElement('span');
+                    el.className = 'bm-par'; el.dataset.bm = key + '#' + n++; el.textContent = t;
+                    line.appendChild(el);
+                });
+                box.appendChild(line);
+            });
+            paintBookmark();
+        }
+
         // Молитва текущего часа: последняя, время которой уже наступило (действует до начала следующей)
         function currentPrayerIndex(date) {
             const mins = t => { const q = t.split(':'); return Number(q[0]) * 60 + Number(q[1]); };
@@ -1849,7 +1909,7 @@
             const p = prayerHours[i];
             document.getElementById('homePrayerTitle').textContent = p.t + ' — ' + p.n;
             document.getElementById('homePrayerDesc').textContent = p.d;
-            document.getElementById('homePrayerText').textContent = p.x + '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.';
+            fillPrayerText(document.getElementById('homePrayerText'), p.x + '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.', 'h' + p.t);
             document.getElementById('homePrayerDetails').open = false;
         }
         renderHomePrayer();
@@ -1866,18 +1926,86 @@
         ];
         (function () {
             const btn = document.getElementById('confPrepBtn'), panel = document.getElementById('confPrepPanel');
-            confessionPrayers.forEach(p => {
+            confessionPrayers.forEach((p, i) => {
                 const h = document.createElement('h3'), t = document.createElement('p');
-                h.textContent = p.n; t.textContent = p.x; panel.append(h, t);
+                h.textContent = p.n; fillPrayerText(t, p.x, 'c' + i); panel.append(h, t);
             });
             const note = document.createElement('p');
             note.className = 'conf-note';
             note.textContent = 'Это молитвы для домашней подготовки. Правило перед исповедью и Причастием согласуйте со своим священником.';
             panel.appendChild(note);
             btn.onclick = () => { panel.hidden = !panel.hidden; btn.setAttribute('aria-expanded', String(!panel.hidden)); };
+            paintBookmark();
         })();
 
         let prayerSel = -1;
+
+        // ===== Настройки главной: размер шрифта и закладка =====
+        (function () {
+            const $ = id => document.getElementById(id);
+            const FS_KEY = 'lifehub_home_font', MIN = 80, MAX = 200;
+            const put = (k, v) => { try { if (v === '') localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
+            const btn = $('homeSettingsBtn'), menu = $('homeSettingsMenu');
+
+            let fs = 100;
+            try { fs = Number(localStorage.getItem(FS_KEY)) || 100; } catch (e) { }
+            function applyFs(v) {
+                fs = Math.min(MAX, Math.max(MIN, v));
+                $('homeView').style.setProperty('--home-fs', fs / 100);
+                $('fsValue').textContent = fs + '%';
+                $('fsMinus').disabled = fs <= MIN; $('fsPlus').disabled = fs >= MAX;
+            }
+            $('fsMinus').onclick = () => { applyFs(fs - 10); put(FS_KEY, String(fs)); };
+            $('fsPlus').onclick = () => { applyFs(fs + 10); put(FS_KEY, String(fs)); };
+            applyFs(fs);
+
+            function place(key) { // название молитвы, где стоит закладка
+                const id = key.split('#')[0];
+                if (id[0] === 'c') return confessionPrayers[Number(id.slice(1))];
+                return prayerHours.find(p => 'h' + p.t === id);
+            }
+            function refresh() {
+                const key = getBookmark(), p = key && place(key);
+                $('bmInfo').textContent = p ? 'Стоит здесь: ' + p.n : 'Закладки нет.';
+                $('bmSet').textContent = p ? 'Переставить закладку' : 'Поставить закладку';
+                $('bmGo').style.display = $('bmClear').style.display = p ? '' : 'none';
+            }
+            function setOpen(o) { if (o) refresh(); menu.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }
+            btn.onclick = () => setOpen(!menu.classList.contains('open'));
+            document.addEventListener('click', e => { if (!e.target.closest('.home-head .cal-settings')) setOpen(false); });
+
+            // выбор места: нажать на строку в открытой молитве
+            const hint = document.createElement('div');
+            hint.id = 'bmHint'; hint.hidden = true;
+            hint.innerHTML = '<span>Откройте молитву и нажмите на то место, где поставить закладку.</span><button type="button" class="garmin-btn-today garmin-btn-ghost">Отмена</button>';
+            document.body.appendChild(hint);
+            function picking(on) { document.body.classList.toggle('bm-picking', on); hint.hidden = !on; }
+            hint.querySelector('button').onclick = () => picking(false);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') { picking(false); setOpen(false); } });
+            document.addEventListener('click', e => {
+                if (!document.body.classList.contains('bm-picking')) return;
+                const el = e.target.closest('.bm-par');
+                if (!el) return;
+                put(BM_KEY, el.dataset.bm); paintBookmark(); picking(false);
+            });
+            $('bmSet').onclick = () => { setOpen(false); picking(true); };
+            $('bmClear').onclick = () => { put(BM_KEY, ''); paintBookmark(); refresh(); };
+            $('bmGo').onclick = () => {
+                const key = getBookmark(), p = place(key);
+                setOpen(false);
+                if (!p) return;
+                let root = $('homeView');
+                if (key[0] === 'c') { $('confPrepPanel').hidden = false; $('confPrepBtn').setAttribute('aria-expanded', 'true'); }
+                else if (prayerHours[currentPrayerIndex(new Date())] === p) { renderHomePrayer(); $('homePrayerDetails').open = true; }
+                else { // молитва другого часа: на главной её сейчас нет, открываем раздел «Молитвы»
+                    prayerSel = prayerHours.indexOf(p);
+                    openModule(hubNodes.find(n => n.id === 'prayers'));
+                    root = $('prayersView');
+                }
+                const el = root.querySelector('.bm-par.bm-on');
+                if (el) el.scrollIntoView({ block: 'start' });
+            };
+        })();
         function renderPrayers() {
             const btns = document.getElementById('prayerBtns'); if (!btns) return;
             if (prayerSel < 0) { // по умолчанию — ближайший по времени
@@ -1895,7 +2023,10 @@
                 btns.appendChild(b);
             });
             const p = prayerHours[prayerSel];
-            document.getElementById('prayerText').textContent = p.i + ' ' + p.t + ' — ' + p.n + '\n' + p.d + '\n\n' + p.x + '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.';
+            const textBox = document.getElementById('prayerText'), body = document.createElement('div');
+            textBox.textContent = p.i + ' ' + p.t + ' — ' + p.n + '\n' + p.d + '\n\n';
+            textBox.appendChild(body);
+            fillPrayerText(body, p.x + '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.', 'h' + p.t);
         }
 
         // ===== За кого молиться: о здравии / о упокоении =====
