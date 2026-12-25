@@ -1029,6 +1029,13 @@
     .fast-hint { font-size: 12px; line-height: 1.35; color: #5f6368; max-width: 240px; }
     /* Главная: молитва текущего часа */
     #homePrayerBlock { padding: 14px 18px; background: #ffffff; border: 1px solid #dcdcdc !important; border-radius: 8px; }
+    .hp-row { display: flex; align-items: center; gap: 10px; }
+    .hp-head { flex: 1; min-width: 0; text-align: center; }
+    .hp-nav { flex: none; width: 44px; height: 44px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 26px; line-height: 1; cursor: pointer; }
+    .hp-nav:hover { background: #e3e3e3; }
+    #homePrayerNow { display: block; margin: 10px auto 0; }
+    #homePrayerNow[hidden] { display: none; }
+    body.night[data-page="home"] .hp-nav { background: #2a2e35; color: #d9d5cb; }
     #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
     #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
     #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
@@ -1175,8 +1182,15 @@
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 0; justify-content: flex-start; gap: 16px;">
                     <!-- Молитва текущего часа: одна из семи, сменяется сама -->
                     <div id="homePrayerBlock">
-                        <div id="homePrayerTitle"></div>
-                        <div id="homePrayerDesc"></div>
+                        <div class="hp-row">
+                            <button type="button" class="hp-nav" id="homePrayerPrev" aria-label="Предыдущая молитва">‹</button>
+                            <div class="hp-head" aria-live="polite">
+                                <div id="homePrayerTitle"></div>
+                                <div id="homePrayerDesc"></div>
+                            </div>
+                            <button type="button" class="hp-nav" id="homePrayerNext" aria-label="Следующая молитва">›</button>
+                        </div>
+                        <button type="button" class="garmin-btn-today garmin-btn-ghost" id="homePrayerNow" hidden></button>
                         <details id="homePrayerDetails">
                             <summary>Молиться</summary>
                             <div id="homePrayerText"></div>
@@ -1951,17 +1965,31 @@
             const start = m[1].padStart(2, '0') + ':' + m[2];
             return prayerHours.some(p => p.t === start && text.toLowerCase().includes(p.n.toLowerCase()));
         }
-        let homePrayerShown = -1;
+        let homePrayerShown = -1, homePrayerPick = -1; // Pick: выбранная стрелками молитва, -1 — по времени
         function renderHomePrayer() {
-            const i = currentPrayerIndex(new Date());
+            const now = currentPrayerIndex(new Date()), i = homePrayerPick < 0 ? now : homePrayerPick;
+            const back = document.getElementById('homePrayerNow');
+            back.hidden = i === now;
+            back.textContent = 'Сейчас: ' + prayerHours[now].t + ' — ' + prayerHours[now].n;
             if (i === homePrayerShown) return; // та же молитва: не сворачиваем открытый текст
             homePrayerShown = i;
             const p = prayerHours[i];
             document.getElementById('homePrayerTitle').textContent = p.t + ' — ' + p.n;
             document.getElementById('homePrayerDesc').textContent = p.d;
             fillPrayerText(document.getElementById('homePrayerText'), p.x + (p.full ? '' : '\n\nТексты сокращены. Сверяйте с вашим молитвословом или Часословом.'), 'h' + p.t);
-            document.getElementById('homePrayerDetails').open = false;
+            if (homePrayerPick < 0) document.getElementById('homePrayerDetails').open = false;
         }
+        // Показать молитву с номером i; если это молитва текущего часа, дальше снова идём по времени
+        function showHomePrayer(i) {
+            const details = document.getElementById('homePrayerDetails'), wasOpen = details.open, n = prayerHours.length;
+            i = (i + n) % n;
+            homePrayerPick = i === currentPrayerIndex(new Date()) ? -1 : i;
+            renderHomePrayer();
+            details.open = wasOpen; // открытый текст остаётся открытым и при переключении
+        }
+        document.getElementById('homePrayerPrev').onclick = () => showHomePrayer(homePrayerShown - 1);
+        document.getElementById('homePrayerNext').onclick = () => showHomePrayer(homePrayerShown + 1);
+        document.getElementById('homePrayerNow').onclick = () => showHomePrayer(currentPrayerIndex(new Date()));
         renderHomePrayer();
         setInterval(renderHomePrayer, 5000);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) renderHomePrayer(); });
@@ -2051,14 +2079,9 @@
                 const key = getBookmark(), p = place(key);
                 setOpen(false);
                 if (!p) return;
-                let root = $('homeView');
+                const root = $('homeView');
                 if (key[0] === 'p') openPrep(true);
-                else if (prayerHours[currentPrayerIndex(new Date())] === p) { renderHomePrayer(); $('homePrayerDetails').open = true; }
-                else { // молитва другого часа: на главной её сейчас нет, открываем раздел «Молитвы»
-                    prayerSel = prayerHours.indexOf(p);
-                    openModule(hubNodes.find(n => n.id === 'prayers'));
-                    root = $('prayersView');
-                }
+                else { showHomePrayer(prayerHours.indexOf(p)); $('homePrayerDetails').open = true; }
                 const el = root.querySelector('.bm-par.bm-on');
                 if (el) el.scrollIntoView({ block: 'start' });
             };
