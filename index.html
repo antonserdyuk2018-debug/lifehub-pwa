@@ -1043,6 +1043,8 @@
     .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     #fsValue { font-size: 16px; }
     #bmInfo { font-size: 14px; line-height: 1.35; }
+    .theme-btn { flex: 1; padding: 8px 6px; border-radius: 6px; background: #f1f1f1; color: #1a1a1a; font-size: 14px; cursor: pointer; }
+    .theme-btn[aria-pressed="true"] { background: #1565c0; color: #ffffff; font-weight: 700; }
     /* Закладка в тексте молитв */
     .bm-line { display: block; margin-bottom: 1em; }
     .bm-line:last-child { margin-bottom: 0; }
@@ -1053,6 +1055,22 @@
     body.bm-picking .bm-par:hover { background: #e3eefb; }
     #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: 15px; line-height: 1.35; }
     #bmHint[hidden] { display: none; }
+    /* Главная: ночной режим */
+    html:has(> body.night[data-page="home"]) { background: #14161a !important; color-scheme: dark; }
+    body.night[data-page="home"] { background: #14161a !important; color: #d9d5cb; }
+    body.night[data-page="home"] .gc-topbar { background: #14161a !important; border-bottom-color: #33373e !important; }
+    body.night[data-page="home"] .gc-topbar *:not(button):not(select):not(input),
+    body.night[data-page="home"] #homeView *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
+    body.night[data-page="home"] .gc-topbar .garmin-btn-ghost, body.night[data-page="home"] .gc-toggle-btn,
+    body.night[data-page="home"] #homeView .garmin-btn-ghost, body.night[data-page="home"] .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night[data-page="home"] .home-head { background: #14161a; }
+    body.night[data-page="home"] .cal-kebab { color: #d9d5cb; }
+    body.night[data-page="home"] .cal-kebab:hover, body.night[data-page="home"] .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
+    body.night[data-page="home"] #homeSettingsMenu { background: #22262c; }
+    body.night[data-page="home"] #homePrayerBlock, body.night[data-page="home"] #confPrepPanel { background: #1c1f24; border-color: #33373e !important; }
+    body.night[data-page="home"] .bm-par.bm-on { background: #574814; }
+    body.night[data-page="home"].bm-picking .bm-par:hover { background: #263a52; }
+    body.night[data-page="home"] #bmHint { background: #33373e; }
     /* Простой блокнот */
     .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1093,6 +1111,7 @@
 </head>
 
 <body data-page="home">
+    <script>try { if (localStorage.getItem('lifehub_home_theme') === 'night') document.body.classList.add('night'); } catch (e) { }</script>
     <div class="gc-backdrop" id="gcBackdrop" onclick="toggleMobileMenu(false)"></div>
     <!-- ТЁМНЫЙ ЛЕВЫЙ САЙДБАР (GARMIN CONNECT STYLE) -->
     <aside class="gc-sidebar" id="gcSidebar">
@@ -1137,6 +1156,11 @@
                                 <button type="button" class="home-add-btn" id="fsMinus" aria-label="Уменьшить шрифт">А−</button>
                                 <span id="fsValue" role="status"></span>
                                 <button type="button" class="home-add-btn" id="fsPlus" aria-label="Увеличить шрифт">А+</button>
+                            </div>
+                            <div class="cal-settings-title">Режим</div>
+                            <div class="fs-row">
+                                <button type="button" class="theme-btn" id="themeDay">☀️ День</button>
+                                <button type="button" class="theme-btn" id="themeNight">🌙 Ночь</button>
                             </div>
                             <div class="cal-settings-title">Закладка</div>
                             <div id="bmInfo"></div>
@@ -1958,6 +1982,15 @@
             $('fsMinus').onclick = () => { applyFs(fs - 10); put(FS_KEY, String(fs)); };
             $('fsPlus').onclick = () => { applyFs(fs + 10); put(FS_KEY, String(fs)); };
             applyFs(fs);
+
+            function applyTheme(night) {
+                document.body.classList.toggle('night', night);
+                $('themeDay').setAttribute('aria-pressed', String(!night));
+                $('themeNight').setAttribute('aria-pressed', String(night));
+            }
+            $('themeDay').onclick = () => { applyTheme(false); put('lifehub_home_theme', 'day'); };
+            $('themeNight').onclick = () => { applyTheme(true); put('lifehub_home_theme', 'night'); };
+            applyTheme(document.body.classList.contains('night'));
 
             function place(key) { // название молитвы, где стоит закладка
                 const id = key.split('#')[0];
