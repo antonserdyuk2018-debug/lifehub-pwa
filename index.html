@@ -1041,6 +1041,34 @@
     .note-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; }
     .note-date { margin-top: 4px; font-size: 13px; color: #5f6368; }
     #homePrayerText { margin-top: 10px; white-space: pre-line; font-size: 16px; line-height: 1.6; }
+
+    /* Сегодня — зелёная рамка, воскресенья и праздники — красное число */
+    #garminCalendarContainer .garmin-day-cell.today-cell { box-shadow: none; }
+    #garminCalendarContainer .cal-feast-day .garmin-day-num span,
+    #garminCalendarContainer .cal-feast-fast-day .garmin-day-num span { color: #d0021b; font-weight: 700; }
+    #garminCalendarContainer .garmin-day-cell.selected-cell:not(.today-cell) .garmin-day-num span { color: #fff; }
+    #garminCalendarContainer .garmin-day-cell.selected-cell:not(.today-cell).cal-feast-day .garmin-day-num span,
+    #garminCalendarContainer .garmin-day-cell.selected-cell:not(.today-cell).cal-feast-fast-day .garmin-day-num span { background: #d0021b; }
+    #garminCalendarContainer .today-cell .garmin-day-num span, #calAgenda .cag-day.today .cag-num { border: 3px solid #1e8e3e !important; }
+    #garminCalendarContainer .today-cell:not(.cal-feast-day):not(.cal-feast-fast-day) .garmin-day-num span,
+    #calAgenda .cag-day.today .cag-num { color: #1a1a1a; }
+    #calAgenda .cag-day.red .cag-num { color: #d0021b; }
+    #cdvOverlay .cdv-sd.today span, #cdvOverlay .cdv-li.today .cdv-ld b { background: transparent; color: #1c1c1e; border: 3px solid #1e8e3e !important; border-radius: 10px; }
+    #cdvOverlay .cdv-sd.today.sel span { background: #dff3e4; }
+    #cdvOverlay .cdv-dh > div.today { color: #1e8e3e; }
+    #cdvOverlay .cdv-sd.red span, #cdvOverlay .cdv-li.red .cdv-ld b { color: #d0021b; }
+    #cdvOverlay .cdv-sd.red.sel:not(.today) span { background: #d0021b; color: #fff; }
+    /* Экран дня: линии по часам и линия текущего времени */
+    #cdvOverlay .cdv-hr u { border-top: 1px solid #cfcfd4 !important; }
+    #cdvOverlay .cdv-now { border-top: 2px solid #ff3b30 !important; }
+    #cdvOverlay .cdv-col + .cdv-col { border-left: 1px solid #cfcfd4 !important; }
+    #cdvOverlay .cdv-ev { border-left: 4px solid var(--c) !important; }
+    /* Все молитвы дня одним блоком */
+    .cdl-prayers { margin: 6px 0; padding: 10px 14px; border-radius: 8px; background: #f6eefb; }
+    .cdl-prayers-title { font-weight: 700; margin-bottom: 4px; }
+    .cdl-prayer { display: flex; gap: 12px; padding: 3px 0; line-height: 1.35; }
+    .cdl-prayer.done { opacity: 0.55; text-decoration: line-through; }
+    .cdl-prayer span { width: 44px; flex-shrink: 0; }
 </style>
 </head>
 
@@ -2194,6 +2222,8 @@
             const one = Object.assign({}, pr[0], { text: 'Молитвы по часам: ' + pr.map(e => e.text.slice(0, 5)).join(', ') });
             return [one].concat(events.filter(e => !e.prayerHour));
         }
+        // Красный день: воскресенье или церковный праздник
+        const isRedDay = d => d.getDay() === 0 || getOrtho(d).ev.length > 0;
         const eventTime = e => { const m = String(e.text || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : -1; };
         const repeatLabels = { once: 'Разово', yearly: 'Каждый год', monthly: 'Каждый месяц', weekly: 'Каждую неделю', mon_sat: 'Пн–Сб (кроме вс)', daily: 'Каждый день' };
         function saveCalNotes() { localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes)); render(); renderDetails(); }
@@ -4283,7 +4313,15 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     any = true;
                     html += '<div class="cdl-row">' + calDot(e.great ? '#ff3b30' : '#ff9500') + '<div>' + e.m + '</div></div>';
                 });
-                notes.sort((a, b) => eventTime(a) - eventTime(b)).forEach(function (n) {
+                notes.sort((a, b) => eventTime(a) - eventTime(b));
+                const prayers = notes.filter(n => n.prayerHour);
+                if (prayers.length) {
+                    any = true;
+                    html += '<div class="cdl-prayers"><div class="cdl-prayers-title">' + calDot('#af52de', true) + 'Молитвы</div>' + prayers.map(function (n) {
+                        return '<div class="cdl-prayer' + ((n.doneDates || []).includes(ds) ? ' done' : '') + '"><span>' + n.text.slice(0, 5) + '</span><div>' + escHtml(n.text.slice(5).replace(/^\s*•\s*(Молитва:\s*)?/, '')) + '</div></div>';
+                    }).join('') + '</div>';
+                }
+                notes.filter(n => !n.prayerHour).forEach(function (n) {
                     any = true;
                     const isDone = (n.doneDates || []).includes(ds);
                     html += '<div class="cdl-row" style="' + (isDone ? 'opacity:0.55; text-decoration:line-through;' : '') + '">' + calDot(evDotColor(n)) +
@@ -4357,7 +4395,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                             (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
                     });
                     if (!items && !fi) continue;
-                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + (fi ? ' fast' : '') + '" data-iso="' + ds + '">' +
+                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + (isRedDay(d) ? ' red' : '') + (fi ? ' fast' : '') + '" data-iso="' + ds + '">' +
                         '<div class="cag-date"><div class="cag-num">' + d.getDate() + '</div><div class="cag-wd">' + wd[d.getDay()] + '</div>' + '</div>' +
                         '<div class="cag-items">' + items + '</div></div>';
                 }
@@ -5114,7 +5152,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         let st = '';
         for (let i = 0; i < 7; i++) {
             const x = addD(mon, i);
-            st += '<div class="cdv-sd' + (fmtISO(x) === fmtISO(d) ? ' sel' : '') + (isToday(x) ? ' today' : '') + '" data-a="pick" data-iso="' + fmtISO(x) + '"><small>' + WD1[x.getDay()] + '</small><span>' + x.getDate() + '</span></div>';
+            st += '<div class="cdv-sd' + (fmtISO(x) === fmtISO(d) ? ' sel' : '') + (isToday(x) ? ' today' : '') + (isRedDay(x) ? ' red' : '') + '" data-a="pick" data-iso="' + fmtISO(x) + '"><small>' + WD1[x.getDay()] + '</small><span>' + x.getDate() + '</span></div>';
         }
         $('cdvStrip').innerHTML = st;
         const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
@@ -5136,7 +5174,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             for (let i = 0; i < 31; i++) {
                 const x = addD(d, i), data = dayData(x), items = data.allday.concat(data.timed.slice().sort((a, b) => a.s - b.s).map(t => ({ color: t.color, text: t.text, time: pad(Math.floor(t.s / 60)) + ':' + pad(t.s % 60), done: t.done })));
                 if (!items.length) continue;
-                html += '<div class="cdv-li' + (isToday(x) ? ' today' : '') + '" data-a="pickday" data-iso="' + fmtISO(x) + '"><div class="cdv-ld"><b>' + x.getDate() + '</b><small>' + wFull[x.getDay()].slice(0, 2) + '</small></div><div style="flex:1">' +
+                html += '<div class="cdv-li' + (isToday(x) ? ' today' : '') + (isRedDay(x) ? ' red' : '') + '" data-a="pickday" data-iso="' + fmtISO(x) + '"><div class="cdv-ld"><b>' + x.getDate() + '</b><small>' + wFull[x.getDay()].slice(0, 2) + '</small></div><div style="flex:1">' +
                     items.map(a => '<div class="cdv-lr"><i style="background:' + a.color + ';width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:6px"></i><div' + (a.done ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + (a.time ? '<small>' + a.time + '</small> ' : '') + escHtmlSafe(a.text) + '</div></div>').join('') + '</div></div>';
             }
             if (!html) html = '<div class="cdv-empty">В ближайшие 30 дней событий нет.</div>';
