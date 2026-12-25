@@ -4685,7 +4685,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     if (at < Date.now()) { setStatus('Это время уже прошло. Выберите более позднее.', false); return; }
                     note.remind = { time: timeV, lead: lead };
                     msg = 'Напоминание сохранено: ' + target.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + ' в ' + timeV + (lead ? ' (напомню заранее)' : '');
-                    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) { }
                 } else {
                     msg = 'Дело добавлено на ' + (fmtISO(target) === todayISO() ? 'сегодня' : target.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })) + (timeV ? ' в ' + timeV : '');
                 }
@@ -4715,9 +4714,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 ok.onclick = function () { item.remove(); };
                 item.append(title, body, ok);
                 banner().appendChild(item);
-                try {
-                    if ('Notification' in window && Notification.permission === 'granted') lhNotify('Напоминание', body.textContent);
-                } catch (e) { }
             }
             window.checkReminders = function () {
                 let fired;
@@ -5039,7 +5035,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     const at = parseISO(r.date), hm = r.time.split(':');
                     at.setHours(Number(hm[0]), Number(hm[1]), 0, 0);
                     if (at.getTime() - r.lead * 60000 < Date.now()) markFired(r, r.date);
-                    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (er) { }
                 }
                 saveR(); back(); refreshOutside(); checkReminders();
             }
@@ -5149,7 +5144,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 body.textContent = r.title + (r.time ? ' • ' + r.time : '') + (r.notes ? ' — ' + r.notes : '');
                 const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Понятно'; ok.onclick = () => item.remove();
                 item.append(t, body, ok); banner().appendChild(item);
-                try { if ('Notification' in window && Notification.permission === 'granted') lhNotify('Напоминание', body.textContent); } catch (e) { }
             }
             window.checkReminders = function () {
                 const f = firedMap(), now = Date.now(); let changed = false;
@@ -5424,132 +5418,6 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
     const baseDetails = window.renderDetails;
     if (typeof baseDetails === 'function') window.renderDetails = function () { const r = baseDetails.apply(this, arguments); try { window.cdvRefresh(); } catch (e) { } return r; };
     setInterval(function () { if (ov.classList.contains('open') && mode !== 'list') window.cdvRefresh(); }, 60000);
-})();
-</script>
-<script>
-// ===== Уведомления на телефон: напоминания, события календаря, утренняя сводка =====
-(function () {
-    const SKEY = 'lifehub_notify_v1', FKEY = 'lifehub_notify_fired_v1';
-    const def = { cal: true, lead: 15, digest: false, digestTime: '07:30' };
-    let cfg = Object.assign({}, def);
-    try { Object.assign(cfg, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { }
-    const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(cfg)); } catch (e) { } };
-    const fired = () => { try { return JSON.parse(localStorage.getItem(FKEY) || '{}'); } catch (e) { return {}; } };
-    const pad = n => (n < 10 ? '0' : '') + n;
-
-    const supported = () => 'Notification' in window;
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const standalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-
-    // показать уведомление: через сервис-воркер (на Android только так), иначе обычным способом
-    window.lhNotify = function (title, body, tag) {
-        if (!supported() || Notification.permission !== 'granted') return Promise.resolve(false);
-        const opts = { body: body || '', tag: tag || undefined, icon: './icons/apple-touch-icon.png', badge: './icons/favicon-32.png' };
-        const fallback = () => { try { new Notification(title, opts); return true; } catch (e) { return false; } };
-        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) {
-            return navigator.serviceWorker.getRegistration().then(reg => {
-                if (reg && reg.showNotification) return reg.showNotification(title, opts).then(() => true);
-                return fallback();
-            }).catch(fallback);
-        }
-        return Promise.resolve(fallback());
-    };
-
-    function statusText() {
-        if (!supported()) return 'Этот браузер не поддерживает уведомления.' + (isIOS ? ' На iPhone добавьте сайт на экран «Домой» (Поделиться → На экран «Домой») и откройте его оттуда.' : '');
-        if (isIOS && !standalone()) return 'На iPhone уведомления работают только если сайт добавлен на экран «Домой» и открыт оттуда.';
-        if (Notification.permission === 'granted') return 'Уведомления включены.';
-        if (Notification.permission === 'denied') return 'Уведомления запрещены в настройках браузера или телефона. Разрешите их для этого сайта.';
-        return 'Уведомления ещё не включены.';
-    }
-
-    // ---- блок настроек в меню календаря (три точки) ----
-    function buildSettings() {
-        const menu = document.getElementById('calSettingsMenu');
-        if (!menu || document.getElementById('lhNotifyBox')) return;
-        const box = document.createElement('div');
-        box.id = 'lhNotifyBox';
-        box.innerHTML = '<div class="cal-settings-title">Уведомления</div>' +
-            '<div id="lhNStatus" style="font-size:12px; line-height:1.35; margin-bottom:6px;"></div>' +
-            '<button type="button" class="garmin-tab-btn" id="lhNOn" style="margin-bottom:8px;">Включить уведомления</button>' +
-            '<label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:6px;"><input type="checkbox" id="lhNCal"> События со временем</label>' +
-            '<label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:6px;">Предупреждать за <select id="lhNLead" class="sin-select" style="font-size:13px; padding:3px 8px;"><option value="0">в момент события</option><option value="5">5 мин</option><option value="15">15 мин</option><option value="30">30 мин</option><option value="60">1 час</option></select></label>' +
-            '<label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-bottom:6px;"><input type="checkbox" id="lhNDig"> Утренняя сводка (праздники и пост) в <input type="time" id="lhNDigT" class="sin-select" style="font-size:13px; padding:3px 6px;"></label>' +
-            '<button type="button" class="garmin-tab-btn" id="lhNTest">Проверить уведомление</button>' +
-            '<div style="font-size:11px; line-height:1.35; margin-top:6px; opacity:.8;">Уведомления приходят, пока сайт открыт или свёрнут в телефоне. Если закрыть его полностью, они не придут.</div>';
-        const anchor = Array.from(menu.querySelectorAll('.cal-settings-title')).find(x => /Настройки календаря/.test(x.textContent));
-        menu.insertBefore(box, anchor || null);
-        const $ = id => document.getElementById(id);
-        const refresh = () => {
-            $('lhNStatus').textContent = statusText();
-            $('lhNOn').style.display = (supported() && Notification.permission === 'default') ? '' : 'none';
-            $('lhNCal').checked = !!cfg.cal; $('lhNLead').value = String(cfg.lead);
-            $('lhNDig').checked = !!cfg.digest; $('lhNDigT').value = cfg.digestTime;
-        };
-        $('lhNOn').onclick = function () {
-            try {
-                const r = Notification.requestPermission(function () { refresh(); });
-                if (r && r.then) r.then(refresh);
-            } catch (e) { }
-        };
-        $('lhNCal').onchange = function () { cfg.cal = this.checked; save(); };
-        $('lhNLead').onchange = function () { cfg.lead = Number(this.value); save(); };
-        $('lhNDig').onchange = function () { cfg.digest = this.checked; save(); };
-        $('lhNDigT').onchange = function () { cfg.digestTime = this.value || '07:30'; save(); };
-        $('lhNTest').onclick = function () {
-            if (!supported() || Notification.permission !== 'granted') { $('lhNStatus').textContent = statusText() + ' Сначала нажмите «Включить уведомления».'; return; }
-            window.lhNotify('LifeHub', 'Проверка: уведомления работают.', 'lh-test').then(ok => { $('lhNStatus').textContent = ok ? 'Тестовое уведомление отправлено.' : 'Не удалось показать уведомление.'; });
-        };
-        $('calSettingsBtn') && $('calSettingsBtn').addEventListener('click', refresh);
-        refresh();
-    }
-
-    // ---- проверка по таймеру ----
-    function check() {
-        if (!supported() || Notification.permission !== 'granted') return;
-        const f = fired(), now = new Date(), ds = fmtISO(now); let changed = false;
-        const mark = k => { f[k] = Date.now(); changed = true; };
-        if (cfg.cal) {
-            let notes = [];
-            try { notes = getNotesForDate(now); } catch (e) { }
-            notes.forEach(n => {
-                if (n.isReminder) return; // напоминания из блокнота шлёт само приложение «Блокнот»
-                const raw = String(n.text || ''), done = (n.doneDates || []).includes(ds);
-                let m = raw.match(/⏰\s*(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})\s*•?\s*([\s\S]*)/), title;
-                if (m) title = m[5]; else { m = raw.match(/^\s*(\d{1,2}):(\d{2})\s*•\s*([\s\S]*)$/); title = m && m[3]; }
-                if (!m || done) return;
-                const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +m[1], +m[2]).getTime();
-                const at = start - cfg.lead * 60000, key = 'c_' + n.id + '_' + ds + '_' + m[1] + m[2];
-                if (f[key] || now.getTime() < at || now.getTime() > start + 30 * 60000) return;
-                mark(key);
-                const mins = Math.round((start - now.getTime()) / 60000);
-                const when = mins > 0 ? 'Через ' + mins + ' мин (' + pad(+m[1]) + ':' + m[2] + ')' : 'Сейчас (' + pad(+m[1]) + ':' + m[2] + ')';
-                window.lhNotify(stripIcons(title).trim() || 'Событие', when, key);
-            });
-        }
-        if (cfg.digest) {
-            const key = 'd_' + ds, p = cfg.digestTime.split(':'), at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +p[0], +p[1]).getTime();
-            if (!f[key] && now.getTime() >= at && now.getTime() < at + 6 * 3600000) {
-                mark(key);
-                let o = { ev: [], fast: '' };
-                try { o = getOrtho(now); } catch (e) { }
-                const parts = [];
-                (o.ev || []).forEach(e => parts.push(e.m));
-                if (o.fast && o.fast !== 'Поста нет') parts.push(o.fast);
-                if (parts.length) window.lhNotify('Сегодня, ' + now.getDate() + ' ' + mGen[now.getMonth()], parts.join('\n'), key);
-            }
-        }
-        if (changed) {
-            const lim = Date.now() - 5 * 86400000;
-            Object.keys(f).forEach(k => { if (f[k] < lim) delete f[k]; });
-            try { localStorage.setItem(FKEY, JSON.stringify(f)); } catch (e) { }
-        }
-    }
-    window.lhNotifyCheck = check;
-    buildSettings();
-    setInterval(check, 30000);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
-    setTimeout(check, 1500);
 })();
 </script>
 </body>
