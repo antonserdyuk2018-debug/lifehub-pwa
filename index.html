@@ -11,6 +11,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta name="robots" content="noindex, nofollow">
     <title>LifeHub — Персональный хаб</title>
     <style>
      /* Полупрозрачный плюсик в правом верхнем углу ячейки при наведении */
@@ -67,7 +68,7 @@
         button, input, select, textarea { font-family: inherit; }
         body {
             font-family: 'Palatino Linotype', 'Palatino', 'Book Antiqua', 'URW Palladio L', 'P052', 'TeX Gyre Pagella', Georgia, serif;
-            background: var(--bg-main) url('./b.jpg') center center / cover no-repeat fixed;
+            background: var(--bg-main) ;
             color: var(--text-primary);
             margin: 0;
             padding: 0;
@@ -1422,7 +1423,7 @@
     @media (max-width: 768px) { #navSortBtn { display: none; } .gc-side-foot .nav-hint { display: block; line-height: 1.35; } }
 
     /* Время, Литература, Кому помочь, Кухня */
-    #calcView, #booksView, #helpView, #kitchenView, #churchView { max-width: 720px; margin: 0 auto; }
+    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView { max-width: 720px; margin: 0 auto; }
     .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
     .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
     body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
@@ -1465,6 +1466,14 @@
     .ch-fields .sin-input { display: block; width: 100%; margin-top: 5px; }
     #chDow, #chTime { flex: 1 1 130px; }
     #churchNext .kf-today { margin: 0 0 14px; padding: 12px; }
+    /* Уведомления */
+    #notifyView [hidden] { display: none !important; }
+    #ntState { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
+    .nt-server { display: block; font-size: 15px; }
+    .nt-server input { display: block; width: 100%; margin: 5px 0 10px; }
+    #notifyView p.sin-meta { margin: 14px 0 0; }
+    .nt-pray { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 17px; cursor: pointer; }
+    .nt-pray input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
 </style>
 </head>
 
@@ -1533,6 +1542,7 @@
                                 <option value="black">Чёрный</option>
                             </select>
                             <div id="litInfo"></div>
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
                             <button type="button" class="garmin-btn-today garmin-btn-ghost" id="weekReportBtn">Отчёт за неделю</button>
                             <div class="cal-settings-title">Автопрокрутка молитв</div>
                             <div class="fs-row">
@@ -1831,6 +1841,28 @@
     <!-- РАЗДЕЛ: КОМУ ПОМОЧЬ -->
     <section id="helpView" class="module-view"><div class="card" id="helpBox"></div></section>
 
+    <!-- УВЕДОМЛЕНИЯ -->
+    <section id="notifyView" class="module-view">
+        <div class="card">
+            <div class="orthodox-label">Уведомления на этом устройстве</div>
+            <p id="ntState" role="status"></p>
+            <div id="ntServerBox" hidden>
+                <label class="nt-server">Адрес сервера напоминаний<input type="url" class="sin-input" id="ntServer" placeholder="https://….workers.dev" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+                <button type="button" class="garmin-btn-today" id="ntServerSave">Подключить сервер</button>
+            </div>
+            <div class="note-acts">
+                <button type="button" class="home-add-btn" id="ntOn">Включить уведомления</button>
+                <button type="button" class="garmin-btn-today" id="ntTest">Прислать пробное</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="ntOff">Выключить</button>
+            </div>
+            <p class="sin-meta">Придут напоминания, у которых указаны дата и время, даже если приложение закрыто. Возможна задержка до минуты. Тексты остаются на телефоне: сервер знает только время.</p>
+        </div>
+        <div class="card">
+            <div class="orthodox-label">Напоминать о молитвах</div>
+            <div id="ntPrayers"></div>
+        </div>
+    </section>
+
     <!-- РАЗДЕЛ: МОЯ ЦЕРКОВЬ -->
     <section id="churchView" class="module-view">
         <div class="card" id="churchCard"></div>
@@ -1994,6 +2026,7 @@
             <div class="note-acts">
                 <button type="button" class="home-add-btn" id="noteAdd">Сохранить</button>
                 <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openRemindApp()">Напоминания и списки</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
             </div>
             <div id="noteList"></div>
         </div>
@@ -2080,7 +2113,7 @@
             { id: 'habits', label: 'Вредные привычки', icon: '🚫', ready: true },
             { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
             { id: 'tithe', label: 'Десятина', icon: '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;"><circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b8860b" stroke-width="1.2"/><text x="12" y="15.5" font-size="9" text-anchor="middle" fill="#8a6508" font-family="Arial" font-weight="700">₴</text></svg>', ready: true },
-            { id: 'prayers', label: 'Молитвы', icon: '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:20px;height:20px;object-fit:contain;vertical-align:middle;filter:invert(1);">' },
+            { id: 'prayers', label: 'Молитвы', icon: '🙏' },
             { id: 'prayfor', label: 'За кого молиться', icon: '🕯️', ready: true },
             { id: 'help', label: 'Кому помочь', icon: '❤️' },
             { id: 'literature', label: 'Литература', icon: '📚' },
@@ -2129,7 +2162,7 @@
                         let iconHtml = '📌';
                         if (ev.isTimeSlot) {
                             if (ev.text.includes('Храм') || ev.text.includes('Литургия') || ev.text.includes('Служба') || ev.text.includes('⛪') || ev.text.includes('Молитв') || ev.text.includes('правило') || ev.text.includes('🙏')) {
-                                iconHtml = '<img src="church.png/noun_faith_8039826_@700.png" onerror="this.outerHTML=&quot;🙏&quot;" style="width:20px;height:20px;object-fit:contain;">';
+                                iconHtml = '🙏';
                             } else if (ev.text.includes('Помощь') || ev.text.includes('Благотвор')) {
                                 iconHtml = '🤝';
                             } else {
@@ -2930,6 +2963,132 @@
             buyList.render();
         }
 
+        // ===== Уведомления телефона =====
+        // Впишите сюда адрес своего сервера, чтобы близким не нужно было вводить его вручную
+        const PUSH_SERVER = 'https://lifehub.anton-serdyuk2018.workers.dev';
+        const NT = { server: 'lifehub_push_server', prayers: 'lifehub_push_prayers' };
+        const ntGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+        const ntServer = () => PUSH_SERVER || ntGet(NT.server);
+        const ntOk = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext;
+        let ntReg = null, ntSub = null, ntKey = '', ntLast = '', ntBusy = false;
+        function openNotify() { openModule({ id: 'notify', label: 'Уведомления', icon: '' }); window.scrollTo(0, 0); }
+        const ntCall = async (path, body) => {
+            const r = await fetch(ntServer() + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true } : undefined);
+            const o = await r.json(); if (!r.ok) throw new Error(o.error || 'ошибка ' + r.status);
+            return o;
+        };
+        const ntPut = (k, v) => new Promise((ok, no) => {
+            const o = indexedDB.open('lifehub-push', 1);
+            o.onupgradeneeded = () => o.result.createObjectStore('kv');
+            o.onerror = () => no(o.error);
+            o.onsuccess = () => { const t = o.result.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => { o.result.close(); ok(); }; t.onerror = () => { o.result.close(); no(t.error); }; };
+        });
+        function ntPrayers() { try { const l = JSON.parse(ntGet(NT.prayers) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+        function ntEvents() { // всё на 60 дней вперёд; дальше список продлевается при каждом открытии
+            const out = window.lhReminderEvents ? window.lhReminderEvents(60) : [], now = Date.now(), on = ntPrayers();
+            for (let i = 0; i <= 60 && on.length; i++) {
+                const d = addD(new Date(), i), ds = fmtISO(d);
+                prayerHours.forEach(p => {
+                    if (!on.includes(p.t) || isRead('h' + p.t, ds)) return;
+                    const q = p.t.split(':'), t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(q[0]), Number(q[1])).getTime();
+                    if (t > now) out.push({ id: 'h' + p.t, t: t, title: p.n, body: p.t + '. ' + p.d });
+                });
+            }
+            calNotes.forEach(n => { // напоминания, добавленные прямо в календарь
+                if (!n.remind || !n.remind.time || !n.startDate || (n.doneDates || []).includes(n.startDate)) return;
+                const a = n.startDate.split('-').map(Number), q = n.remind.time.split(':').map(Number), t = new Date(a[0], a[1] - 1, a[2], q[0], q[1]).getTime() - (Number(n.remind.lead) || 0) * 60000;
+                if (t > now) out.push({ id: 'n' + n.id, t: t, title: String(n.text).replace(/^\d{1,2}:\d{2}\s*•\s*/, ''), body: 'Напоминание на ' + n.remind.time });
+            });
+            return out.sort((a, b) => a.t - b.t).slice(0, 500);
+        }
+        // Отправить серверу новые времена, если что-то изменилось
+        async function ntSync(force) {
+            if (!ntSub || !ntServer() || ntBusy) return;
+            const ev = ntEvents(), sign = JSON.stringify(ev);
+            if (sign === ntLast && !force) return;
+            ntBusy = true;
+            try {
+                await ntPut('due', ev);
+                await ntCall('/sync', { endpoint: ntSub.endpoint, origin: location.origin, times: ev.map(x => x.t) });
+                ntLast = sign;
+            } finally { ntBusy = false; }
+        }
+        const ntQuiet = () => { ntSync().catch(() => { }); };
+        async function ntInit() {
+            if (!ntOk || !/^https?:$/.test(location.protocol)) return;
+            ntReg = await navigator.serviceWorker.ready;
+            ntSub = await ntReg.pushManager.getSubscription();
+            if (ntSub && Notification.permission !== 'granted') ntSub = null;
+            ntQuiet();
+        }
+        function ntSay(t) { document.getElementById('ntState').textContent = t; }
+        function renderNotify(keep) {
+            const has = !!ntServer(), on = !!ntSub, $ = id => document.getElementById(id);
+            $('ntServerBox').hidden = !!PUSH_SERVER || on;
+            if (!has || !$('ntServer').value) $('ntServer').value = ntGet(NT.server);
+            $('ntOn').hidden = on || !has || !ntOk;
+            $('ntTest').hidden = $('ntOff').hidden = !on;
+            const iphone = /iPhone|iPad/.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+            if (!keep) ntSay(iphone ? 'На iPhone уведомления работают только в установленном приложении: «Поделиться» → «На экран “Домой”», затем откройте его со значка.'
+                : !ntOk ? 'Этот браузер не поддерживает уведомления.'
+                : on ? '✓ Включены.'
+                : Notification.permission === 'denied' ? 'Уведомления запрещены. Разрешите их для этого приложения в настройках телефона.'
+                : has ? 'Выключены.' : 'Сервер напоминаний ещё не подключён.');
+            if (has && !on && ntOk && !ntKey) ntCall('/key').then(o => { ntKey = o.key; }).catch(() => { ntSay('Сервер не отвечает. Проверьте адрес и интернет.'); }); // ключ нужен до нажатия
+            const box = $('ntPrayers'), sel = ntPrayers(); box.innerHTML = '';
+            prayerHours.slice().sort((a, b) => a.t.localeCompare(b.t)).forEach(p => {
+                const l = document.createElement('label'), c = document.createElement('input');
+                l.className = 'nt-pray'; c.type = 'checkbox'; c.checked = sel.includes(p.t);
+                c.onchange = () => {
+                    const now = ntPrayers().filter(x => x !== p.t); if (c.checked) now.push(p.t);
+                    localStorage.setItem(NT.prayers, JSON.stringify(now)); ntQuiet();
+                };
+                l.append(c, p.t + ' — ' + p.n); box.appendChild(l);
+            });
+        }
+        document.getElementById('ntServerSave').onclick = async () => {
+            let v = document.getElementById('ntServer').value.trim(); if (!v) return;
+            if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+            try {
+                v = new URL(v).origin; ntSay('Проверяю сервер…');
+                const r = await fetch(v + '/key'), o = await r.json(); if (!o.key) throw new Error(o.error || '');
+                localStorage.setItem(NT.server, v); ntKey = o.key; renderNotify();
+            } catch (e) { ntSay('Сервер не отвечает. ' + (e.message && !/fetch|load/i.test(e.message) ? e.message : 'Проверьте адрес.')); }
+        };
+        document.getElementById('ntOn').onclick = async () => {
+            try {
+                if (await Notification.requestPermission() !== 'granted') { renderNotify(); return; }
+                ntSay('Включаю…');
+                if (!ntReg) ntReg = await Promise.race([navigator.serviceWorker.ready, new Promise((x, no) => setTimeout(() => no(new Error('приложение ещё загружается, попробуйте через минуту')), 8000))]);
+                if (!ntKey) ntKey = (await ntCall('/key')).key;
+                const raw = Uint8Array.from(atob(ntKey.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), opt = { userVisibleOnly: true, applicationServerKey: raw };
+                try { ntSub = await ntReg.pushManager.subscribe(opt); }
+                catch (e) { // осталась подписка от другого сервера
+                    const old = await ntReg.pushManager.getSubscription(); if (!old) throw e;
+                    await old.unsubscribe(); ntSub = await ntReg.pushManager.subscribe(opt);
+                }
+                await ntSync(true); renderNotify();
+            } catch (e) { if (ntSub) { ntSub.unsubscribe().catch(() => { }); ntSub = null; } renderNotify(true); ntSay('Не получилось включить: ' + (e.message || e)); }
+        };
+        document.getElementById('ntTest').onclick = async () => {
+            try {
+                await ntSync(true);
+                await ntPut('due', ntEvents().concat({ id: 'test', t: Date.now(), title: 'LifeHub', body: 'Уведомления работают.' }));
+                const r = await ntCall('/test', { endpoint: ntSub.endpoint });
+                ntSay(r.ok ? 'Отправлено. Уведомление придёт через несколько секунд.' : 'Служба уведомлений ответила ошибкой ' + r.status + '. Выключите и включите уведомления снова.');
+            } catch (e) { ntSay('Не получилось отправить: ' + e.message); }
+        };
+        document.getElementById('ntOff').onclick = async () => {
+            const s = ntSub; ntSub = null; ntLast = '';
+            try { await ntCall('/off', { endpoint: s.endpoint }); } catch (e) { }
+            try { await s.unsubscribe(); } catch (e) { }
+            renderNotify();
+        };
+        window.addEventListener('load', () => { ntInit().then(() => { if (activeModuleId === 'notify') renderNotify(); }).catch(() => { }); });
+        document.addEventListener('visibilitychange', ntQuiet); // и при сворачивании, и при открытии
+        window.addEventListener('online', ntQuiet);
+        setInterval(ntQuiet, 15000);
+
         // ===== Моя церковь =====
         const CH_KEY = 'lifehub_church';
         function churchLoad() {
@@ -3271,6 +3430,9 @@
             } else if (node.id === 'prayfor') {
                 document.getElementById('prayforView').classList.add('active');
                 renderPrayFor();
+            } else if (node.id === 'notify') {
+                document.getElementById('notifyView').classList.add('active');
+                renderNotify();
             } else if (node.id === 'rest') {
                 document.getElementById('calcView').classList.add('active');
                 renderTimeCalc();
@@ -3597,16 +3759,6 @@
         document.getElementById('fastLevelSelect').value = fastLevel;
 
         let calNotes = JSON.parse(localStorage.getItem('lifehub_cal_notes') || '[]');
-        // Расписание футбольных тренировок (еженедельно, до конца 2027 г.) — добавляется один раз
-        try {
-            if (!localStorage.getItem('lifehub_football_seeded_v1')) {
-                [[2, '18:00'], [3, '19:00'], [5, '19:00'], [6, '17:00'], [0, '17:00']].forEach(function (x, i) {
-                    calNotes.push({ id: Date.now() + i, text: x[1] + ' • Футбольная тренировка', startDate: '2026-12-16', endDate: '2027-12-31', dow: x[0], repeat: 'weekly', doneDates: [] });
-                });
-                localStorage.setItem('lifehub_cal_notes', JSON.stringify(calNotes));
-                localStorage.setItem('lifehub_football_seeded_v1', '1');
-            }
-        } catch (e) { }
         // Семь молитв по часам — в календаре на каждый день (добавляются один раз)
         try {
             if (!localStorage.getItem('lifehub_prayers_seeded_v1')) {
@@ -6397,6 +6549,21 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = 'Понятно'; ok.onclick = () => item.remove();
                 item.append(t, body, ok); banner().appendChild(item);
             }
+            // Ближайшие напоминания для уведомлений телефона
+            window.lhReminderEvents = days => {
+                const out = [], now = Date.now();
+                list.forEach(r => {
+                    if (!r.date || !r.time) return;
+                    const hm = r.time.split(':');
+                    for (let i = 0; i <= days; i++) {
+                        const d = addD(new Date(), i), ds = fmtISO(d);
+                        if (!occursOn(r, d) || doneOn(r, ds)) continue;
+                        const ev = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Number(hm[0]), Number(hm[1])).getTime(), at = ev - (r.lead || 0) * 60000;
+                        if (at > now - 60000) out.push({ id: 'r' + r.id, t: at, title: (r.urgent ? '❗ ' : '') + r.title, body: (r.lead ? (r.lead >= 1440 ? 'Завтра в ' : 'В ') + r.time : 'Напоминание на ' + r.time) + (r.notes ? '. ' + r.notes : '') });
+                    }
+                });
+                return out;
+            };
             window.checkReminders = function () {
                 const f = firedMap(), now = Date.now(); let changed = false;
                 list.forEach(r => {
