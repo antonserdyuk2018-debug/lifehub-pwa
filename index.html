@@ -2473,7 +2473,7 @@
         } catch (e) { }
         // ===== Имена из раздела «За кого молиться» подставляются в скобки молитв =====
         const PF_KEYS = { 1: 'lifehub_pray_health', 2: 'lifehub_pray_rest' };
-        const PF_RELS = { close: 'Родные и близкие', parents: 'Родители', sick: 'Болящие', father: 'Духовный отец' };
+        const PF_RELS = { close: 'Родные и близкие', parents: 'Родители', friends: 'Друзья и подруги', benef: 'Благодетели', ask: 'Просители', sick: 'Болящие', father: 'Духовный отец', enemy: 'Враги' };
         function pfLoad(mode) { try { const l = JSON.parse(localStorage.getItem(PF_KEYS[mode]) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
         // Склонение имени: gen = false — «помилуй Марию», gen = true — «упокой душу Марии»
         const NAME_FORMS = { 'павел': 'Павла', 'пётр': 'Петра', 'петр': 'Петра', 'лев': 'Льва', 'младенец': 'младенца', 'отец': 'отца' };
@@ -2494,20 +2494,26 @@
         }
         function pfForm(x, mode) { return x.form || declineName(x.name, mode === 2); }
         function withNames(text) {
-            const pick = (mode, rels) => pfLoad(mode).filter(x => rels.includes(PF_RELS[x.rel] ? x.rel : 'close')).map(x => pfForm(x, mode)).join(', ');
+            // acc — для усопших в винительном падеже: «помяни… Марию» вместо «душу Марии»
+            const pick = (mode, rels, acc) => pfLoad(mode).filter(x => rels.includes(PF_RELS[x.rel] ? x.rel : 'close')).map(x => acc && !x.form ? declineName(x.name, false) : pfForm(x, mode)).join(', ');
             // место в скобках заполняется именами; если имён нет, остаётся как в молитвослове
             const br = (names, empty) => names ? ' (' + names + ')' : empty;
             const R = [
                 // краткая молитва о живых
-                ['ближних моих, и друзей (имена их)', () => 'ближних моих, и друзей' + br(pick(1, ['father', 'parents', 'close', 'sick']), ' (имена их)')],
+                ['ближних моих, и друзей (имена их)', () => 'ближних моих, и друзей' + br(pick(1, ['father', 'parents', 'close', 'friends', 'sick', 'ask']), ' (имена их)')],
+                ['начальников, благодетелей, и всех', () => 'начальников, благодетелей' + br(pick(1, ['benef']), '') + ', и всех'],
                 // краткая молитва об усопших
-                ['родителей моих (имена), родственников, благодетелей (имена их)', () => 'родителей моих' + br(pick(2, ['parents']), ' (имена)') + ', родственников, благодетелей' + br(pick(2, ['close']), ' (имена их)')],
+                ['родителей моих (имена), родственников, благодетелей (имена их)', () => 'родителей моих' + br(pick(2, ['parents']), ' (имена)') + ', родственников' + br(pick(2, ['close', 'friends']), '') + ', благодетелей' + br(pick(2, ['benef']), pick(2, ['close', 'friends']) ? '' : ' (имена их)')],
                 // помянник
                 ['отца моего духовного (имя его)', () => 'отца моего духовного' + br(pick(1, ['father']), ' (имя его)')],
                 ['родителей моих (имена их), братьев', () => 'родителей моих' + br(pick(1, ['parents']), ' (имена их)') + ', братьев'],
-                ['близких моих, и друзей, и даруй', () => 'близких моих, и друзей' + br(pick(1, ['close', 'sick']), '') + ', и даруй'],
+                ['близких моих, и друзей, и даруй', () => 'близких моих, и друзей' + br(pick(1, ['close', 'friends', 'benef', 'sick', 'ask']), '') + ', и даруй'],
+                ['ненавидящих и обижающих меня, и', () => 'ненавидящих и обижающих меня' + br(pick(1, ['enemy']), '') + ', и'],
+                ['братьев и сестер наших и со святыми', () => 'братьев и сестер наших' + br(pick(2, ['friends', 'benef'], true), '') + ' и со святыми'],
                 ['родителей моих (имена их), и всех родных по плоти', () => 'родителей моих' + br(pick(2, ['parents']), ' (имена их)') + ', и всех родных по плоти' + br(pick(2, ['close']), '')],
                 // вечерние молитвы и канон за болящего
+                ['Ненавидящих и обижающих нас прости', () => 'Ненавидящих и обижающих нас' + br(pick(1, ['enemy']), '') + ' прости'],
+                ['молиться за них помилуй', () => 'молиться за них' + br(pick(1, ['ask']), '') + ' помилуй'],
                 ['Больных посети и даруй', () => 'Больных' + br(pick(1, ['sick']), '') + ' посети и даруй'],
                 ['посети раба Своего (имя), призывающего', () => 'посети раба Своего' + br(pick(1, ['sick']), ' (имя)') + ', призывающего']
             ];
@@ -3202,7 +3208,7 @@
         function renderPrayFor() {
             [1, 2].forEach(i => { const b = document.getElementById('pfBtn' + i); if (b) b.setAttribute('aria-pressed', String(i === pfMode)); });
             const sel = document.getElementById('pfRel'), was = sel.value;
-            const opts = pfMode === 1 ? ['close', 'parents', 'sick', 'father'] : ['close', 'parents'];
+            const opts = pfMode === 1 ? Object.keys(PF_RELS) : ['close', 'parents', 'friends', 'benef'];
             sel.innerHTML = opts.map(o => '<option value="' + o + '">' + PF_RELS[o] + '</option>').join('');
             sel.value = opts.includes(was) ? was : 'close';
             const box = document.getElementById('pfList'); if (!box) return;
