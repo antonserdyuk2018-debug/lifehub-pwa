@@ -1416,6 +1416,55 @@
     .ri-menuwrap .ri-pill button { white-space: nowrap; }
     @media (max-width: 400px) { .ri-menuwrap .ri-pill button { padding: 8px 7px; } }
     .note-acts + .note-date:empty { display: none; }
+    .nav-hint { display: none; }
+    .gc-nav-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    body[data-page] .gc-nav-item.lifted { position: relative; z-index: 2; background: color-mix(in srgb, var(--side), var(--side-ink) 28%) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); transition: none; }
+    @media (max-width: 768px) { #navSortBtn { display: none; } .gc-side-foot .nav-hint { display: block; line-height: 1.35; } }
+
+    /* Время, Литература, Кому помочь, Кухня */
+    #calcView, #booksView, #helpView, #kitchenView, #churchView { max-width: 720px; margin: 0 auto; }
+    .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+    .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+    body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
+    body[data-page] .tc-days .btn[aria-pressed="true"] { background: var(--blue); color: #ffffff; font-weight: 700; }
+    .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+    .tc-grid label { min-width: 0; font-size: 15px; line-height: 1.3; }
+    .tc-grid input { display: block; width: 100%; min-width: 0; margin-top: 5px; }
+    .tc-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .tc-warn { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fde8e8; color: #8a1520; font-size: 15px; line-height: 1.4; }
+    .tc-row { margin-bottom: 12px; font-size: 16px; }
+    .tc-row > div:first-child { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+    .tc-bar { height: 8px; border-radius: 4px; background: #e6e6e6; overflow: hidden; }
+    .tc-bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
+    .ck-row { justify-content: flex-start; }
+    .ck-row .ck-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .ck-row .sin-actions { flex-wrap: nowrap; }
+    .ck { flex: none; width: 44px; height: 44px; margin: 0 -6px 0 -8px; background: transparent; cursor: pointer; font-size: 0; }
+    .ck::before { content: ''; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px #7b8088; color: #ffffff; font-size: 16px; font-weight: 700; line-height: 1; }
+    .ck[aria-pressed="true"]::before { content: '✓'; background: #1e7a38; box-shadow: none; }
+    .is-done .pf-name { color: var(--ink-2); text-decoration: line-through; }
+    .ck-done { margin-top: 18px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .ck-empty { margin: 4px 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+    body[data-page] #bookCatalog details { border: 1px solid var(--line) !important; border-radius: 8px; margin-bottom: 8px; padding: 0 14px; }
+    #bookCatalog summary { padding: 12px 0; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .kf-row { padding: 8px 0; font-size: 16px; line-height: 1.4; }
+    .kf-today { margin: 0 -8px 4px; padding: 10px 8px; border-radius: 8px; background: var(--blue-soft); }
+    #toTop { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 280; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); color: #ffffff; font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
+    #toTop[hidden] { display: none; }
+    #toTop:hover { background: var(--blue-2); }
+    body.as-on #toTop { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    @media (max-width: 400px) { #bookTabs .btn { font-size: 14px !important; padding: 8px 4px !important; } }
+    /* Моя церковь */
+    #churchView [hidden] { display: none !important; }
+    .ch-name { margin-bottom: 6px; font-size: 22px; font-weight: 700; line-height: 1.25; }
+    .ch-row { padding: 9px 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+    .ch-row a { display: inline-block; min-height: 28px; text-decoration: underline; }
+    #churchCard > button { margin-top: 12px; }
+    .ch-fields { display: grid; gap: 12px; }
+    .ch-fields label { font-size: 15px; }
+    .ch-fields .sin-input { display: block; width: 100%; margin-top: 5px; }
+    #chDow, #chTime { flex: 1 1 130px; }
+    #churchNext .kf-today { margin: 0 0 14px; padding: 12px; }
 </style>
 </head>
 
@@ -1430,6 +1479,7 @@
         </div>
         <nav class="gc-nav-list" id="gcSidebarNav"></nav>
         <div class="gc-side-foot">
+            <div class="nav-hint">Чтобы изменить порядок, зажмите раздел и перетащите.</div>
             <button type="button" id="navSortBtn" onclick="toggleNavSort(!navSorting)">Изменить порядок</button>
             <div class="side-copy">Резервная копия</div>
             <button type="button" class="side-copy" onclick="lifehubExportData()">Сохранить</button>
@@ -1742,7 +1792,82 @@
         </div>
     </section>
 
-     <section id="placeholderView" class="module-view">
+     <!-- РАЗДЕЛ: ВРЕМЯ — калькулятор рабочего и свободного времени -->
+    <section id="calcView" class="module-view">
+        <div class="card">
+            <div class="orthodox-label">Калькулятор времени</div>
+            <div class="tc-label" id="tcDaysLabel">Рабочие дни</div>
+            <div class="tc-days" id="tcDays" role="group" aria-labelledby="tcDaysLabel"><button type="button" class="btn" data-day="0">Пн</button><button type="button" class="btn" data-day="1">Вт</button><button type="button" class="btn" data-day="2">Ср</button><button type="button" class="btn" data-day="3">Чт</button><button type="button" class="btn" data-day="4">Пт</button><button type="button" class="btn" data-day="5">Сб</button><button type="button" class="btn" data-day="6">Вс</button></div>
+            <div class="tc-grid" id="tcFields">
+                <label>Начало работы<input type="time" class="sin-input" data-f="from"></label>
+                <label>Конец работы<input type="time" class="sin-input" data-f="to"></label>
+                <label>Перерыв, минут<input type="number" class="sin-input" data-f="pause" min="0" step="5" inputmode="numeric"></label>
+                <label>Дорога туда и обратно, минут<input type="number" class="sin-input" data-f="road" min="0" step="5" inputmode="numeric"></label>
+                <label>Сон, часов в сутки<input type="number" class="sin-input" data-f="sleep" min="0" max="24" step="0.5" inputmode="decimal"></label>
+                <label>Домашние дела, часов в день<input type="number" class="sin-input" data-f="home" min="0" max="24" step="0.5" inputmode="decimal"></label>
+                <label>Молитва, минут в день<input type="number" class="sin-input" data-f="pray" min="0" step="5" inputmode="numeric"></label>
+            </div>
+        </div>
+        <div class="card" aria-live="polite">
+            <div class="tc-sum" id="tcSum"></div>
+            <div id="tcWarn" class="tc-warn" hidden></div>
+            <div class="tc-label">Куда уходит неделя</div>
+            <div id="tcRows"></div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ: ЛИТЕРАТУРА -->
+    <section id="booksView" class="module-view">
+        <div class="ui-tabs" id="bookTabs">
+            <button type="button" class="btn" data-tab="plan">Прочитать</button>
+            <button type="button" class="btn" data-tab="catalog">Список литературы</button>
+            <button type="button" class="btn" data-tab="mine">Мои книги</button>
+        </div>
+        <div class="card" id="bookPlan"></div>
+        <div class="card" id="bookCatalog"></div>
+        <div class="card" id="bookMine"></div>
+    </section>
+
+    <!-- РАЗДЕЛ: КОМУ ПОМОЧЬ -->
+    <section id="helpView" class="module-view"><div class="card" id="helpBox"></div></section>
+
+    <!-- РАЗДЕЛ: МОЯ ЦЕРКОВЬ -->
+    <section id="churchView" class="module-view">
+        <div class="card" id="churchCard"></div>
+        <form class="card" id="churchForm" hidden>
+            <div class="orthodox-label">О храме</div>
+            <div class="ch-fields">
+                <label>Название храма<input type="text" class="sin-input" data-f="name" placeholder="Например: Свято-Николаевский храм"></label>
+                <label>Адрес<input type="text" class="sin-input" data-f="addr" placeholder="Город, улица, дом"></label>
+                <label>Телефон храма<input type="tel" class="sin-input" data-f="phone" placeholder=""></label>
+                <label>Священник<input type="text" class="sin-input" data-f="priest" placeholder="Например: отец Сергий"></label>
+                <label>Телефон священника<input type="tel" class="sin-input" data-f="pphone" placeholder=""></label>
+                <label>Сайт или группа<input type="text" class="sin-input" data-f="site" placeholder="https://…"></label>
+                <label>Престольный праздник<input type="text" class="sin-input" data-f="feast" placeholder=""></label>
+                <label>Заметки<textarea class="sin-input" data-f="note" rows="3" placeholder="Когда исповедь, как подать записки"></textarea></label>
+            </div>
+            <div class="note-acts"><button type="submit" class="home-add-btn">Сохранить</button><button type="button" class="garmin-btn-today garmin-btn-ghost" id="churchCancel">Отмена</button></div>
+        </form>
+        <div class="card">
+            <div class="orthodox-label">Расписание служб</div>
+            <div id="churchNext"></div>
+            <form class="sin-form" id="churchAdd">
+                <select class="sin-select" id="chDow" aria-label="День недели"><option value="0">Воскресенье</option><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select>
+                <input type="time" class="sin-input" id="chTime" value="08:00" required aria-label="Время службы">
+                <input type="text" class="sin-input" id="chName" placeholder="Служба, например: Литургия" aria-label="Служба">
+                <button class="garmin-btn-today">+ Добавить</button>
+            </form>
+            <div id="churchList"></div>
+        </div>
+    </section>
+
+    <!-- РАЗДЕЛ: КУХНЯ -->
+    <section id="kitchenView" class="module-view">
+        <div class="card"><div class="orthodox-label">Что можно есть</div><div id="kitchenFast"></div></div>
+        <div class="card" id="kitchenBuy"></div>
+    </section>
+
+    <section id="placeholderView" class="module-view">
         <div class="card ui-empty">
             <h2 id="placeholderTitle"></h2>
             <p>В этом разделе пока ничего нет.</p>
@@ -1960,7 +2085,9 @@
             { id: 'help', label: 'Кому помочь', icon: '❤️' },
             { id: 'literature', label: 'Литература', icon: '📚' },
             { id: 'hobbies', label: 'Увлечения', icon: '🎨' },
-            { id: 'rest', label: 'Отдых', icon: '🌿' }
+            { id: 'rest', label: 'Время', icon: '⏳' },
+            { id: 'kitchen', label: 'Кухня', icon: '🍲' },
+            { id: 'church', label: 'Моя церковь', icon: '⛪' }
         ];
 
         function renderHomeToday() {
@@ -2095,6 +2222,56 @@
         }
         applySavedMenuOrder();
 
+        // Порядок меню на телефоне: зажать раздел и перетащить пальцем
+        (function () {
+            const nav = document.getElementById('gcSidebarNav');
+            let item = null, timer = 0, on = false, y0 = 0, y = 0, x0 = 0, top0 = 0, raf = 0;
+            function place() { // раздел идёт за пальцем, соседи уступают место
+                const want = top0 + (y - y0);
+                item.style.transform = '';
+                for (let p; (p = item.previousElementSibling) && want < p.getBoundingClientRect().top + p.offsetHeight / 2;) nav.insertBefore(p, item.nextElementSibling);
+                for (let n; (n = item.nextElementSibling) && want + item.offsetHeight > n.getBoundingClientRect().top + n.offsetHeight / 2;) nav.insertBefore(n, item);
+                item.style.transform = 'translateY(' + (want - item.getBoundingClientRect().top) + 'px)';
+            }
+            function edge() { // у края список прокручивается сам
+                if (!on) return;
+                const r = nav.getBoundingClientRect(), v = y < r.top + 50 ? -6 : y > r.bottom - 50 ? 6 : 0;
+                if (v) { const was = nav.scrollTop; nav.scrollTop += v; if (nav.scrollTop !== was) place(); }
+                raf = requestAnimationFrame(edge);
+            }
+            function stop(save) {
+                clearTimeout(timer); cancelAnimationFrame(raf);
+                if (on && save) {
+                    const ids = Array.from(nav.children).map(e => e.dataset.id);
+                    hubNodes.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+                    localStorage.setItem('lifehub_menu_order', JSON.stringify(ids));
+                }
+                const was = on; on = false; item = null;
+                if (was) renderGcSidebar();
+            }
+            nav.addEventListener('touchstart', e => {
+                if (e.touches.length > 1) { stop(false); return; }
+                if (navSorting) return;
+                item = e.target.closest('.gc-nav-item'); if (!item) return;
+                x0 = e.touches[0].clientX; y0 = y = e.touches[0].clientY;
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                    on = true; top0 = item.getBoundingClientRect().top;
+                    item.classList.add('lifted');
+                    if (navigator.vibrate) navigator.vibrate(30);
+                    raf = requestAnimationFrame(edge);
+                }, 400);
+            }, { passive: true });
+            nav.addEventListener('touchmove', e => {
+                if (!item) return;
+                y = e.touches[0].clientY;
+                if (on) { e.preventDefault(); place(); }
+                else if (Math.hypot(e.touches[0].clientX - x0, y - y0) > 10) stop(false); // обычная прокрутка меню
+            }, { passive: false });
+            nav.addEventListener('touchend', e => { if (on) e.preventDefault(); stop(true); }, { passive: false }); // без перехода в раздел
+            nav.addEventListener('touchcancel', () => stop(false));
+            nav.addEventListener('contextmenu', e => { if (item) e.preventDefault(); });
+        })();
         let navSorting = false;
         function toggleNavSort(on) {
             navSorting = on;
@@ -2122,7 +2299,7 @@
                 const item = document.createElement('div');
                 item.className = 'gc-nav-item' + (node.ready ? ' ready' : '') + (node.id === activeModuleId ? ' active' : '');
                 item.title = node.label + ' (можно перетащить мышкой)';
-                item.draggable = true;
+                item.draggable = window.matchMedia('(hover: hover)').matches; // на телефоне — зажатием, см. ниже
 
                 item.innerHTML =
                     '<span class="gc-nav-icon">' + node.icon + '</span>' +
@@ -2684,6 +2861,228 @@
             return ok ? 'Скопировано. Вставьте текст в сообщение.' : 'Не получилось поделиться: браузер не разрешил.';
         }
 
+        // ===== Простой список с отметками: «Кому помочь», «Прочитать», «Мои книги», «Купить» =====
+        // cfg: key — где хранится, box — куда рисовать, ph/ph2 — подсказки полей, done — заголовок выполненных, empty — текст пустого списка
+        function makeList(cfg) {
+            const load = () => { try { const l = JSON.parse(localStorage.getItem(cfg.key) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+            const save = l => { localStorage.setItem(cfg.key, JSON.stringify(l)); render(); };
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const btn = (cls, text, label, fn) => { const b = el('button', cls, text); b.type = 'button'; if (label) { b.title = label; b.setAttribute('aria-label', label); } b.onclick = fn; return b; };
+            function add(t, n) {
+                t = String(t || '').trim(); if (!t) return false;
+                save(load().concat({ id: Date.now() + Math.random(), t: t, n: String(n || '').trim(), done: '' }));
+                return true;
+            }
+            const patch = (id, p) => save(load().map(x => x.id === id ? Object.assign({}, x, p) : x));
+            function row(x) {
+                const r = el('div', 'sin-row ck-row' + (x.done ? ' is-done' : '')), body = el('div', 'ck-body'), acts = el('div', 'sin-actions');
+                if (cfg.done) {
+                    const c = btn('ck', x.done ? '✓' : '', (x.done ? 'Вернуть: ' : cfg.mark + ': ') + x.t, () => patch(x.id, { done: x.done ? '' : fmtISO(new Date()) }));
+                    c.setAttribute('aria-pressed', String(!!x.done)); r.appendChild(c);
+                }
+                body.appendChild(el('div', 'pf-name', x.t));
+                const meta = [x.n, x.done ? x.done.split('-').reverse().join('.') : ''].filter(Boolean).join(' • ');
+                if (meta) body.appendChild(el('div', 'sin-meta', meta));
+                if (cfg.extra) { const b = cfg.extra(x, btn); if (b) acts.appendChild(b); }
+                acts.append(btn('btn', '✎', 'Изменить: ' + x.t, () => {
+                    const t = prompt(cfg.ph, x.t); if (t === null || !t.trim()) return;
+                    const n = cfg.ph2 ? prompt(cfg.ph2, x.n) : x.n;
+                    patch(x.id, { t: t.trim(), n: n === null ? x.n : n.trim() });
+                }), btn('btn', '✕', 'Удалить: ' + x.t, () => { if (confirm('Удалить «' + x.t + '»?')) save(load().filter(y => y.id !== x.id)); }));
+                r.append(body, acts);
+                return r;
+            }
+            function render() {
+                const box = document.getElementById(cfg.box), l = load(), act = l.filter(x => !x.done), done = l.filter(x => x.done).sort((a, b) => b.done.localeCompare(a.done));
+                if (!box.firstChild) { // форма создаётся один раз, чтобы не терять набранное
+                    if (cfg.title) box.appendChild(el('div', 'orthodox-label', cfg.title));
+                    const f = el('form', 'sin-form'), a = el('input', 'sin-input'), b = cfg.ph2 ? el('input', 'sin-input') : null, go = el('button', 'garmin-btn-today', '+ Добавить');
+                    a.placeholder = cfg.ph; a.setAttribute('aria-label', cfg.ph); f.appendChild(a);
+                    if (b) { b.placeholder = cfg.ph2; b.setAttribute('aria-label', cfg.ph2); f.appendChild(b); }
+                    f.appendChild(go);
+                    f.onsubmit = e => { e.preventDefault(); if (add(a.value, b && b.value)) { a.value = ''; if (b) b.value = ''; } a.focus(); };
+                    box.append(f, el('div', 'ck-list'));
+                }
+                const out = box.lastChild; out.innerHTML = '';
+                if (!act.length) out.appendChild(el('p', 'ck-empty', cfg.empty));
+                act.forEach(x => out.appendChild(row(x)));
+                if (done.length) { out.appendChild(el('div', 'ck-done', cfg.done + ': ' + done.length)); done.forEach(x => out.appendChild(row(x))); }
+            }
+            return { load, add, render, has: t => load().some(x => x.t === t) };
+        }
+
+        const helpList = makeList({ key: 'lifehub_help', box: 'helpBox', title: 'Кому хочу помочь', ph: 'Кому помочь', ph2: 'Чем помочь', mark: 'Помог(ла)', done: 'Уже помог(ла)', empty: 'Впишите, кому хотите помочь. Когда сделаете, отметьте кружком.' });
+        const buyList = makeList({ key: 'lifehub_kitchen_buy', box: 'kitchenBuy', title: 'Купить продукты', ph: 'Что купить', mark: 'Куплено', done: 'Куплено', empty: 'Список покупок пуст.' });
+        function renderKitchen() {
+            const box = document.getElementById('kitchenFast'); box.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const d = addD(strip(new Date()), i), f = getFastInfo(d), r = document.createElement('div');
+                r.className = 'kf-row' + (i ? '' : ' kf-today');
+                r.innerHTML = '<b>' + (i === 0 ? 'Сегодня' : i === 1 ? 'Завтра' : wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()]) + '</b><div>' + (f ? f.text : 'Поста нет') + '</div>';
+                box.appendChild(r);
+            }
+            buyList.render();
+        }
+
+        // ===== Моя церковь =====
+        const CH_KEY = 'lifehub_church';
+        function churchLoad() {
+            let c = null; try { c = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); } catch (e) { }
+            c = c && typeof c === 'object' ? c : {};
+            if (!Array.isArray(c.services)) c.services = [];
+            return c;
+        }
+        function churchSave(c) { localStorage.setItem(CH_KEY, JSON.stringify(c)); }
+        function churchEdit(on) {
+            const c = churchLoad(), form = document.getElementById('churchForm');
+            form.hidden = !on; document.getElementById('churchCard').hidden = on;
+            if (on) { form.querySelectorAll('[data-f]').forEach(i => { i.value = c[i.dataset.f] || ''; }); form.querySelector('[data-f]').focus(); }
+        }
+        document.getElementById('churchCancel').onclick = () => churchEdit(false);
+        document.getElementById('churchForm').onsubmit = e => {
+            e.preventDefault();
+            const c = churchLoad();
+            e.target.querySelectorAll('[data-f]').forEach(i => { c[i.dataset.f] = i.value.trim(); });
+            churchSave(c); churchEdit(false); renderChurch();
+        };
+        document.getElementById('churchAdd').onsubmit = e => {
+            e.preventDefault();
+            const t = document.getElementById('chTime').value, n = document.getElementById('chName'); if (!t) return;
+            const c = churchLoad();
+            c.services.push({ id: Date.now(), dow: Number(document.getElementById('chDow').value), time: t, name: n.value.trim() || 'Богослужение' });
+            churchSave(c); n.value = ''; renderChurch();
+        };
+        function renderChurch() {
+            const c = churchLoad(), card = document.getElementById('churchCard');
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const link = (text, href) => { const a = el('a', '', text); a.href = href; if (/^https/.test(href)) { a.target = '_blank'; a.rel = 'noopener'; } return a; };
+            const tel = v => link(v, 'tel:' + v.replace(/[^\d+]/g, ''));
+            card.innerHTML = '';
+            const filled = ['name', 'addr', 'phone', 'priest', 'pphone', 'site', 'feast', 'note'].some(k => c[k]);
+            card.appendChild(el('div', 'ch-name', c.name || 'Моя церковь'));
+            if (!filled) card.appendChild(el('p', 'ck-empty', 'Впишите свой храм: адрес, телефон, священника и расписание служб будет легко найти.'));
+            const row = (label, node) => { const r = el('div', 'ch-row'), v = el('div', ''); v.append(node); r.append(el('div', 'sin-meta', label), v); card.appendChild(r); };
+            if (c.addr) row('Адрес', link(c.addr, 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.addr)));
+            if (c.phone) row('Телефон', tel(c.phone));
+            if (c.priest) row('Священник', c.priest);
+            if (c.pphone) row('Телефон священника', tel(c.pphone));
+            if (c.site) row('Сайт', /^(https?:\/\/)?[^\s:\/]+\.[^\s]+$/i.test(c.site) ? link(c.site, 'https://' + c.site.replace(/^https?:\/\//i, '')) : c.site);
+            if (c.feast) row('Престольный праздник', c.feast);
+            if (c.note) row('Заметки', c.note);
+            const ed = el('button', filled ? 'btn' : 'home-add-btn', filled ? 'Изменить' : 'Заполнить'); ed.type = 'button'; ed.onclick = () => churchEdit(true);
+            card.appendChild(ed);
+
+            const list = document.getElementById('churchList'), next = document.getElementById('churchNext'), now = new Date();
+            list.innerHTML = ''; next.innerHTML = '';
+            const S = c.services.slice().sort((a, b) => (a.dow + 6) % 7 - (b.dow + 6) % 7 || a.time.localeCompare(b.time));
+            if (!S.length) { list.appendChild(el('p', 'ck-empty', 'Впишите службы, которые бывают каждую неделю.')); return; }
+            const when = S.map(x => { // ближайшее время каждой службы
+                const q = x.time.split(':'), d = addD(strip(now), (x.dow - now.getDay() + 7) % 7); d.setHours(Number(q[0]), Number(q[1]));
+                if (d <= now) d.setDate(d.getDate() + 7);
+                return [d, x];
+            }).sort((a, b) => a[0] - b[0])[0];
+            const days = Math.round((strip(when[0]) - strip(now)) / 86400000);
+            const day = days === 0 ? 'сегодня' : days === 1 ? 'завтра' : wFull[when[0].getDay()].toLowerCase() + ', ' + when[0].getDate() + ' ' + mGen[when[0].getMonth()];
+            next.append(el('div', 'kf-row kf-today', 'Ближайшая служба: ' + when[1].name + ' — ' + day + ' в ' + when[1].time));
+            S.forEach(x => {
+                const r = el('div', 'sin-row'), t = el('div', ''), b = el('button', 'btn', '✕');
+                t.append(el('div', 'pf-name', wFull[x.dow] + ', ' + x.time), el('div', 'sin-meta', x.name));
+                b.type = 'button'; b.setAttribute('aria-label', 'Удалить: ' + x.name + ', ' + wFull[x.dow] + ' ' + x.time);
+                b.onclick = () => { if (!confirm('Удалить службу «' + x.name + '»?')) return; const k = churchLoad(); k.services = k.services.filter(y => y.id !== x.id); churchSave(k); renderChurch(); };
+                r.append(t, b); list.appendChild(r);
+            });
+        }
+
+        // ===== Литература =====
+        const planBooks = makeList({ key: 'lifehub_books_plan', box: 'bookPlan', title: 'Хочу прочитать', ph: 'Название книги', ph2: 'Автор', mark: 'Прочитано', done: 'Прочитано', empty: 'Впишите книгу или выберите из «Списка литературы».' });
+        const myBooks = makeList({
+            key: 'lifehub_books_mine', box: 'bookMine', title: 'Мои книги', ph: 'Название книги', ph2: 'Автор', empty: 'Впишите книги, которые у вас есть.',
+            extra: (x, btn) => planBooks.has(x.t) ? null : btn('btn', 'Прочитать', 'Добавить в «Прочитать»: ' + x.t, () => { planBooks.add(x.t, x.n); myBooks.render(); })
+        });
+        const BOOKS = [ // [раздел, [[название, автор], ...]]
+            ['Священное Писание', [['Новый Завет', ''], ['Псалтирь', ''], ['Притчи Соломона', '']]],
+            ['С чего начать', [['Закон Божий', 'Протоиерей Серафим Слободской'], ['Опыт построения исповеди', 'Архимандрит Иоанн (Крестьянкин)'], ['Школа молитвы', 'Митрополит Антоний Сурожский'], ['Размышления о Божественной литургии', 'Николай Гоголь'], ['Что есть духовная жизнь и как на неё настроиться', 'Святитель Феофан Затворник']]],
+            ['Святые отцы', [['Душеполезные поучения', 'Авва Дорофей'], ['Лествица', 'Преподобный Иоанн Лествичник'], ['Исповедь', 'Блаженный Августин'], ['Беседы на Евангелие от Матфея', 'Святитель Иоанн Златоуст'], ['Беседы на Шестоднев', 'Святитель Василий Великий'], ['Духовные беседы', 'Преподобный Макарий Великий'], ['Слова подвижнические', 'Преподобный Исаак Сирин'], ['Невидимая брань', 'Преподобный Никодим Святогорец'], ['Добротолюбие', '']]],
+            ['Подвижники последних веков', [['Моя жизнь во Христе', 'Святой Иоанн Кронштадтский'], ['Путь ко спасению', 'Святитель Феофан Затворник'], ['Аскетические опыты', 'Святитель Игнатий (Брянчанинов)'], ['Сокровище духовное, от мира собираемое', 'Святитель Тихон Задонский'], ['Беседа о цели христианской жизни', 'Преподобный Серафим Саровский'], ['Собрание писем', 'Преподобный Амвросий Оптинский'], ['Старец Силуан', 'Архимандрит Софроний (Сахаров)'], ['Слова', 'Преподобный Паисий Святогорец'], ['Откровенные рассказы странника духовному своему отцу', '']]],
+            ['Жития святых', [['Жития святых', 'Святитель Димитрий Ростовский'], ['Житие преподобного Антония', 'Святитель Афанасий Великий']]],
+            ['Художественные книги', [['Лето Господне', 'Иван Шмелёв'], ['Богомолье', 'Иван Шмелёв'], ['Соборяне', 'Николай Лесков'], ['Братья Карамазовы', 'Фёдор Достоевский']]]
+        ];
+        let bookTab = 'plan'; const openBookGroups = new Set(['С чего начать']);
+        document.querySelectorAll('#bookTabs .btn').forEach(b => { b.onclick = () => { bookTab = b.dataset.tab; renderBooks(); }; });
+        function renderBooks() {
+            document.querySelectorAll('#bookTabs .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === bookTab)));
+            [['plan', 'bookPlan'], ['catalog', 'bookCatalog'], ['mine', 'bookMine']].forEach(x => { document.getElementById(x[1]).style.display = x[0] === bookTab ? '' : 'none'; });
+            if (bookTab === 'plan') { planBooks.render(); return; }
+            if (bookTab === 'mine') { myBooks.render(); return; }
+            const box = document.getElementById('bookCatalog'); box.innerHTML = '';
+            BOOKS.forEach(g => {
+                const det = document.createElement('details'), sum = document.createElement('summary');
+                det.open = openBookGroups.has(g[0]);
+                det.ontoggle = () => { if (det.open) openBookGroups.add(g[0]); else openBookGroups.delete(g[0]); };
+                sum.textContent = g[0] + ' (' + g[1].length + ')'; det.appendChild(sum);
+                g[1].forEach(k => {
+                    const row = document.createElement('div'), t = document.createElement('div'), b = document.createElement('button'), inList = planBooks.load().some(x => x.t === k[0] && x.n === k[1]);
+                    row.className = 'sin-row';
+                    t.innerHTML = '<div class="pf-name">' + k[0] + '</div>' + (k[1] ? '<div class="sin-meta">' + k[1] + '</div>' : '');
+                    b.type = 'button'; b.className = inList ? 'btn' : 'garmin-btn-today'; b.textContent = inList ? '✓ В списке' : 'Прочитать'; b.disabled = inList;
+                    b.onclick = () => { planBooks.add(k[0], k[1]); renderBooks(); };
+                    row.append(t, b); det.appendChild(row);
+                });
+                box.appendChild(det);
+            });
+        }
+
+        // ===== Калькулятор рабочего и свободного времени =====
+        const TC_KEY = 'lifehub_time_calc';
+        let tc = { days: [0, 1, 2, 3, 4], from: '09:00', to: '18:00', pause: 60, road: 60, sleep: 8, home: 2, pray: 30 };
+        try { const v = JSON.parse(localStorage.getItem(TC_KEY) || 'null'); if (v && Array.isArray(v.days)) tc = Object.assign(tc, v); } catch (e) { }
+        document.querySelectorAll('#tcDays .btn').forEach(b => { b.onclick = () => {
+            const i = Number(b.dataset.day);
+            tc.days = tc.days.includes(i) ? tc.days.filter(x => x !== i) : tc.days.concat(i);
+            renderTimeCalc();
+        }; });
+        document.querySelectorAll('#tcFields input').forEach(i => { i.oninput = () => { tc[i.dataset.f] = i.value; renderTimeCalc(true); }; });
+        function renderTimeCalc(typing) {
+            try { localStorage.setItem(TC_KEY, JSON.stringify(tc)); } catch (e) { }
+            document.querySelectorAll('#tcDays .btn').forEach(b => b.setAttribute('aria-pressed', String(tc.days.includes(Number(b.dataset.day)))));
+            if (!typing) document.querySelectorAll('#tcFields input').forEach(i => { i.value = tc[i.dataset.f]; });
+            const num = (v, k) => Math.max(0, Math.round((parseFloat(String(v).replace(',', '.')) || 0) * k)); // в минуты
+            const min = t => { const q = String(t || '').split(':'); return q.length < 2 ? null : Number(q[0]) * 60 + Number(q[1]); };
+            const a = min(tc.from), b = min(tc.to), n = tc.days.length;
+            const shift = a === null || b === null ? 0 : (b - a + 1440) % 1440; // ночная смена переходит через полночь
+            const pause = Math.min(num(tc.pause, 1), shift), work = shift - pause, road = num(tc.road, 1);
+            const sleep = num(tc.sleep, 60), home = num(tc.home, 60), pray = num(tc.pray, 1), base = sleep + home + pray;
+            const freeWork = 1440 - base - shift - road, freeOff = 1440 - base;
+            const week = Math.max(0, freeWork) * n + Math.max(0, freeOff) * (7 - n);
+            const f = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h && r ? h + ' ч ' + r + ' мин' : h || !r ? h + ' ч' : r + ' мин'; };
+            const cell = (t, v) => '<div><div class="stat-num">' + v + '</div><div class="stat-label">' + t + '</div></div>';
+            document.getElementById('tcSum').innerHTML =
+                cell('работа в неделю', f(work * n)) + cell('свободно в неделю', f(week)) +
+                (n ? cell('свободно в рабочий день', f(Math.max(0, freeWork))) : '') + (n < 7 ? cell('свободно в выходной', f(Math.max(0, freeOff))) : '');
+            const warn = document.getElementById('tcWarn'), over = n && freeWork < 0 ? -freeWork : freeOff < 0 ? -freeOff : 0;
+            warn.hidden = !over;
+            warn.textContent = over ? 'В сутках не хватает: ' + f(over) + '. Проверьте часы сна, работы и дел.' : '';
+            const rows = [['Сон', sleep * 7], ['Работа', work * n], ['Перерыв и дорога', (pause + road) * n], ['Домашние дела', home * 7], ['Молитва', pray * 7], ['Свободное время', week]];
+            document.getElementById('tcRows').innerHTML = rows.map(r => {
+                const pct = Math.min(100, Math.round(r[1] / 10080 * 100));
+                return '<div class="tc-row"><div><span>' + r[0] + '</span><span>' + f(r[1]) + ' • ' + pct + '%</span></div><div class="tc-bar"><i style="width:' + pct + '%"></i></div></div>';
+            }).join('');
+        }
+
+        // ===== Кнопка «Наверх» =====
+        (function () {
+            const b = document.createElement('button');
+            b.type = 'button'; b.id = 'toTop'; b.textContent = '↑'; b.hidden = true;
+            b.title = 'Наверх'; b.setAttribute('aria-label', 'Наверх');
+            b.onclick = () => {
+                const bar = document.getElementById('asBar'); // автопрокрутку ставим на паузу, иначе она потянет обратно
+                if (!bar.hidden && document.getElementById('asToggle').textContent.includes('Пауза')) document.getElementById('asToggle').click();
+                window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            };
+            document.body.appendChild(b);
+            window.addEventListener('scroll', () => { b.hidden = window.scrollY < 500; }, { passive: true });
+        })();
+
         // ===== Отметка «Прочитано» =====
         // Семь молитв отмечаются в календаре (как «выполнено»), остальные чтения — в отдельном журнале
         const READ_KEY = 'lifehub_read_log';
@@ -2750,6 +3149,10 @@
             if (r.prayerCount) rows.push(['Молитвы', r.prayerCount, [count(r.prayers)]]);
             if (r.reads.length) rows.push(['Каноны, акафисты, правило', r.reads.length, [count(r.reads.reduce((o, n) => { o[n] = (o[n] || 0) + 1; return o; }, {}))]]);
             if (r.deeds.length) rows.push(['Сделанные дела', r.deeds.length, r.deeds.map(x => wFull[x[0].getDay()] + ': ' + x[1])]);
+            const inWeek = l => l.load().filter(x => x.done && x.done >= fmtISO(start) && x.done <= fmtISO(end));
+            const helped = inWeek(helpList), books = inWeek(planBooks);
+            if (helped.length) rows.push(['Помощь ближним', helped.length, helped.map(x => x.t + (x.n ? ' — ' + x.n : ''))]);
+            if (books.length) rows.push(['Прочитанные книги', books.length, books.map(x => x.t)]);
             if (r.confessed) rows.push(['Исповедано грехов', r.confessed, []]);
             if (r.given) rows.push(['Отдано десятины', fmtMoney(r.given), []]);
             if (r.income) rows.push(['Записано дохода', fmtMoney(r.income), []]);
@@ -2862,6 +3265,21 @@
             } else if (node.id === 'prayfor') {
                 document.getElementById('prayforView').classList.add('active');
                 renderPrayFor();
+            } else if (node.id === 'rest') {
+                document.getElementById('calcView').classList.add('active');
+                renderTimeCalc();
+            } else if (node.id === 'literature') {
+                document.getElementById('booksView').classList.add('active');
+                renderBooks();
+            } else if (node.id === 'help') {
+                document.getElementById('helpView').classList.add('active');
+                helpList.render();
+            } else if (node.id === 'church') {
+                document.getElementById('churchView').classList.add('active');
+                renderChurch();
+            } else if (node.id === 'kitchen') {
+                document.getElementById('kitchenView').classList.add('active');
+                renderKitchen();
             } else if (node.id === 'notebook') {
                 document.getElementById('notebookView').classList.add('active');
             } else if (node.id === 'work') {
@@ -3087,10 +3505,10 @@
             document.documentElement.dataset.lit = key;
             try { localStorage.setItem('lifehub_lit_last', key); } catch (e) { }
             document.getElementById('litSelect').value = mode;
-            document.getElementById('litInfo').textContent = 'Сегодня: ' + LIT_NAMES[c[0]].toLowerCase() + (c[1] ? ' — ' + c[1] : '') + '.';
+            document.getElementById('litInfo').textContent = 'Сегодня: ' + (c[1] || 'обычный день') + '.';
             const line = document.getElementById('litToday');
-            line.style.display = mode === 'auto' ? '' : 'none';
-            line.querySelector('span').textContent = c[1] ? c[1] + ' • ' + LIT_NAMES[c[0]].toLowerCase() + ' цвет' : LIT_NAMES[c[0]] + ' цвет';
+            line.style.display = mode === 'auto' && c[1] ? '' : 'none';
+            line.querySelector('span').textContent = c[1];
             const meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--side').trim();
         }
@@ -5314,7 +5732,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     (fi ? fastFoodLine(fi) : '<div class="cdl-food">Поста нет</div>') + '</div>' +
                     '<button type="button" class="cdl-add" onclick="openCalDayModal()">+ Добавить</button></div>';
                 const dc = getDayColor(d);
-                if (dc[1]) html += '<div class="cdl-lit"><i data-litday="' + dc[0] + '"></i>' + LIT_NAMES[dc[0]] + ' — ' + dc[1] + '</div>';
+                if (dc[1]) html += '<div class="cdl-lit"><i data-litday="' + dc[0] + '"></i>' + dc[1] + '</div>';
                 let any = false;
                 (o.ev || []).forEach(function (e) {
                     any = true;
