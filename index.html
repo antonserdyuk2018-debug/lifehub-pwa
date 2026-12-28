@@ -1474,6 +1474,9 @@
     #notifyView p.sin-meta { margin: 14px 0 0; }
     .nt-pray { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 17px; cursor: pointer; }
     .nt-pray input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
+    #buyShare [hidden] { display: none !important; }
+    #shState { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+    #shJoin { margin: 12px 0 0; }
 </style>
 </head>
 
@@ -1895,8 +1898,24 @@
 
     <!-- РАЗДЕЛ: КУХНЯ -->
     <section id="kitchenView" class="module-view">
-        <div class="card"><div class="orthodox-label">Что можно есть</div><div id="kitchenFast"></div></div>
         <div class="card" id="kitchenBuy"></div>
+        <div class="card" id="buyShare">
+            <div class="orthodox-label">Общий список с близкими</div>
+            <p id="shState" role="status"></p>
+            <div class="note-acts" id="shOff">
+                <button type="button" class="home-add-btn" id="shMake">Сделать список общим</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="shPaste">У меня есть ссылка</button>
+            </div>
+            <form class="sin-form" id="shJoin" hidden>
+                <input type="text" class="sin-input" id="shLink" placeholder="Вставьте ссылку-приглашение" aria-label="Ссылка-приглашение" autocapitalize="off" autocomplete="off" spellcheck="false">
+                <button class="garmin-btn-today">Подключиться</button>
+            </form>
+            <div class="note-acts" id="shOn">
+                <button type="button" class="home-add-btn" id="shInvite">Пригласить близких</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="shLeave">Отключиться</button>
+            </div>
+        </div>
+        <div class="card"><div class="orthodox-label">Что можно есть</div><div id="kitchenFast"></div></div>
     </section>
 
     <section id="placeholderView" class="module-view">
@@ -2904,7 +2923,7 @@
         // cfg: key — где хранится, box — куда рисовать, ph/ph2 — подсказки полей, done — заголовок выполненных, empty — текст пустого списка
         function makeList(cfg) {
             const load = () => { try { const l = JSON.parse(localStorage.getItem(cfg.key) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
-            const save = l => { localStorage.setItem(cfg.key, JSON.stringify(l)); render(); };
+            const save = l => { localStorage.setItem(cfg.key, JSON.stringify(l)); render(); if (cfg.onSave) cfg.onSave(); };
             const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
             const btn = (cls, text, label, fn) => { const b = el('button', cls, text); b.type = 'button'; if (label) { b.title = label; b.setAttribute('aria-label', label); } b.onclick = fn; return b; };
             function add(t, n) {
@@ -2951,7 +2970,7 @@
         }
 
         const helpList = makeList({ key: 'lifehub_help', box: 'helpBox', title: 'Кому хочу помочь', ph: 'Кому помочь', ph2: 'Чем помочь', mark: 'Помог(ла)', done: 'Уже помог(ла)', empty: 'Впишите, кому хотите помочь. Когда сделаете, отметьте кружком.' });
-        const buyList = makeList({ key: 'lifehub_kitchen_buy', box: 'kitchenBuy', title: 'Купить продукты', ph: 'Что купить', mark: 'Куплено', done: 'Куплено', empty: 'Список покупок пуст.' });
+        const buyList = makeList({ key: 'lifehub_kitchen_buy', box: 'kitchenBuy', title: 'Купить продукты', ph: 'Что купить', mark: 'Куплено', done: 'Куплено', empty: 'Список покупок пуст.', onSave: () => shareChanged() });
         function renderKitchen() {
             const box = document.getElementById('kitchenFast'); box.innerHTML = '';
             for (let i = 0; i < 7; i++) {
@@ -2961,6 +2980,7 @@
                 box.appendChild(r);
             }
             buyList.render();
+            shareRender(); shareSync();
         }
 
         // ===== Уведомления телефона =====
@@ -3088,6 +3108,153 @@
         document.addEventListener('visibilitychange', ntQuiet); // и при сворачивании, и при открытии
         window.addEventListener('online', ntQuiet);
         setInterval(ntQuiet, 15000);
+
+        // ===== Общий список покупок =====
+        // Записи шифруются здесь (AES-GCM); ключ живёт только в ссылке-приглашении и на устройствах семьи.
+        // sh.items — что известно о каждой записи: u — время изменения, s — её вид, p — ещё не отправлена, d — удалена
+        const SH_KEY = 'lifehub_share_buy', SH_LIST = 'lifehub_kitchen_buy';
+        let shBusy = false, shAgain = false, shTimer = 0, shMsg = '', shCache = null;
+        const shLoad = () => { try { const v = JSON.parse(localStorage.getItem(SH_KEY) || 'null'); return v && v.list && v.key ? v : null; } catch (e) { return null; } };
+        const shSave = v => { if (v) localStorage.setItem(SH_KEY, JSON.stringify(v)); else localStorage.removeItem(SH_KEY); };
+        const b64 = a => btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const unb64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        async function shCrypto(k) {
+            if (!shCache || shCache[0] !== k) shCache = [k, await crypto.subtle.importKey('raw', unb64(k), 'AES-GCM', false, ['encrypt', 'decrypt'])];
+            return shCache[1];
+        }
+        async function shEnc(sh, id, o) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(sh.list + id) }, await shCrypto(sh.key), new TextEncoder().encode(JSON.stringify(o))));
+            const all = new Uint8Array(12 + c.length); all.set(iv); all.set(c, 12); return b64(all);
+        }
+        async function shDec(sh, id, x) {
+            const a = unb64(x), c = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.slice(0, 12), additionalData: new TextEncoder().encode(sh.list + id) }, await shCrypto(sh.key), a.slice(12));
+            return JSON.parse(new TextDecoder().decode(c));
+        }
+        // Отметить, что изменилось на этом устройстве (время ставится сразу, даже без интернета)
+        function shareMark(sh) {
+            const now = Date.now(), seen = new Set();
+            buyList.load().forEach(x => {
+                const id = String(x.id), s = JSON.stringify(x), k = sh.items[id]; seen.add(id);
+                if (!k || k.s !== s || k.d) sh.items[id] = { u: Math.max(now, k ? k.u + 1 : 0), s: s, p: 1 };
+            });
+            Object.keys(sh.items).forEach(id => { const k = sh.items[id]; if (!seen.has(id) && !k.d) sh.items[id] = { u: Math.max(now, k.u + 1), s: '', p: 1, d: 1 }; });
+        }
+        function shareChanged() {
+            const sh = shLoad(); if (!sh) return;
+            shareMark(sh); shSave(sh);
+            clearTimeout(shTimer); shTimer = setTimeout(shareSync, 400);
+        }
+        async function shareSync() {
+            if (!shLoad() || !ntServer()) return;
+            if (shBusy) { shAgain = true; return; }
+            shBusy = true;
+            try {
+                for (let i = 0; i < 40; i++) {
+                    const sh = shLoad(); if (!sh) return;
+                    const out = Object.keys(sh.items).filter(id => sh.items[id].p).slice(0, 30), sent = {}, items = [];
+                    for (const id of out) { const k = sh.items[id]; sent[id] = k.u; items.push({ id: id, u: k.u, d: k.d ? 1 : 0, x: await shEnc(sh, id, k.d ? {} : JSON.parse(k.s)) }); }
+                    const r = await fetch(ntServer() + '/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ list: sh.list, since: sh.seq, create: !!sh.fresh, items: items }) });
+                    const o = await r.json().catch(() => ({}));
+                    if (r.status === 404 && o.error === 'no list') { // на сервере списка больше нет: восстанавливаем из этой копии
+                        const z = shLoad(); if (!z || z.list !== sh.list) return;
+                        z.fresh = 1; z.seq = 0; Object.values(z.items).forEach(k => { k.p = 1; }); shSave(z); continue;
+                    }
+                    if (r.status === 404 || o.error === 'bad endpoint') throw new Error('на сервере старый код, его нужно обновить');
+                    if (!r.ok) throw new Error(o.error === 'full' ? 'список переполнен' : o.error || 'сервер не отвечает');
+                    const got = [];
+                    for (const it of o.items) { try { got.push([it, it.d ? null : await shDec(sh, it.id, it.x)]); } catch (e) { } }
+                    // пока шёл обмен, человек мог что-то изменить: берём свежее состояние
+                    const cur = shLoad(); if (!cur || cur.list !== sh.list) return;
+                    shareMark(cur); delete cur.fresh; cur.seq = o.seq; cur.at = Date.now();
+                    out.forEach(id => { const k = cur.items[id]; if (k && k.u === sent[id]) delete k.p; });
+                    let l = buyList.load(), touched = false;
+                    got.forEach(g => {
+                        const it = g[0], k = cur.items[it.id];
+                        if (k && (k.u > it.u || (k.u === it.u && !k.p))) return;
+                        if (it.d) { cur.items[it.id] = { u: it.u, s: '', d: 1 }; const n = l.filter(x => String(x.id) !== it.id); touched = touched || n.length !== l.length; l = n; return; }
+                        const v = g[1], x = { id: v.id, t: String(v.t || ''), n: String(v.n || ''), done: String(v.done || '') }, s = JSON.stringify(x);
+                        if (String(x.id) !== it.id) return;
+                        const at = l.findIndex(y => String(y.id) === it.id);
+                        if (at < 0) { l.push(x); touched = true; } else if (JSON.stringify(l[at]) !== s) { l[at] = x; touched = true; }
+                        cur.items[it.id] = { u: it.u, s: s };
+                    });
+                    Object.keys(cur.items).forEach(id => { const k = cur.items[id]; if (k.d && !k.p && Date.now() - k.u > 90 * 864e5) delete cur.items[id]; });
+                    if (touched) localStorage.setItem(SH_LIST, JSON.stringify(l));
+                    shSave(cur); shMsg = '';
+                    if (touched && activeModuleId === 'kitchen') buyList.render();
+                    if (!Object.values(cur.items).some(k => k.p)) break;
+                }
+            } catch (e) { shMsg = navigator.onLine === false || e instanceof TypeError ? 'Нет связи. Изменения сохранены и отправятся позже.' : 'Не удалось обновить: ' + e.message + '.'; }
+            finally { shBusy = false; shareRender(); if (shAgain) { shAgain = false; shareSync(); } }
+        }
+        function shareRender(text) {
+            const sh = shLoad(), $ = id => document.getElementById(id);
+            $('shOff').hidden = !!sh; $('shOn').hidden = !sh; if (sh) $('shJoin').hidden = true;
+            const t = text || shMsg || (sh ? (sh.at ? '✓ Список общий. Обновлён в ' + new Date(sh.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.' : 'Подключаюсь…')
+                : 'Сейчас список виден только вам. Сделайте его общим, и покупки с галочками будут видны всем, кого вы пригласите.');
+            if ($('shState').textContent !== t) $('shState').textContent = t;
+        }
+        const shLinkText = sh => location.origin + location.pathname + '#buy=' + sh.list + '.' + sh.key;
+        const shParse = t => { const m = String(t).match(/([\w-]{22})\.([\w-]{43})(?![\w-])/); return m && { list: m[1], key: m[2] }; };
+        document.getElementById('shMake').onclick = () => {
+            const rnd = n => b64(crypto.getRandomValues(new Uint8Array(n)));
+            const sh = { list: rnd(16), key: rnd(32), seq: 0, fresh: 1, items: {} };
+            shareMark(sh); shSave(sh); shareRender(); shareSync();
+        };
+        document.getElementById('shPaste').onclick = () => { const f = document.getElementById('shJoin'); f.hidden = !f.hidden; if (!f.hidden) document.getElementById('shLink').focus(); };
+        async function shareJoin(j) {
+            const now = shLoad();
+            if (now && now.list === j.list) { shareSync(); return; }
+            if (now && !confirm('У вас уже есть общий список. Перейти в другой?')) return;
+            shareRender('Подключаюсь…');
+            try { // сначала проверяем, что список есть и ключ подходит, и только потом меняем свой
+                const r = await fetch(ntServer() + '/list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ list: j.list, since: 0 }) }), o = await r.json().catch(() => ({}));
+                if (o.error === 'bad endpoint' || o.error === 'not found') throw new Error('на сервере старый код, его нужно обновить');
+                if (r.status === 404) throw new Error('такого списка нет. Попросите прислать ссылку ещё раз');
+                if (!r.ok) throw new Error(o.error || 'сервер не отвечает');
+                const it = o.items.find(x => !x.d); if (it) { try { await shDec(j, it.id, it.x); } catch (e) { throw new Error('ссылка повреждена'); } }
+            } catch (e) { shareRender('Не удалось подключиться: ' + (e instanceof TypeError ? 'нет связи' : e.message) + '.'); return; }
+            const mine = buyList.load().filter(x => !x.done);
+            const keep = mine.length && confirm('В вашем списке покупок: ' + mine.length + '. Добавить их в общий список?\n\n«Отмена» — оставить только покупки из общего списка.');
+            localStorage.setItem(SH_LIST, JSON.stringify(keep ? mine : []));
+            const sh = { list: j.list, key: j.key, seq: 0, items: {} };
+            shareMark(sh); shSave(sh); shMsg = ''; buyList.render(); shareRender(); await shareSync();
+        }
+        document.getElementById('shJoin').onsubmit = e => {
+            e.preventDefault();
+            const i = document.getElementById('shLink'), j = shParse(i.value);
+            if (!j) { shareRender('Это не похоже на приглашение. Скопируйте ссылку целиком.'); return; }
+            i.value = ''; shareJoin(j);
+        };
+        document.getElementById('shInvite').onclick = async () => {
+            const m = await shareText('Общий список покупок в LifeHub. Откройте ссылку:\n' + shLinkText(shLoad()) + '\n\nНа iPhone: скопируйте её и вставьте в приложении: Кухня → «У меня есть ссылка».');
+            if (m) { shareRender(m); }
+        };
+        document.getElementById('shLeave').onclick = () => {
+            if (!confirm('Отключиться от общего списка? Покупки останутся у вас, но обновляться больше не будут.')) return;
+            shSave(null); shMsg = ''; shareRender();
+        };
+        // Открыли ссылку-приглашение
+        function shareFromLink() {
+            if (!/^#buy=/.test(location.hash)) return;
+            const j = shParse(location.hash), raw = location.href;
+            history.replaceState(null, '', location.pathname + location.search); // ключ не оставляем в адресной строке
+            openModule(hubNodes.find(n => n.id === 'kitchen'));
+            document.getElementById('buyShare').scrollIntoView({ block: 'center' });
+            if (!j) { shareRender('Ссылка неполная. Попросите прислать её ещё раз.'); return; }
+            const phone = /iPhone|iPad/.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+            if (phone) { // в Safari и в приложении на iPhone раздельная память
+                document.getElementById('shJoin').hidden = false; document.getElementById('shLink').value = raw;
+                shareRender('На iPhone скопируйте эту ссылку, откройте LifeHub со значка и вставьте её: Кухня → «У меня есть ссылка».'); return;
+            }
+            if (confirm('Подключить общий список покупок?')) shareJoin(j);
+        }
+        window.addEventListener('load', () => { shareFromLink(); shareSync(); });
+        window.addEventListener('hashchange', shareFromLink);
+        window.addEventListener('online', shareSync);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) shareSync(); });
+        setInterval(() => { if (!document.hidden && activeModuleId === 'kitchen') shareSync(); }, 5000);
 
         // ===== Моя церковь =====
         const CH_KEY = 'lifehub_church';
