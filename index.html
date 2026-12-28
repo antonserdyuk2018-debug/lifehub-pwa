@@ -1035,7 +1035,7 @@
     .hp-nav:hover { background: #e3e3e3; }
     #homePrayerNow { display: block; margin: 10px auto 0; }
     #homePrayerNow[hidden] { display: none; }
-    body.night[data-page="home"] .hp-nav { background: #2a2e35; color: #d9d5cb; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .hp-nav { background: #2a2e35; color: #d9d5cb; }
     #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
     #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
     #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
@@ -1064,22 +1064,34 @@
     body.bm-picking .bm-par:hover { background: #e3eefb; }
     #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: 15px; line-height: 1.35; }
     #bmHint[hidden] { display: none; }
+    /* Автопрокрутка молитв */
+    #asBar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 690; width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; background: #1a1a1a; color: #ffffff; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+    #asBar[hidden] { display: none; }
+    #asBar button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #3a3a3a; color: #ffffff; font-size: 18px; cursor: pointer; }
+    #asBar button:hover { background: #4a4a4a; }
+    #asBar button:disabled, #homeSettingsMenu .fs-row button:disabled { opacity: 0.4; cursor: default; }
+    #asBar #asToggle { min-width: 118px; background: #1565c0; font-size: 15px; font-weight: 700; }
+    #asSpeedBar { min-width: 62px; text-align: center; font-size: 13px; line-height: 1.25; }
+    #asSpeed { font-size: 16px; }
+    body.as-on .gc-content { padding-bottom: 110px; }
+    body.as-on #bmHint { bottom: 92px; }
+    body.night:is([data-page="home"], [data-page="prayers"]) #asBar { background: #33373e; }
     /* Главная: ночной режим */
-    html:has(> body.night[data-page="home"]) { background: #14161a !important; color-scheme: dark; }
-    body.night[data-page="home"] { background: #14161a !important; color: #d9d5cb; }
-    body.night[data-page="home"] .gc-topbar { background: #14161a !important; border-bottom-color: #33373e !important; }
-    body.night[data-page="home"] .gc-topbar *:not(button):not(select):not(input),
-    body.night[data-page="home"] #homeView *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
-    body.night[data-page="home"] .gc-topbar .garmin-btn-ghost, body.night[data-page="home"] .gc-toggle-btn,
-    body.night[data-page="home"] #homeView .garmin-btn-ghost, body.night[data-page="home"] .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
-    body.night[data-page="home"] .home-head { background: #14161a; }
-    body.night[data-page="home"] .cal-kebab { color: #d9d5cb; }
-    body.night[data-page="home"] .cal-kebab:hover, body.night[data-page="home"] .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
-    body.night[data-page="home"] #homeSettingsMenu { background: #22262c; }
-    body.night[data-page="home"] #homePrayerBlock, body.night[data-page="home"] #commPrepPanel { background: #1c1f24; border-color: #33373e !important; }
-    body.night[data-page="home"] .bm-par.bm-on { background: #574814; }
-    body.night[data-page="home"].bm-picking .bm-par:hover { background: #263a52; }
-    body.night[data-page="home"] #bmHint { background: #33373e; }
+    html:has(> body.night:is([data-page="home"], [data-page="prayers"])) { background: #14161a !important; color-scheme: dark; }
+    body.night:is([data-page="home"], [data-page="prayers"]) { background: #14161a !important; color: #d9d5cb; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar { background: #14161a !important; border-bottom-color: #33373e !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar *:not(button):not(select):not(input),
+    body.night:is([data-page="home"], [data-page="prayers"]) :is(#homeView, #prayersView) *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .gc-toggle-btn,
+    body.night:is([data-page="home"], [data-page="prayers"]) #homeView .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .home-head { background: #14161a; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab { color: #d9d5cb; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab:hover, body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
+    body.night:is([data-page="home"], [data-page="prayers"]) #homeSettingsMenu { background: #22262c; }
+    body.night:is([data-page="home"], [data-page="prayers"]) #homePrayerBlock, body.night:is([data-page="home"], [data-page="prayers"]) #commPrepPanel { background: #1c1f24; border-color: #33373e !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .bm-par.bm-on { background: #574814; }
+    body.night:is([data-page="home"], [data-page="prayers"]).bm-picking .bm-par:hover { background: #263a52; }
+    body.night:is([data-page="home"], [data-page="prayers"]) #bmHint { background: #33373e; }
     /* Простой блокнот */
     .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1116,6 +1128,186 @@
     .cdl-prayer { display: flex; gap: 12px; padding: 3px 0; line-height: 1.35; }
     .cdl-prayer.done { opacity: 0.55; text-decoration: line-through; }
     .cdl-prayer span { width: 44px; flex-shrink: 0; }
+    /* ===== Единое оформление разделов: карточки, кнопки, поля, вкладки ===== */
+    :root { --blue: #1565c0; --blue-soft: #e8f0fa; --line: #dcdcdc; --ink-2: #5f6368; }
+    body { -webkit-tap-highlight-color: transparent; }
+    :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid #7fb0ea !important; outline-offset: 2px; }
+    #titheView, #prayforView, #habitsView, #sinsView { max-width: 860px; margin: 0 auto; }
+    #prayersView, #placeholderView, .home-head { max-width: 720px; margin-left: auto; margin-right: auto; }
+
+    body[data-page] :is(.card, .stat-box), body[data-page] #sinsView > div:last-child, body[data-page] #habitsView > div:last-child {
+        background: #ffffff !important; border: 1px solid var(--line) !important; border-radius: 10px !important; padding: 18px; margin-bottom: 14px; min-height: 0 !important;
+    }
+    .sins-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .sins-stats { margin-bottom: 14px; }
+    body[data-page] .sins-stats .stat-box { margin-bottom: 0; }
+    .stat-num { font-size: 24px; font-weight: 700; }
+    .stat-label, .sin-meta { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+    .orthodox-label { margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+
+    /* Кнопки */
+    body[data-page] :is(.btn, .tab-btn, .btn-red, .btn-green, .home-add-btn, .garmin-btn-today, .sin-top-btn, .cdl-add) {
+        min-height: 40px; padding: 8px 16px !important; border-radius: 8px !important; font-size: 15px !important; line-height: 1.25; cursor: pointer;
+    }
+    body[data-page] .btn { background: #f1f1f1; color: #1a1a1a; }
+    body[data-page] .btn:hover { background: #e4e4e4; }
+    body[data-page] .btn:disabled { color: var(--ink-2); cursor: default; }
+    body[data-page] .btn-red { background: var(--blue); color: #ffffff; font-weight: 700; }
+    body[data-page] .btn-red:hover { background: #0f4f9a; }
+    body[data-page] :is(.cdl-add, .sin-row .btn, .sin-row .garmin-btn-today) { flex-shrink: 0; white-space: nowrap; }
+    body[data-page] .sin-top-btn { background: var(--blue-soft); color: #12406f; box-shadow: none; }
+    body[data-page] .sin-top-btn:hover, body[data-page] .sin-top-btn[aria-expanded="true"] { background: #d3e3f6; }
+    body[data-page="sins"] #sinsView #mySinsBtn #mySinsCount { background: #ffffff; }
+    body[data-page] #sinTabBtnCatalog { background: #f1f1f1 !important; }
+
+    /* Поля ввода */
+    body[data-page] :is(.sin-input, .sin-select, .note-input) {
+        min-height: 44px; padding: 9px 12px !important; background: #ffffff !important; border: 1px solid #b9bdc3 !important; border-radius: 8px !important; font-size: 16px !important; color: #1a1a1a;
+    }
+    body[data-page] :is(.sin-input, .note-input)::placeholder { color: #6b7076; opacity: 1; }
+    .sin-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .sin-form .sin-input { flex: 1 1 200px; min-width: 0; }
+    .cal-settings-menu .sin-select { width: 100%; }
+
+    /* Вкладки */
+    .ui-tabs, .tabs-bar { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 10px; background: #f1f1f1; }
+    body[data-page] :is(.ui-tabs .btn, .tabs-bar .tab-btn) { flex: 1 1 0; min-width: 0; border-radius: 7px !important; padding: 8px 10px !important; background: transparent !important; color: #1a1a1a; font-weight: 400 !important; }
+    body[data-page] :is(.ui-tabs .btn[aria-pressed="true"], .tabs-bar .tab-btn.active) { background: #ffffff !important; color: #12406f; font-weight: 700 !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important; }
+
+    /* Строки списков */
+    .sin-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; line-height: 1.4; }
+    .sin-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .sin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    body[data-page] :is(.sin-row, #pfList > div) + :is(.sin-row, div) { border-top: 1px solid #ececec !important; }
+    #tithePaymentsList .sin-row { background: transparent !important; }
+    #activeHabitsList .sin-row > div:first-child > div:first-child, #catalogHabitsList details > div > div, #pfList span { font-size: 16px !important; line-height: 1.4; }
+    #activeHabitsList .sin-row > div:first-child > div:last-child { font-size: 13px !important; }
+    body[data-page] :is(#sinsCatalogList, #catalogHabitsList) details { border: 1px solid var(--line) !important; border-radius: 8px !important; padding: 0 14px !important; }
+    body[data-page] :is(#sinsCatalogList, #catalogHabitsList) summary { padding: 12px 0 !important; font-size: 16px !important; line-height: 1.35; }
+
+    /* Всплывающие меню и подсказки: тёмный текст на белом */
+    .sin-menu, #sinTip, .remind-item { background: #ffffff !important; color: #1a1a1a !important; }
+    body[data-page] :is(.sin-menu, #sinTip, .remind-item) { border: 1px solid var(--line) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
+    .sin-menu button { min-height: 44px; font-size: 16px; }
+    .remind-item button { min-height: 40px; background: var(--blue); color: #ffffff; }
+
+    /* Главная */
+    #homeView .gc-home-square-frame { padding: 0; }
+    body[data-page] #homePrayerBlock { padding: 18px; border-radius: 10px; }
+    body[data-page] #homePrayerBlock summary {
+        display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; border-radius: 8px;
+        background: var(--blue); color: #ffffff !important; font-size: calc(17px * var(--home-fs, 1)); list-style: none;
+    }
+    #homePrayerBlock summary::-webkit-details-marker { display: none; }
+    #homePrayerBlock summary:hover { background: #0f4f9a !important; }
+    body[data-page] #homePrayerBlock details[open] summary { background: #f1f1f1; color: #1a1a1a !important; margin-bottom: 18px; }
+    body[data-page] #homePrayerBlock details[open] summary:hover { background: #e4e4e4 !important; }
+    #homePrayerText { font-size: calc(17px * var(--home-fs, 1)); line-height: 1.65; }
+    #homeView div:has(> #commPrepBtn) { display: block !important; }
+    body[data-page] #commPrepBtn { width: 100%; min-height: 48px; background: var(--blue-soft) !important; color: #12406f !important; font-size: calc(16px * var(--home-fs, 1)) !important; }
+    body[data-page] #commPrepBtn:hover { background: #d3e3f6 !important; }
+
+    body[data-page="home"] #homeView #homePrayerBlock details:not([open]) summary { color: #ffffff !important; }
+
+    /* Молитвы */
+    #prayerBtns { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)) !important; gap: 8px !important; }
+    body[data-page] #prayerBtns .btn { min-height: 48px; background: #f1f1f1 !important; }
+    body[data-page] #prayerBtns .btn[aria-pressed="true"] { background: var(--blue) !important; color: #ffffff; }
+
+    /* Календарь: стрелки стоят в строке с названием месяца */
+    #calendarView .gc-home-square-frame { padding: 0 !important; }
+    #calendarView .garmin-toolbar { padding: 4px 0 !important; flex-wrap: nowrap !important; }
+    #calendarView .garmin-toolbar > div:first-child { flex: 1; min-width: 0; padding-right: 100px; }
+    #calendarView .garmin-month-title { font-weight: 700; color: #1a1a1a; }
+    #calendarView .cal-side-arrow { top: 6px; transform: none; width: 44px; height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 24px; }
+    #calendarView .cal-side-arrow:hover { background: #e4e4e4; }
+    #calendarView .cal-side-arrow.left { left: auto; right: 98px; }
+    #calendarView .cal-side-arrow.right { right: 48px; }
+    .cal-kebab { min-width: 40px; min-height: 40px; }
+    .cal-settings-menu .garmin-view-tabs { gap: 4px; }
+    body[data-page] .garmin-tab-btn { flex: 1; min-height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 15px; cursor: pointer; }
+
+    /* Родословная */
+    #treeCanvas { gap: 26px !important; padding: 20px 10px !important; min-height: 0 !important; }
+    .tree-col { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
+    .tree-col-title { flex: 1 1 100%; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    body[data-page] .person-card { border: 1px solid var(--line) !important; border-top: 4px solid #1e8e3e !important; background: #ffffff; }
+    body[data-page] .person-card.deceased { border-top-color: #6b7280 !important; }
+    body[data-page] .person-card.selected { border-color: var(--blue) !important; }
+    .person-role, .person-dates { font-size: 13px; }
+    .person-name { font-size: 16px; }
+    body[data-page] .add-ancestor-btn { min-height: 48px; border: 1px dashed #8a9099 !important; color: #12406f; font-size: 15px; }
+    body[data-page] #relProfileBox { border: 1px solid var(--line) !important; border-radius: 10px !important; }
+    body[data-page] #relativesView > div { padding: 0 !important; }
+    #relativesView div:has(> #rTabBtnTree), #relStatsText:empty { display: none !important; } /* единственная вкладка: переключать нечего */
+    .profile-avatar { background: var(--blue); }
+
+    .ui-empty { text-align: center; }
+    body[data-page] .ui-empty { padding: 40px 18px; }
+    .ui-empty h2 { margin: 0 0 8px; font-size: 22px; }
+    .ui-empty p { margin: 0 0 18px; color: var(--ink-2); }
+    body[data-page] #notebookFrame { border: 1px solid var(--line) !important; border-radius: 10px; }
+    .note-date, .cdl-sub, .fast-hint { font-size: 14px; }
+
+    .gc-side-foot { display: none; }
+    @media (max-width: 768px) {
+        body[data-page] :is(.btn, .tab-btn, .btn-red, .btn-green, .home-add-btn, .garmin-btn-today, .sin-top-btn, .cdl-add), .cal-kebab, .theme-btn { min-height: 44px; }
+        .gc-content { padding: 14px 14px calc(32px + env(safe-area-inset-bottom, 0px)); }
+        /* Верхняя панель: копии данных перенесены в меню, название раздела видно целиком */
+        .gc-topbar button[onclick^="lifehubExport"], .gc-topbar button[onclick*="lifehubImportFile"] { display: none; }
+        #gcPageTitle { max-width: 56vw; font-size: 18px !important; font-weight: 700 !important; }
+        .gc-topbar .gc-menu-btn { width: 44px; height: 44px; border-radius: 8px; font-size: 22px; }
+        .gc-topbar .garmin-btn-today { padding: 8px 14px !important; }
+        /* Меню */
+        .gc-sidebar, .gc-sidebar:hover { width: min(300px, 84vw); }
+        .gc-nav-item { min-height: 48px; padding: 10px 20px; font-size: 17px; }
+        .gc-brand { padding: 0 20px; }
+        .gc-brand-title { font-size: 19px; }
+        .gc-side-foot { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
+        body[data-page] .gc-side-foot { border-top: 1px solid #2a2a2a !important; }
+        .gc-side-foot div { flex: 1 1 100%; font-size: 14px; }
+        .gc-side-foot button { flex: 1; min-height: 44px; border-radius: 8px; background: #2a2a2a; font-size: 15px; }
+        .home-head { padding: 4px 0; }
+        body[data-page] :is(.card, .stat-box), body[data-page] #sinsView > div:last-child, body[data-page] #habitsView > div:last-child, body[data-page] #homePrayerBlock, body[data-page] #notebookFrame { padding: 14px !important; }
+        #commPrepPanel { padding: 4px 14px 14px; }
+        .sins-stats { grid-template-columns: 1fr; }
+        .sin-form > :is(.btn-red, .btn-green, .garmin-btn-today) { flex: 1 1 100%; }
+        .sin-form .sin-input { max-width: none !important; flex-basis: 100%; }
+        #sinsView > div:first-child > div { width: 100%; }
+        #sinsView > div:first-child > div > * { flex: 1 1 auto; }
+        #sinConfBtn, #sinTabBtnCatalog { width: 100%; }
+        body[data-page] #sinsView .sin-top-btn { padding: 8px 10px !important; }
+        body[data-page] .tabs-bar { white-space: normal; overflow: visible; }
+        body[data-page] .tabs-bar .tab-btn { padding: 8px 6px !important; }
+        #prayerBtns { grid-template-columns: 1fr 1fr !important; }
+        body[data-page] #prayerBtns .btn { padding: 8px !important; }
+        #asStartPrayers { width: 100%; }
+        #asBar { gap: 6px; padding: 6px; }
+        #asBar #asToggle { min-width: 104px; padding: 0 6px; }
+        #asSpeedBar { min-width: 56px; }
+        #homeTodayDateTitle { font-size: min(calc(22px * var(--home-fs, 1)), 5.1vw); }
+        .home-head { gap: 4px; }
+        :is(#mySinsList, #confSinsList) > div { flex-wrap: wrap; }
+        :is(#mySinsList, #confSinsList) > div > div:first-child { flex: 1 1 100% !important; }
+        #calDayModalOverlay .sin-actions { flex-wrap: nowrap; }
+        #calHeaderTodayDate { display: none; }
+        #calendarView .cal-side-wrapper { padding-top: 0 !important; }
+        #calendarView .garmin-toolbar > div:first-child { flex-wrap: nowrap !important; }
+        #calendarView .garmin-month-title { font-size: 17px; line-height: 1.2; }
+        body[data-page] #todayBtn { padding: 8px 12px !important; }
+        body[data-page] #garminCalendarContainer { padding: 4px; }
+        body[data-page] #calDayList { padding: 14px; }
+        .cdl-head { align-items: center; }
+        .cdl-date { font-size: 18px; line-height: 1.25; }
+        body[data-page] #treeCanvas { padding: 4px 0 12px !important; }
+        body[data-page] #noteAdd { flex: 1; }
+    }
+
+    /* Ночной режим для новых элементов */
+    body.night:is([data-page="home"], [data-page="prayers"]) .card { background: #1c1f24 !important; border-color: #33373e !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) :is(#commPrepBtn, #prayerBtns .btn:not([aria-pressed="true"])) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) #homePrayerBlock details[open] summary { background: #2a2e35 !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 </style>
 </head>
 
@@ -1129,6 +1321,11 @@
             <span class="gc-brand-title">LifeHub Connect</span>
         </div>
         <nav class="gc-nav-list" id="gcSidebarNav"></nav>
+        <div class="gc-side-foot">
+            <div>Резервная копия</div>
+            <button type="button" onclick="lifehubExportData()">Сохранить</button>
+            <button type="button" onclick="document.getElementById('lifehubImportFile').click()">Загрузить</button>
+        </div>
     </aside>
 
     <!-- ПРАВАЯ ОСНОВНАЯ ОБЛАСТЬ -->
@@ -1137,7 +1334,7 @@
         <header class="gc-topbar">
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                 <button type="button" class="gc-toggle-btn gc-menu-btn" onclick="toggleMobileMenu()" aria-label="Меню" title="Меню">☰</button>
-                <span style="font-size:16px; font-weight:500; color:#374151;" id="gcPageTitle">Главный экран • Календарь</span>
+                <span style="font-size:16px; font-weight:500; color:#374151;" id="gcPageTitle">Главная</span>
             </div>
 
             <div style="display:flex; align-items:center; gap:16px; font-size:13px; color:#6b7280;">
@@ -1171,6 +1368,13 @@
                                 <button type="button" class="theme-btn" id="themeDay">☀️ День</button>
                                 <button type="button" class="theme-btn" id="themeNight">🌙 Ночь</button>
                             </div>
+                            <div class="cal-settings-title">Автопрокрутка молитв</div>
+                            <div class="fs-row">
+                                <button type="button" class="home-add-btn" id="asSlower" aria-label="Прокручивать медленнее">−</button>
+                                <span id="asSpeed" role="status"></span>
+                                <button type="button" class="home-add-btn" id="asFaster" aria-label="Прокручивать быстрее">+</button>
+                            </div>
+                            <button type="button" class="home-add-btn" id="asStart">▶ Начать прокрутку</button>
                             <div class="cal-settings-title">Закладка</div>
                             <div id="bmInfo"></div>
                             <button type="button" class="home-add-btn" id="bmSet"></button>
@@ -1419,13 +1623,22 @@
         </div>
     </section>
 
+     <section id="placeholderView" class="module-view">
+        <div class="card ui-empty">
+            <h2 id="placeholderTitle"></h2>
+            <p>В этом разделе пока ничего нет.</p>
+            <button type="button" class="home-add-btn" onclick="openModule(hubNodes.find(n => n.id === 'home'))">Вернуться на главную</button>
+        </div>
+    </section>
+
      <section id="prayersView" class="module-view">
         <div id="prayerBtns" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;"></div>
-        <div class="card"><div id="prayerText" style="white-space:pre-line; line-height:1.6; font-size:15px;"></div></div>
+        <button type="button" class="garmin-btn-today" id="asStartPrayers" style="margin-bottom:14px;">▶ Автопрокрутка</button>
+        <div class="card"><div id="prayerText" style="white-space:pre-line; line-height:1.65; font-size:calc(17px * var(--home-fs, 1));"></div></div>
     </section>
 
     <section id="prayforView" class="module-view">
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div class="ui-tabs">
             <button class="btn" id="pfBtn1" onclick="switchPrayFor(1)">🌿 О здравии</button>
             <button class="btn" id="pfBtn2" onclick="switchPrayFor(2)">🕊️ О упокоении</button>
         </div>
@@ -1477,7 +1690,7 @@
 
                     <!-- Справочник всех грехов -->
                     <div id="sinsPanelCatalog" style="display:block;">
-                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «+ На исповедь». Выбранные грехи появляются в поле сверху и автоматически отмечаются значком ⚖️ на ближайшей воскресной службе в календаре.</div>
+                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «Добавить». Выбранные грехи появляются в поле сверху и автоматически отмечаются значком ⚖️ на ближайшей воскресной службе в календаре.</div>
                         <div id="sinsCatalogList"></div>
                     </div>
                 </div>
@@ -1486,9 +1699,9 @@
 
             <!-- РАЗДЕЛ: ВРЕДНЫЕ ПРИВЫЧКИ -->
             <section id="habitsView" class="module-view">
-                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-                    <button class="btn" id="hTabBtnActive" onclick="switchHabitsView('active')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#e5e7eb; font-weight:700;">🔥 Мои вредные привычки</button>
-                    <button class="btn" id="hTabBtnCatalog" onclick="switchHabitsView('catalog')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#fff;">📋 Список всех вредных привычек</button>
+                <div class="ui-tabs">
+                    <button class="btn" id="hTabBtnActive" aria-pressed="true" onclick="switchHabitsView('active')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#e5e7eb; font-weight:700;">🔥 Мои вредные привычки</button>
+                    <button class="btn" id="hTabBtnCatalog" aria-pressed="false" onclick="switchHabitsView('catalog')" style="border:1px solid #6b7280; border-radius:3px; padding:6px 14px; background:#fff;">📋 Список всех вредных привычек</button>
                 </div>
                 <div style="background:#fff; border:1px solid #d1d5db; border-radius:4px; min-height:460px; padding:18px;">
                     <div id="hPanelActive"><div id="activeHabitsList"></div></div>
@@ -1826,7 +2039,7 @@
             if (pc) pc.style.display = cat ? 'block' : 'none';
             [['hTabBtnActive', !cat], ['hTabBtnCatalog', cat]].forEach(x => {
                 const b = document.getElementById(x[0]);
-                if (b) { b.style.background = x[1] ? '#e5e7eb' : '#fff'; b.style.fontWeight = x[1] ? '700' : '500'; }
+                if (b) { b.setAttribute('aria-pressed', String(x[1])); b.style.background = x[1] ? '#e5e7eb' : '#fff'; b.style.fontWeight = x[1] ? '700' : '500'; }
             });
         }
         function renderHabitsModule() {
@@ -2027,7 +2240,7 @@
             try { fs = Number(localStorage.getItem(FS_KEY)) || 100; } catch (e) { }
             function applyFs(v) {
                 fs = Math.min(MAX, Math.max(MIN, v));
-                $('homeView').style.setProperty('--home-fs', fs / 100);
+                document.documentElement.style.setProperty('--home-fs', fs / 100);
                 $('fsValue').textContent = fs + '%';
                 $('fsMinus').disabled = fs <= MIN; $('fsPlus').disabled = fs >= MAX;
             }
@@ -2086,6 +2299,117 @@
                 if (el) el.scrollIntoView({ block: 'start' });
             };
         })();
+        // ===== Автопрокрутка молитв: текст медленно движется сам =====
+        (function () {
+            const $ = id => document.getElementById(id);
+            const KEY = 'lifehub_autoscroll_speed';
+            const PX = [3, 5, 7, 10, 13, 17, 22, 28, 36, 45]; // точек в секунду при обычном шрифте, скорости 1–10
+            let speed = 3;
+            try { speed = Math.min(PX.length, Math.max(1, Math.round(Number(localStorage.getItem(KEY))) || 3)); } catch (e) { }
+
+            const bar = document.createElement('div');
+            bar.id = 'asBar'; bar.hidden = true;
+            bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Автопрокрутка');
+            bar.innerHTML = '<button type="button" id="asToggle"></button>' +
+                '<button type="button" id="asBarSlower" aria-label="Медленнее">−</button><span id="asSpeedBar"></span>' +
+                '<button type="button" id="asBarFaster" aria-label="Быстрее">+</button>' +
+                '<button type="button" id="asClose" aria-label="Закрыть автопрокрутку">✕</button>';
+            document.body.appendChild(bar);
+
+            let box = null, running = false, ended = false, raf = 0, last = 0, pos = 0, holdUntil = 0, touching = false, pinned = -1, lock = null;
+
+            function setSpeed(v) {
+                speed = Math.min(PX.length, Math.max(1, v));
+                $('asSpeed').textContent = speed + ' из ' + PX.length;
+                $('asSpeedBar').innerHTML = 'скорость<br><b>' + speed + '</b>';
+                $('asSlower').disabled = $('asBarSlower').disabled = speed <= 1;
+                $('asFaster').disabled = $('asBarFaster').disabled = speed >= PX.length;
+            }
+            function changeSpeed(d) { setSpeed(speed + d); try { localStorage.setItem(KEY, String(speed)); } catch (e) { } }
+            $('asSlower').onclick = $('asBarSlower').onclick = () => changeSpeed(-1);
+            $('asFaster').onclick = $('asBarFaster').onclick = () => changeSpeed(1);
+            setSpeed(speed);
+
+            const visible = el => el && el.getClientRects().length > 0;
+            const jump = y => window.scrollTo({ top: y, behavior: 'instant' });
+            // Верх текста с учётом закреплённых панелей
+            const toStart = () => jump(window.scrollY + box.getBoundingClientRect().top - 130);
+
+            // Какой текст прокручивать: тот, что сейчас на экране, иначе первый открытый
+            function findBox() {
+                if (visible($('prayersView'))) return $('prayerText');
+                const open = [$('homePrayerDetails').open ? $('homePrayerText') : null, $('commPrepPanel')].filter(visible);
+                if (!open.length) { $('homePrayerDetails').open = true; return $('homePrayerText'); }
+                const mid = window.innerHeight / 2;
+                return open.find(el => { const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; }) || open[0];
+            }
+
+            // Не давать экрану гаснуть, пока текст движется
+            async function keepAwake(on) {
+                try {
+                    if (on && !lock && navigator.wakeLock) {
+                        const l = await navigator.wakeLock.request('screen');
+                        if (!running || lock) { l.release(); return; }
+                        lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; });
+                    } else if (!on && lock) { const l = lock; lock = null; await l.release(); }
+                } catch (e) { }
+            }
+            function setRunning(on) {
+                running = on;
+                $('asToggle').textContent = on ? '⏸ Пауза' : ended ? '↺ Сначала' : '▶ Дальше';
+                cancelAnimationFrame(raf);
+                keepAwake(on);
+                if (on) { pos = window.scrollY; last = 0; holdUntil = 0; raf = requestAnimationFrame(step); }
+            }
+            function step(now) {
+                if (!running) return;
+                if (!visible(box)) { close(); return; } // текст закрыли или ушли в другой раздел
+                const dt = last ? Math.min(100, now - last) : 0;
+                last = now;
+                const y = window.scrollY;
+                if (Math.abs(y - pos) > 2) { pos = y; holdUntil = now + 700; } // читающий сам сдвинул текст
+                if (touching || now < holdUntil) pos = y;
+                else {
+                    // крупнее шрифт — строки выше и слов в них меньше, поэтому темп чтения сохраняем квадратом
+                    const k = (parseFloat(getComputedStyle(box).fontSize) || 16) / 16;
+                    pos += PX[speed - 1] * k * k * dt / 1000;
+                    jump(pos);
+                    const pageEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1;
+                    if (pageEnd || box.getBoundingClientRect().bottom <= window.innerHeight - 90) { ended = true; setRunning(false); return; }
+                }
+                raf = requestAnimationFrame(step);
+            }
+            function start() {
+                box = findBox(); ended = false;
+                // молитва по часам не должна смениться посреди чтения
+                if (box === $('homePrayerText') && homePrayerPick < 0) pinned = homePrayerPick = homePrayerShown;
+                bar.hidden = false; document.body.classList.add('as-on');
+                const r = box.getBoundingClientRect();
+                if (r.top > window.innerHeight / 2 || r.bottom < 130) toStart();
+                setRunning(true);
+            }
+            function close() {
+                ended = false; setRunning(false);
+                bar.hidden = true; document.body.classList.remove('as-on');
+                if (pinned >= 0 && homePrayerPick === pinned) homePrayerPick = -1;
+                pinned = -1;
+            }
+            $('asStart').onclick = () => { $('homeSettingsMenu').classList.remove('open'); $('homeSettingsBtn').setAttribute('aria-expanded', 'false'); start(); };
+            $('asStartPrayers').onclick = start;
+            $('asClose').onclick = close;
+            $('asToggle').onclick = () => {
+                if (running) { setRunning(false); return; }
+                if (!visible(box)) { close(); return; }
+                if (ended) { ended = false; toStart(); }
+                setRunning(true);
+            };
+            // Пока палец на экране — текст стоит, отпустили — идёт дальше с нового места
+            window.addEventListener('touchstart', e => { if (!bar.contains(e.target)) touching = true; }, { passive: true });
+            ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => {
+                if (touching && !e.touches.length) { touching = false; holdUntil = performance.now() + 500; }
+            }, { passive: true }));
+            document.addEventListener('visibilitychange', () => { if (!document.hidden && running) { last = 0; keepAwake(true); } });
+        })();
         function renderPrayers() {
             const btns = document.getElementById('prayerBtns'); if (!btns) return;
             if (prayerSel < 0) { // по умолчанию — ближайший по времени
@@ -2098,7 +2422,8 @@
             prayerHours.forEach((p, i) => {
                 const b = document.createElement('button');
                 b.className = 'btn'; b.style.cssText = 'padding:10px; border:1px solid #6b7280; border-radius:6px; background:' + (i === prayerSel ? '#e5e7eb' : '#fff') + '; font-weight:' + (i === prayerSel ? '700' : '500') + ';';
-                b.textContent = p.i + ' ' + p.t + ' — ' + p.n;
+                b.setAttribute('aria-pressed', String(i === prayerSel));
+                b.textContent = p.t + ' — ' + p.n;
                 b.onclick = () => { prayerSel = i; renderPrayers(); };
                 btns.appendChild(b);
             });
@@ -2119,7 +2444,7 @@
             const l = pfLoad(); l.push({ id: Date.now(), name: v }); localStorage.setItem(pfKey(), JSON.stringify(l)); inp.value = ''; renderPrayFor();
         }
         function renderPrayFor() {
-            [1, 2].forEach(i => { const b = document.getElementById('pfBtn' + i); if (b) { b.style.background = i === pfMode ? '#e5e7eb' : '#fff'; b.style.fontWeight = i === pfMode ? '700' : '500'; b.style.border = '1px solid #6b7280'; } });
+            [1, 2].forEach(i => { const b = document.getElementById('pfBtn' + i); if (b) { b.style.background = i === pfMode ? '#e5e7eb' : '#fff'; b.style.fontWeight = i === pfMode ? '700' : '500'; b.style.border = '1px solid #6b7280'; b.setAttribute('aria-pressed', String(i === pfMode)); } });
             const box = document.getElementById('pfList'); if (!box) return;
             box.innerHTML = '';
             const l = pfLoad();
@@ -3573,7 +3898,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
         function renderProfileSidebar() {
             const box = document.getElementById('relProfileBox');
             const p = familyData.people[familyData.selectedId] || familyData.people.me;
-            const initials = p.name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '👤';
+            const initials = p.name.replace(/[^\p{L}\s-]/gu, '').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '👤';
             const statusBadge = p.status === 'alive'
                 ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🌿 Здравствует</span>'
                 : '<span style="background:#f1f5f9;color:#475569;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🕯️ Упокоился</span>';
