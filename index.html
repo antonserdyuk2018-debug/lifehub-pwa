@@ -623,20 +623,20 @@
         /* тиснёная золотая рамка */
         .gc-sidebar::before {
             content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; right: 12px;
-            border: 1px solid rgba(21, 101, 192, 0.75); box-shadow: 0 0 0 3px rgba(0,0,0,0), inset 0 0 0 3px rgba(21, 101, 192,0);
+            border: 1px solid color-mix(in srgb, var(--blue) 75%, transparent); box-shadow: 0 0 0 3px rgba(0,0,0,0), inset 0 0 0 3px color-mix(in srgb, var(--blue) 0%, transparent);
             pointer-events: none; z-index: 1;
         }
         /* прошитый корешок у правого края */
         .gc-sidebar::after {
             content: ''; position: absolute; top: 0; bottom: 0; right: 5px; width: 0;
-            border-right: 2px dashed rgba(21, 101, 192, 0.65);
+            border-right: 2px dashed color-mix(in srgb, var(--blue) 65%, transparent);
             pointer-events: none; z-index: 1;
         }
         .gc-brand-title { color: #ffffff; text-shadow: 0 1px 1px rgba(60, 30, 10, 0.6); }
-        .gc-logo-ring { border-color: #1565c0; }
+        .gc-logo-ring { border-color: var(--blue); }
         .gc-nav-item { color: #ffffff; text-shadow: 0 1px 1px rgba(60, 30, 10, 0.6); }
         .gc-nav-item:hover { color: #ffffff; }
-        .gc-nav-item.active { color: #ffffff; border-left-color: #1565c0; }
+        .gc-nav-item.active { color: #ffffff; border-left-color: var(--blue); }
         .gc-nav-badge { background: rgba(0,0,0,0.25); color: #ffffff; }
     
         /* Левое меню уже на 0,5 см (только на компьютере; мобильная шторка не меняется) */
@@ -665,7 +665,7 @@
         .notebook-paper {
             display: block; width: 100%; min-height: 420px; resize: vertical;
             font-size: 18px; line-height: 32px; padding: 0 6px; outline: none; color: #1a1a1a;
-            background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(21, 101, 192, 0.35) 31px, rgba(21, 101, 192, 0.35) 32px);
+            background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, color-mix(in srgb, var(--blue) 35%, transparent) 31px, color-mix(in srgb, var(--blue) 35%, transparent) 32px);
             background-attachment: local;
         }
     
@@ -712,7 +712,7 @@
         .cal-settings-menu.open { display: flex; }
         .cal-settings-menu select { width: 100%; }
         .cal-settings-menu .garmin-view-tabs { display: flex; }
-        .cal-settings-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1565c0; }
+        .cal-settings-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
     
         /* Фон главной страницы: храм в тумане, текст светлый */
         body[data-page="home"] {
@@ -729,8 +729,8 @@
         }
         body[data-page="home"] #homeView *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #1a1a1a !important; }
         body[data-page="home"] #homeView { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
-        body[data-page="home"] .home-add-btn { background: rgba(21, 101, 192, 0.2); color: #f6ecd4 !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
-        body[data-page="home"] .home-add-btn:hover { background: rgba(21, 101, 192, 0.34); }
+        body[data-page="home"] .home-add-btn { background: color-mix(in srgb, var(--blue) 20%, transparent); color: #f6ecd4 !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+        body[data-page="home"] .home-add-btn:hover { background: color-mix(in srgb, var(--blue) 34%, transparent); }
         body[data-page="home"] #homeTodayEventsList .past-event-row { opacity: 0.75; filter: none; }
         body[data-page="home"] .gc-topbar *:not(button):not(select):not(input) { color: #1a1a1a !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
 
@@ -764,19 +764,19 @@
         body[data-page="sins"] .gc-topbar *:not(button):not(select):not(input) { color: #1a1a1a !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
     
         /* Раздел «Грехи»: кнопки, меню «К литургии», подсказка с полным текстом */
-        .sin-top-btn { background: rgba(21, 101, 192, 0.16); color: #1a1a1a; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(21, 101, 192, 0.4); }
-        .sin-top-btn:hover, .sin-top-btn[aria-expanded="true"] { background: rgba(21, 101, 192, 0.28); }
-        #mySinsCount { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: rgba(21, 101, 192, 0.85); color: #1b1109; text-align: center; font-size: 12px; }
+        .sin-top-btn { background: color-mix(in srgb, var(--blue) 16%, transparent); color: #1a1a1a; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
+        .sin-top-btn:hover, .sin-top-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--blue) 28%, transparent); }
+        #mySinsCount { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--blue) 85%, transparent); color: #1b1109; text-align: center; font-size: 12px; }
         .sin-menu { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 700; min-width: 290px; flex-direction: column; gap: 4px; padding: 10px; background: rgba(24, 17, 11, 0.96); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
         .sin-menu.open { display: flex; }
-        .sin-menu-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #1565c0; padding: 2px 10px 6px; }
+        .sin-menu-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); padding: 2px 10px 6px; }
         .sin-menu button { background: transparent; color: #1a1a1a; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-        .sin-menu button:hover { background: rgba(21, 101, 192, 0.16); }
-        #mySinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid rgba(21, 101, 192, 0.7) !important; border-radius: 8px; }
+        .sin-menu button:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
+        #mySinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid color-mix(in srgb, var(--blue) 70%, transparent) !important; border-radius: 8px; }
         #mySinsPanel.open, #confSinsPanel.open { display: block; }
-        #confSinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid rgba(21, 101, 192, 0.7) !important; border-radius: 8px; }
+        #confSinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid color-mix(in srgb, var(--blue) 70%, transparent) !important; border-radius: 8px; }
         #selectedSinsField { display: none !important; }
-        .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: rgba(21, 101, 192, 0.55); text-underline-offset: 4px; }
+        .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--blue) 55%, transparent); text-underline-offset: 4px; }
         #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #1a1a1a; border-radius: 8px; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
     
         /* Календарь: вместо значков цветные точки (стиль календаря iPhone) */
@@ -814,7 +814,7 @@
         .cdl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
         .cdl-date { font-size: 20px; font-weight: 700; color: #1a1a1a; }
         .cdl-old { font-size: 13px; color: #5f6368; }
-        .cdl-add { background: rgba(21, 101, 192, 0.14); color: #1a1a1a; padding: 5px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .cdl-add { background: color-mix(in srgb, var(--blue) 14%, transparent); color: #1a1a1a; padding: 5px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
         .cdl-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; line-height: 1.35; }
         .cdl-row .cal-dot { margin-top: 5px; }
         .cdl-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
@@ -825,8 +825,8 @@
         .cal-style-opts button { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px; font-size: 15px; color: #1a1a1a; background: transparent; cursor: pointer; text-align: left; }
         .cal-style-opts button::before { content: ''; display: inline-block; width: 16px; text-align: center; font-weight: 700; }
         .cal-style-opts button.active::before { content: '✓'; }
-        .cal-style-opts button:hover { background: rgba(21, 101, 192, 0.12); }
-        .cal-style-sep { height: 1px; margin: 4px 6px; background: rgba(21, 101, 192, 0.3); }
+        .cal-style-opts button:hover { background: color-mix(in srgb, var(--blue) 12%, transparent); }
+        .cal-style-sep { height: 1px; margin: 4px 6px; background: color-mix(in srgb, var(--blue) 30%, transparent); }
 
         /* Стопка: события полосками друг под другом */
         #calendarView.cal-style-stack #garminCalendarContainer .garmin-day-cell { min-height: 96px; }
@@ -856,8 +856,8 @@
         #calendarView.cal-style-list #calAgenda { display: block; }
         #calendarView.cal-style-list #garminCalendarContainer, #calendarView.cal-style-list #calDayList { display: none !important; }
         .cag-day { display: flex; gap: 14px; padding: 10px 14px; cursor: pointer; }
-        .cag-day + .cag-day { box-shadow: 0 -1px 0 rgba(21, 101, 192, 0.25); }
-        .cag-day:hover { background: rgba(21, 101, 192, 0.08); }
+        .cag-day + .cag-day { box-shadow: 0 -1px 0 color-mix(in srgb, var(--blue) 25%, transparent); }
+        .cag-day:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
         .cag-date { width: 52px; flex-shrink: 0; text-align: center; line-height: 1.1; }
         .cag-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; font-weight: 700; }
         .cag-day.today .cag-num { background: #ff3b30; color: #fff; }
@@ -876,14 +876,14 @@
         }
     
         /* Главная: кнопки «+ Дело» и «+ Напоминание», форма и всплывающее напоминание */
-        .home-add-btn { background: rgba(21, 101, 192, 0.16); color: #1a1a1a; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-shadow: none; }
-        .home-add-btn:hover { background: rgba(21, 101, 192, 0.3); }
+        .home-add-btn { background: color-mix(in srgb, var(--blue) 16%, transparent); color: #1a1a1a; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-shadow: none; }
+        .home-add-btn:hover { background: color-mix(in srgb, var(--blue) 30%, transparent); }
         .home-add-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 14px; }
-        .home-add-title { flex: 1 1 100%; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #1565c0; }
+        .home-add-title { flex: 1 1 100%; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--blue); }
         .home-add-form input, .home-add-form select { padding: 9px 10px; border-radius: 8px; font-size: 15px; color: #1a1a1a; text-shadow: none; }
         #remindBanner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 4000; width: min(340px, 92vw); display: flex; flex-direction: column; gap: 8px; }
         .remind-item { background: rgba(24, 17, 11, 0.97); color: #1a1a1a; padding: 12px 14px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); font-size: 15px; line-height: 1.4; }
-        .remind-item b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #1565c0; margin-bottom: 4px; }
+        .remind-item b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
         .remind-item button { margin-top: 8px; background: rgba(246, 236, 214, 0.18); color: #1a1a1a; padding: 5px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     
     
@@ -1002,11 +1002,11 @@
     /* Блоки: белые, тонкая светлая рамка */
     #calDayList, #calAgenda, #homeTodayBlock, #mySinsPanel, #confSinsPanel, #garminCalendarContainer { background: #ffffff !important; border: 1px solid #dcdcdc !important; border-radius: 8px !important; box-shadow: none !important; }
     /* Кнопки: синие основные */
-    .garmin-btn-today, .btn-green, .home-add-btn, .cdl-add, .gc-topbar .garmin-btn-today { background: #1565c0 !important; color: #ffffff !important; border: 0 !important; border-radius: 6px !important; text-shadow: none !important; }
-    .home-add-btn:hover, .garmin-btn-today:hover { background: #0f4f9a !important; }
-    .garmin-tab-btn.active { background: #1565c0 !important; color: #ffffff !important; }
+    .garmin-btn-today, .btn-green, .home-add-btn, .cdl-add, .gc-topbar .garmin-btn-today { background: var(--blue) !important; color: #ffffff !important; border: 0 !important; border-radius: 6px !important; text-shadow: none !important; }
+    .home-add-btn:hover, .garmin-btn-today:hover { background: var(--blue-2) !important; }
+    .garmin-tab-btn.active { background: var(--blue) !important; color: #ffffff !important; }
     body[data-page] .home-add-btn { color: #ffffff !important; }
-    a, .cdl-old { color: #1565c0; }
+    a, .cdl-old { color: var(--blue); }
     .garmin-btn-ghost, .gc-topbar .garmin-btn-ghost { background: #f1f1f1 !important; color: #1a1a1a !important; }
     .garmin-btn-ghost:hover { background: #e4e4e4 !important; }
     body[data-page] .gc-topbar button * { color: inherit !important; }
@@ -1039,25 +1039,28 @@
     #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
     #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
     #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
-    #homeTodayDateTitle { margin: 0; white-space: nowrap; font-size: min(calc(22px * var(--home-fs, 1)), 5.8vw); text-align: left; }
+    #homeTodayDateTitle { display: none; margin: 0; white-space: nowrap; font-size: 16px; font-weight: 700; }
+    body[data-page="home"] #homeTodayDateTitle { display: block; }
+    body[data-page="home"] #gcPageTitle { display: none; }
     #commPrepBtn { padding: 10px 18px; font-size: calc(16px * var(--home-fs, 1)); }
     #commPrepPanel { margin-top: 14px; padding: 6px 18px 16px; border: 1px solid #dcdcdc !important; border-radius: 8px; }
     #commPrepPanel h3 { margin: 18px 0 6px; font-size: calc(18px * var(--home-fs, 1)); }
     #commPrepPanel p { margin: 0; white-space: pre-line; font-size: calc(16px * var(--home-fs, 1)); line-height: 1.6; }
     #commPrepPanel .conf-note { margin-top: 18px; font-size: calc(13px * var(--home-fs, 1)); line-height: 1.4; }
     /* Главная: дата и настройки остаются на виду при чтении */
-    .home-head { position: sticky; top: 56px; z-index: 250; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; margin-bottom: 8px; background: #ffffff; }
+    .home-head { display: none; }
+    body[data-page="home"] .home-head { display: block; }
     .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     #fsValue { font-size: 16px; }
     #bmInfo { font-size: 14px; line-height: 1.35; }
     .theme-btn { flex: 1; padding: 8px 6px; border-radius: 6px; background: #f1f1f1; color: #1a1a1a; font-size: 14px; cursor: pointer; }
-    .theme-btn[aria-pressed="true"] { background: #1565c0; color: #ffffff; font-weight: 700; }
+    .theme-btn[aria-pressed="true"] { background: var(--blue); color: #ffffff; font-weight: 700; }
     /* Закладка в тексте молитв */
     .bm-line { display: block; margin-bottom: 1em; }
     .bm-line.bm-head { font-weight: 700; font-size: 1.12em; margin: 1.5em 0 0.5em; }
     .bm-line.bm-head:first-child { margin-top: 0; }
     .bm-line:last-child { margin-bottom: 0; }
-    .bm-par { scroll-margin-top: 150px; }
+    .bm-par { scroll-margin-top: 76px; }
     .bm-par.bm-on { background: #fff0b3; border-radius: 4px; }
     .bm-par.bm-on::before { content: '🔖 '; }
     body.bm-picking .bm-par { cursor: pointer; }
@@ -1070,7 +1073,7 @@
     #asBar button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #3a3a3a; color: #ffffff; font-size: 18px; cursor: pointer; }
     #asBar button:hover { background: #4a4a4a; }
     #asBar button:disabled, #homeSettingsMenu .fs-row button:disabled { opacity: 0.4; cursor: default; }
-    #asBar #asToggle { min-width: 118px; background: #1565c0; font-size: 15px; font-weight: 700; }
+    #asBar #asToggle { min-width: 118px; background: var(--blue); font-size: 15px; font-weight: 700; }
     #asSpeedBar { min-width: 62px; text-align: center; font-size: 13px; line-height: 1.25; }
     #asSpeed { font-size: 16px; }
     body.as-on .gc-content { padding-bottom: 110px; }
@@ -1084,7 +1087,7 @@
     body.night:is([data-page="home"], [data-page="prayers"]) :is(#homeView, #prayersView) *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
     body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .gc-toggle-btn,
     body.night:is([data-page="home"], [data-page="prayers"]) #homeView .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .home-head { background: #14161a; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .home-head { background: transparent; }
     body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab { color: #d9d5cb; }
     body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab:hover, body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
     body.night:is([data-page="home"], [data-page="prayers"]) #homeSettingsMenu { background: #22262c; }
@@ -1124,16 +1127,28 @@
     #cdvOverlay .cdv-ev { border-left: 4px solid var(--c) !important; }
     /* Все молитвы дня одним блоком */
     .cdl-prayers { margin: 6px 0; padding: 10px 14px; border-radius: 8px; background: #f6eefb; }
-    .cdl-prayers-title { font-weight: 700; margin-bottom: 4px; }
+    .cdl-prayers-title { display: flex; align-items: center; min-height: 44px; margin: -10px -14px; padding: 0 14px; font-weight: 700; cursor: pointer; list-style: none; }
+    .cdl-prayers-title::-webkit-details-marker { display: none; }
+    .cdl-prayers-title::after { content: '›'; margin-left: auto; font-size: 22px; line-height: 1; transform: rotate(90deg); }
+    .cdl-prayers[open] .cdl-prayers-title { margin-bottom: 0; }
+    .cdl-prayers[open] .cdl-prayers-title::after { transform: rotate(-90deg); }
     .cdl-prayer { display: flex; gap: 12px; padding: 3px 0; line-height: 1.35; }
     .cdl-prayer.done { opacity: 0.55; text-decoration: line-through; }
     .cdl-prayer span { width: 44px; flex-shrink: 0; }
     /* ===== Единое оформление разделов: карточки, кнопки, поля, вкладки ===== */
-    :root { --blue: #1565c0; --blue-soft: #e8f0fa; --line: #dcdcdc; --ink-2: #5f6368; }
+    /* ===== Цвет церковного дня: переменные меняет applyDayColor() ===== */
+    :root { --line: #dcdcdc; --ink-2: #5f6368; --accent: var(--blue); }
+    :root[data-lit="white"] { --blue: #56616f; --blue-2: #414b57; --blue-soft: #edf0f3; --blue-soft-2: #dfe4e9; --blue-ink: #36404b; --page: #ffffff; --side: #eef1f4; --side-ink: #1a1a1a; --stripe: #c9d0d8; }
+    :root, :root[data-lit="gold"] { --blue: #8a6100; --blue-2: #6e4d00; --blue-soft: #f8edcf; --blue-soft-2: #f0dfae; --blue-ink: #5c4100; --page: #fdfaf1; --side: #e0b23c; --side-ink: #1a1a1a; --stripe: #e0b23c; }
+    :root[data-lit="red"] { --blue: #b3202c; --blue-2: #8f1722; --blue-soft: #fae6e7; --blue-soft-2: #f3d0d2; --blue-ink: #8a1520; --page: #fef8f7; --side: #8e1220; --side-ink: #ffffff; --stripe: #b3202c; }
+    :root[data-lit="blue"] { --blue: #1565c0; --blue-2: #0f4f9a; --blue-soft: #e3eefa; --blue-soft-2: #cfe1f5; --blue-ink: #12406f; --page: #f6fafe; --side: #1b5fa6; --side-ink: #ffffff; --stripe: #4a94dc; }
+    :root[data-lit="green"] { --blue: #1f7a40; --blue-2: #176032; --blue-soft: #e2f2e7; --blue-soft-2: #cce6d4; --blue-ink: #175a2f; --page: #f6fbf7; --side: #1c6636; --side-ink: #ffffff; --stripe: #2f9a56; }
+    :root[data-lit="violet"] { --blue: #6a3291; --blue-2: #532673; --blue-soft: #f0e6f6; --blue-soft-2: #e2d1ec; --blue-ink: #4b2467; --page: #fbf8fd; --side: #4b2467; --side-ink: #ffffff; --stripe: #7d3fa8; }
+    :root[data-lit="black"] { --blue: #333333; --blue-2: #111111; --blue-soft: #e9e9e9; --blue-soft-2: #dadada; --blue-ink: #1a1a1a; --page: #f7f7f7; --side: #0f0f0f; --side-ink: #ffffff; --stripe: #0f0f0f; }
     body { -webkit-tap-highlight-color: transparent; }
     :is(button, input, select, textarea, summary):focus-visible { outline: 3px solid #7fb0ea !important; outline-offset: 2px; }
     #titheView, #prayforView, #habitsView, #sinsView { max-width: 860px; margin: 0 auto; }
-    #prayersView, #placeholderView, .home-head { max-width: 720px; margin-left: auto; margin-right: auto; }
+    #prayersView, #placeholderView { max-width: 720px; margin-left: auto; margin-right: auto; }
 
     body[data-page] :is(.card, .stat-box), body[data-page] #sinsView > div:last-child, body[data-page] #habitsView > div:last-child {
         background: #ffffff !important; border: 1px solid var(--line) !important; border-radius: 10px !important; padding: 18px; margin-bottom: 14px; min-height: 0 !important;
@@ -1153,10 +1168,10 @@
     body[data-page] .btn:hover { background: #e4e4e4; }
     body[data-page] .btn:disabled { color: var(--ink-2); cursor: default; }
     body[data-page] .btn-red { background: var(--blue); color: #ffffff; font-weight: 700; }
-    body[data-page] .btn-red:hover { background: #0f4f9a; }
+    body[data-page] .btn-red:hover { background: var(--blue-2); }
     body[data-page] :is(.cdl-add, .sin-row .btn, .sin-row .garmin-btn-today) { flex-shrink: 0; white-space: nowrap; }
-    body[data-page] .sin-top-btn { background: var(--blue-soft); color: #12406f; box-shadow: none; }
-    body[data-page] .sin-top-btn:hover, body[data-page] .sin-top-btn[aria-expanded="true"] { background: #d3e3f6; }
+    body[data-page] .sin-top-btn { background: var(--blue-soft); color: var(--blue-ink); box-shadow: none; }
+    body[data-page] .sin-top-btn:hover, body[data-page] .sin-top-btn[aria-expanded="true"] { background: var(--blue-soft-2); }
     body[data-page="sins"] #sinsView #mySinsBtn #mySinsCount { background: #ffffff; }
     body[data-page] #sinTabBtnCatalog { background: #f1f1f1 !important; }
 
@@ -1172,7 +1187,7 @@
     /* Вкладки */
     .ui-tabs, .tabs-bar { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 10px; background: #f1f1f1; }
     body[data-page] :is(.ui-tabs .btn, .tabs-bar .tab-btn) { flex: 1 1 0; min-width: 0; border-radius: 7px !important; padding: 8px 10px !important; background: transparent !important; color: #1a1a1a; font-weight: 400 !important; }
-    body[data-page] :is(.ui-tabs .btn[aria-pressed="true"], .tabs-bar .tab-btn.active) { background: #ffffff !important; color: #12406f; font-weight: 700 !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important; }
+    body[data-page] :is(.ui-tabs .btn[aria-pressed="true"], .tabs-bar .tab-btn.active) { background: #ffffff !important; color: var(--blue-ink); font-weight: 700 !important; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important; }
 
     /* Строки списков */
     .sin-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; line-height: 1.4; }
@@ -1199,13 +1214,13 @@
         background: var(--blue); color: #ffffff !important; font-size: calc(17px * var(--home-fs, 1)); list-style: none;
     }
     #homePrayerBlock summary::-webkit-details-marker { display: none; }
-    #homePrayerBlock summary:hover { background: #0f4f9a !important; }
+    #homePrayerBlock summary:hover { background: var(--blue-2) !important; }
     body[data-page] #homePrayerBlock details[open] summary { background: #f1f1f1; color: #1a1a1a !important; margin-bottom: 18px; }
     body[data-page] #homePrayerBlock details[open] summary:hover { background: #e4e4e4 !important; }
     #homePrayerText { font-size: calc(17px * var(--home-fs, 1)); line-height: 1.65; }
     #homeView div:has(> #commPrepBtn) { display: block !important; }
-    body[data-page] #commPrepBtn { width: 100%; min-height: 48px; background: var(--blue-soft) !important; color: #12406f !important; font-size: calc(16px * var(--home-fs, 1)) !important; }
-    body[data-page] #commPrepBtn:hover { background: #d3e3f6 !important; }
+    body[data-page] #commPrepBtn { width: 100%; min-height: 48px; background: var(--blue-soft) !important; color: var(--blue-ink) !important; font-size: calc(16px * var(--home-fs, 1)) !important; }
+    body[data-page] #commPrepBtn:hover { background: var(--blue-soft-2) !important; }
 
     body[data-page="home"] #homeView #homePrayerBlock details:not([open]) summary { color: #ffffff !important; }
 
@@ -1223,6 +1238,14 @@
     #calendarView .cal-side-arrow:hover { background: #e4e4e4; }
     #calendarView .cal-side-arrow.left { left: auto; right: 98px; }
     #calendarView .cal-side-arrow.right { right: 48px; }
+    /* Расчерченная сетка */
+    #garminCalendarContainer .garmin-day-cell, #garminCalendarContainer .garmin-th { border-right: 1px solid #cfd2d6 !important; border-bottom: 1px solid #cfd2d6 !important; }
+    #garminCalendarContainer :is(.garmin-day-cell, .garmin-th):nth-child(7n) { border-right: 0 !important; }
+    #garminCalendarContainer .garmin-week-row:last-child .garmin-day-cell { border-bottom: 0 !important; }
+    body[data-page] #garminCalendarContainer { padding: 0 !important; overflow: hidden; }
+    /* «Стопка»: шарики вместо полос */
+    #calendarView.cal-style-stack #garminCalendarContainer .garmin-circles-wrap { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px; }
+    #calendarView.cal-style-stack #garminCalendarContainer .garmin-circle-badge { flex: none; width: 11px; height: 11px; border-radius: 50%; }
     .cal-kebab { min-width: 40px; min-height: 40px; }
     .cal-settings-menu .garmin-view-tabs { gap: 4px; }
     body[data-page] .garmin-tab-btn { flex: 1; min-height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 15px; cursor: pointer; }
@@ -1236,7 +1259,7 @@
     body[data-page] .person-card.selected { border-color: var(--blue) !important; }
     .person-role, .person-dates { font-size: 13px; }
     .person-name { font-size: 16px; }
-    body[data-page] .add-ancestor-btn { min-height: 48px; border: 1px dashed #8a9099 !important; color: #12406f; font-size: 15px; }
+    body[data-page] .add-ancestor-btn { min-height: 48px; border: 1px dashed #8a9099 !important; color: var(--blue-ink); font-size: 15px; }
     body[data-page] #relProfileBox { border: 1px solid var(--line) !important; border-radius: 10px !important; }
     body[data-page] #relativesView > div { padding: 0 !important; }
     #relativesView div:has(> #rTabBtnTree), #relStatsText:empty { display: none !important; } /* единственная вкладка: переключать нечего */
@@ -1267,7 +1290,6 @@
         body[data-page] .gc-side-foot { border-top: 1px solid #2a2a2a !important; }
         .gc-side-foot div { flex: 1 1 100%; font-size: 14px; }
         .gc-side-foot button { flex: 1; min-height: 44px; border-radius: 8px; background: #2a2a2a; font-size: 15px; }
-        .home-head { padding: 4px 0; }
         body[data-page] :is(.card, .stat-box), body[data-page] #sinsView > div:last-child, body[data-page] #habitsView > div:last-child, body[data-page] #homePrayerBlock, body[data-page] #notebookFrame { padding: 14px !important; }
         #commPrepPanel { padding: 4px 14px 14px; }
         .sins-stats { grid-template-columns: 1fr; }
@@ -1285,8 +1307,8 @@
         #asBar { gap: 6px; padding: 6px; }
         #asBar #asToggle { min-width: 104px; padding: 0 6px; }
         #asSpeedBar { min-width: 56px; }
-        #homeTodayDateTitle { font-size: min(calc(22px * var(--home-fs, 1)), 5.1vw); }
-        .home-head { gap: 4px; }
+        #homeTodayDateTitle { font-size: 15px; }
+        body[data-page="home"] .gc-topbar .garmin-btn-today[onclick="openHomeCalendar()"] { display: none; } /* мы уже на главной */
         :is(#mySinsList, #confSinsList) > div { flex-wrap: wrap; }
         :is(#mySinsList, #confSinsList) > div > div:first-child { flex: 1 1 100% !important; }
         #calDayModalOverlay .sin-actions { flex-wrap: nowrap; }
@@ -1308,11 +1330,46 @@
     body.night:is([data-page="home"], [data-page="prayers"]) :is(#commPrepBtn, #prayerBtns .btn:not([aria-pressed="true"])) { background: #2a2e35 !important; color: #d9d5cb !important; }
     body.night:is([data-page="home"], [data-page="prayers"]) #homePrayerBlock details[open] summary { background: #2a2e35 !important; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+    html, body, body[data-page], body[data-page="home"], body[data-page="sins"], body[data-page="calendar"] { background: var(--page) !important; }
+    body[data-page] .gc-topbar { background: var(--page) !important; box-shadow: inset 0 4px 0 var(--stripe); }
+    .gc-sidebar, body[data-page] .gc-sidebar { background: var(--side) !important; }
+    body[data-page] .gc-sidebar * { color: var(--side-ink) !important; }
+    body[data-page] .gc-brand { border-bottom-color: color-mix(in srgb, var(--side-ink) 18%, transparent) !important; }
+    .gc-nav-item:hover { background: color-mix(in srgb, var(--side-ink) 12%, transparent) !important; }
+    .gc-nav-item.active { background: color-mix(in srgb, var(--side-ink) 18%, transparent) !important; border-left-color: var(--side-ink) !important; }
+    .gc-side-foot button { background: color-mix(in srgb, var(--side-ink) 14%, transparent) !important; }
+    #asBar #asToggle { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+    #litToday { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; line-height: 1.35; text-align: center; }
+    #litToday i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--stripe); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
+    #litInfo { max-width: 240px; font-size: 14px; line-height: 1.35; }
+    /* ночью страница остаётся тёмной, меняются кнопки и меню */
+    html:has(> body.night:is([data-page="home"], [data-page="prayers"])), body.night:is([data-page="home"], [data-page="prayers"]) { background: #14161a !important; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar { background: #14161a !important; }
+    :root[data-lit="black"] body.night { --blue: #555b66; --blue-2: #666d79; }
+    :root[data-lit="black"] body.night #litToday i { box-shadow: 0 0 0 1px #d9d5cb; }
+    @media (min-width: 769px) { .gc-sidebar, .gc-topbar { transition: width 0.22s ease, background-color 0.4s ease; } }
+
+    /* Календарь: фон дня — цвет праздника или поста */
+    [data-litday="white"] { --d: #e9edf1; --dot: #ffffff; } [data-litday="gold"] { --d: #fbeec4; --dot: #e0b23c; }
+    [data-litday="red"] { --d: #f9d3d4; --dot: #b3202c; } [data-litday="blue"] { --d: #cfe3f8; --dot: #4a94dc; }
+    [data-litday="green"] { --d: #cfead7; --dot: #2f9a56; } [data-litday="violet"] { --d: #e9dcf2; --dot: #7d3fa8; }
+    [data-litday="black"] { --d: #d2d2d6; --dot: #0f0f0f; }
+    #garminCalendarContainer .garmin-week-row .garmin-day-cell { background: var(--d, #ffffff) !important; }
+    #garminCalendarContainer .garmin-week-row .garmin-day-cell.other-month { background: color-mix(in srgb, var(--d, #ffffff) 40%, #ffffff) !important; }
+    #garminCalendarContainer .garmin-week-row .garmin-day-cell:hover { background: color-mix(in srgb, var(--d, #ffffff) 93%, #000000) !important; }
+    #calAgenda .cag-day, #calAgenda .cag-day.fast { position: relative; background: var(--d, #ffffff); }
+    #calAgenda .cag-day:hover, #calAgenda .cag-day.fast:hover { background: color-mix(in srgb, var(--d, #ffffff) 93%, #000000); }
+    #garminCalendarContainer [data-fastday]::after, #calAgenda [data-fastday]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #7d3fa8; }
+    .cdl-lit { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 15px; line-height: 1.35; }
+    .cdl-lit i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
+    .cdl-fast, .cdl-food { color: #5b2b7d; }
+    @media (max-width: 768px) { .gc-sidebar { height: 100vh; height: 100dvh; min-height: 0; } .gc-nav-list { min-height: 0; } }
 </style>
 </head>
 
 <body data-page="home">
-    <script>try { if (localStorage.getItem('lifehub_home_theme') === 'night') document.body.classList.add('night'); } catch (e) { }</script>
+    <script>try { if (localStorage.getItem('lifehub_home_theme') === 'night') document.body.classList.add('night'); document.documentElement.dataset.lit = localStorage.getItem('lifehub_lit_last') || 'gold'; } catch (e) { }</script>
     <div class="gc-backdrop" id="gcBackdrop" onclick="toggleMobileMenu(false)"></div>
     <!-- ТЁМНЫЙ ЛЕВЫЙ САЙДБАР (GARMIN CONNECT STYLE) -->
     <aside class="gc-sidebar" id="gcSidebar">
@@ -1335,6 +1392,7 @@
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                 <button type="button" class="gc-toggle-btn gc-menu-btn" onclick="toggleMobileMenu()" aria-label="Меню" title="Меню">☰</button>
                 <span style="font-size:16px; font-weight:500; color:#374151;" id="gcPageTitle">Главная</span>
+                <h2 id="homeTodayDateTitle"></h2>
             </div>
 
             <div style="display:flex; align-items:center; gap:16px; font-size:13px; color:#6b7280;">
@@ -1344,17 +1402,10 @@
                 <input type="file" id="lifehubImportFile" accept="application/json,.json" style="display:none" onchange="lifehubImportData(this)">
                 <button id="gcInstallBtn" class="garmin-btn-today" onclick="lifehubInstallApp()" title="Установить на телефон как приложение">📲<span class="gc-btn-lbl"> Установить</span></button>
                 <button class="garmin-btn-today" onclick="openHomeCalendar()">🏠<span class="gc-btn-lbl"> На главную</span></button>
-            </div>
-        </header>
-
-        <main class="gc-content">
-           <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
-            <section id="homeView" class="module-view active">
                 <div class="home-head">
-                    <h2 id="homeTodayDateTitle"></h2>
                     <div class="cal-settings">
                         <button type="button" id="homeSettingsBtn" class="cal-kebab" title="Настройки" aria-label="Настройки главной" aria-expanded="false" aria-controls="homeSettingsMenu">
-                            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
+                            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.5" r="1.7" fill="currentColor"/><circle cx="11" cy="11" r="1.7" fill="currentColor"/><circle cx="11" cy="17.5" r="1.7" fill="currentColor"/></svg>
                         </button>
                         <div id="homeSettingsMenu" class="cal-settings-menu">
                             <div class="cal-settings-title">Размер шрифта</div>
@@ -1368,6 +1419,18 @@
                                 <button type="button" class="theme-btn" id="themeDay">☀️ День</button>
                                 <button type="button" class="theme-btn" id="themeNight">🌙 Ночь</button>
                             </div>
+                            <div class="cal-settings-title">Цвет оформления</div>
+                            <select id="litSelect" class="sin-select" aria-label="Цвет оформления">
+                                <option value="auto">По церковному дню</option>
+                                <option value="white">Белый</option>
+                                <option value="gold">Золотой</option>
+                                <option value="red">Красный</option>
+                                <option value="blue">Голубой</option>
+                                <option value="green">Зелёный</option>
+                                <option value="violet">Фиолетовый</option>
+                                <option value="black">Чёрный</option>
+                            </select>
+                            <div id="litInfo"></div>
                             <div class="cal-settings-title">Автопрокрутка молитв</div>
                             <div class="fs-row">
                                 <button type="button" class="home-add-btn" id="asSlower" aria-label="Прокручивать медленнее">−</button>
@@ -1383,7 +1446,14 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </header>
+
+        <main class="gc-content">
+           <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
+            <section id="homeView" class="module-view active">
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 0; justify-content: flex-start; gap: 16px;">
+                    <div id="litToday"><i aria-hidden="true"></i><span></span></div>
                     <!-- Молитва текущего часа: одна из семи, сменяется сама -->
                     <div id="homePrayerBlock">
                         <div class="hp-row">
@@ -1469,7 +1539,7 @@
 
                             <div class="cal-settings">
                                 <button type="button" id="calSettingsBtn" class="cal-kebab" title="Настройки" aria-label="Настройки" aria-haspopup="true" aria-expanded="false">
-                                    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4" r="2.6" fill="currentColor"/><circle cx="11" cy="11" r="2.6" fill="currentColor"/><circle cx="11" cy="18" r="2.6" fill="currentColor"/></svg>
+                                    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.5" r="1.7" fill="currentColor"/><circle cx="11" cy="11" r="1.7" fill="currentColor"/><circle cx="11" cy="17.5" r="1.7" fill="currentColor"/></svg>
                                 </button>
                                 <div id="calSettingsMenu" class="cal-settings-menu">
                                 <div class="cal-settings-title">Степень поста</div>
@@ -1486,11 +1556,6 @@
                                     <div class="cal-style-sep"></div>
                                     <button type="button" data-style="list" onclick="setCalStyle('list')">Список</button>
                                 </div>
-                                <div class="cal-settings-title">Настройки календаря</div>
-                                <select id="calStyleSelect" class="sin-select" onchange="changeCalStyle()" style="font-size:13px; padding:5px 10px;">
-                                    <option value="new_julian" selected>Новоюлианский</option>
-                                    <option value="julian">Юлианский (ст. ст.)</option>
-                                </select>
                                 <div class="cal-settings-title">События</div>
                                 <select id="calCatFilter" class="sin-select" onchange="render()" style="font-size:13px; padding:5px 10px;">
                                     <option value="all">Все события</option>
@@ -1941,7 +2006,10 @@
             if (el) el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
             // Наступил новый день: обновляем дату и список на главной
             const dayKey = now.toDateString();
-            if (window.__lhDay && window.__lhDay !== dayKey && typeof renderHomeToday === 'function') renderHomeToday();
+            if (window.__lhDay && window.__lhDay !== dayKey) {
+                if (typeof renderHomeToday === 'function') renderHomeToday();
+                applyDayColor();
+            }
             window.__lhDay = dayKey;
         }
         updateLiveClocks();
@@ -2333,7 +2401,7 @@
             const visible = el => el && el.getClientRects().length > 0;
             const jump = y => window.scrollTo({ top: y, behavior: 'instant' });
             // Верх текста с учётом закреплённых панелей
-            const toStart = () => jump(window.scrollY + box.getBoundingClientRect().top - 130);
+            const toStart = () => jump(window.scrollY + box.getBoundingClientRect().top - 76);
 
             // Какой текст прокручивать: тот, что сейчас на экране, иначе первый открытый
             function findBox() {
@@ -2385,7 +2453,7 @@
                 if (box === $('homePrayerText') && homePrayerPick < 0) pinned = homePrayerPick = homePrayerShown;
                 bar.hidden = false; document.body.classList.add('as-on');
                 const r = box.getBoundingClientRect();
-                if (r.top > window.innerHeight / 2 || r.bottom < 130) toStart();
+                if (r.top > window.innerHeight / 2 || r.bottom < 76) toStart();
                 setRunning(true);
             }
             function close() {
@@ -2544,23 +2612,13 @@
         }
 
         // Раньше вид календаря (Компактно/Стопка/...) хранился под тем же ключом, что и церковный стиль, и сбивал даты постов
-        let calCalendarStyle = localStorage.getItem('lifehub_cal_style') || 'new_julian';
-        if (calCalendarStyle !== 'new_julian' && calCalendarStyle !== 'julian') {
-            if (!localStorage.getItem('lifehub_cal_view_style')) localStorage.setItem('lifehub_cal_view_style', calCalendarStyle);
-            calCalendarStyle = 'new_julian';
-            localStorage.setItem('lifehub_cal_style', calCalendarStyle);
-        }
-
-        function changeCalStyle() {
-            const sel = document.getElementById('calStyleSelect');
-            if (sel) {
-                calCalendarStyle = sel.value;
-                localStorage.setItem('lifehub_cal_style', calCalendarStyle);
-                if (typeof render === 'function') render();
-                if (typeof renderDetails === 'function') renderDetails();
-                if (typeof renderHomeToday === 'function') renderHomeToday();
-            }
-        }
+        // Церковный календарь один — юлианский (старый стиль): выбора нет, прежняя настройка удаляется.
+        // Под этим же ключом когда-то хранился вид календаря (Компактно/Стопка/...) — его переносим
+        try {
+            const old = localStorage.getItem('lifehub_cal_style');
+            if (old && old !== 'new_julian' && old !== 'julian' && !localStorage.getItem('lifehub_cal_view_style')) localStorage.setItem('lifehub_cal_view_style', old);
+            localStorage.removeItem('lifehub_cal_style');
+        } catch (e) { }
 
         function getOrthodoxEaster(year) {
             const a = year % 4, b = year % 7, c = year % 19;
@@ -2575,24 +2633,17 @@
         }
 
         function getOrtho(d) {
-            const styleSel = document.getElementById('calStyleSelect');
-            if (styleSel && styleSel.value !== calCalendarStyle) {
-                styleSel.value = calCalendarStyle;
-            }
-
             const y = d.getFullYear();
             const cur = new Date(y, d.getMonth(), d.getDate());
             const cen = Math.floor(y / 100);
             const shift = cen - Math.floor(cen / 4) - 2;
 
-            // Для новоюлианского непереходящие праздники берутся по гражданскому календарю, для юлианского — со сдвигом на 13 дней
-            const fixedDate = (calCalendarStyle === 'new_julian')
-                ? cur
-                : new Date(y, d.getMonth(), d.getDate() - shift);
+            // Непереходящие праздники и посты — по старому стилю (в XX–XXI веках разница с гражданской датой 13 дней)
+            const fixedDate = new Date(y, d.getMonth(), d.getDate() - shift);
 
             const mmdd = String(fixedDate.getMonth() + 1).padStart(2, '0') + '-' + String(fixedDate.getDate()).padStart(2, '0');
 
-            // Главные непереходящие праздники (по новоюлианским датам)
+            // Главные непереходящие праздники (месяц-день по старому стилю)
             const fixedFeasts = {
                 '01-01': { m: 'Обрезание Господне. Свт. Василия Великого', great: true },
                 '01-06': { m: 'Святое Богоявление. Крещение Господне', great: true },
@@ -2650,9 +2701,9 @@
             const isCheeseWeek = (diffDays >= -55 && diffDays <= -49);   // Масленица
             const isTheophany = (mmdd === '01-06');                      // Крещение: поста нет даже в среду и пятницу
 
-            // Апостольский (Петров) пост: с понедельника после Недели всех святых (Пасха + 57 дней) до 28 июня (новоюл.)
+            // Апостольский (Петров) пост: с понедельника после Недели всех святых (Пасха + 57 дней) до 28 июня ст. ст.
             const peterStart = new Date(easter.getFullYear(), easter.getMonth(), easter.getDate() + 57);
-            const peterEnd = (calCalendarStyle === 'new_julian') ? new Date(y, 5, 28) : new Date(y, 6, 11);
+            const peterEnd = new Date(y, 5, 28 + shift);
 
             if (mmdd === '01-05' || mmdd === '12-24' || mmdd === '08-29' || mmdd === '09-14') {
                 fast = 'Строгий пост';
@@ -2670,6 +2721,85 @@
 
             return { ev, fast, mmdd, diffDays };
         }
+
+        // ===== Цвет церковного дня =====
+        // Даты записаны по старому стилю (месяц-день), как в getOrtho(): 12-25 — это 7 января по новому.
+        // Чтобы добавить день, впишите строку в нужный список.
+        const LIT_NAMES = { white: 'Белый', gold: 'Золотой', red: 'Красный', blue: 'Голубой', green: 'Зелёный', violet: 'Фиолетовый', black: 'Чёрный' };
+        const LIT_GREAT = { // великие праздники: важнее воскресенья и поста
+            '12-25': ['white', 'Рождество Христово'], '01-06': ['white', 'Крещение Господне'],
+            '03-25': ['white', 'Благовещение'], '08-06': ['white', 'Преображение Господне'],
+            '06-24': ['red', 'Рождество Иоанна Предтечи'], '08-29': ['red', 'Усекновение главы Иоанна Предтечи'],
+            '02-02': ['blue', 'Сретение Господне'], '08-15': ['blue', 'Успение Богородицы'],
+            '09-08': ['blue', 'Рождество Богородицы'], '10-01': ['blue', 'Покров Богородицы'],
+            '11-21': ['blue', 'Введение во храм Богородицы'], '09-14': ['violet', 'Воздвижение Креста'],
+            '06-29': ['gold', 'Апостолы Пётр и Павел'], '12-06': ['gold', 'Святитель Николай']
+        };
+        const LIT_SAINTS = { // остальные памяти: уступают воскресенью, Великому посту и времени Пасхи
+            '11-08': ['white', 'Собор Архистратига Михаила'], '09-06': ['white', 'Чудо Архистратига Михаила'],
+            '03-26': ['white', 'Собор Архангела Гавриила'], '07-13': ['white', 'Собор Архангела Гавриила'],
+            '04-23': ['red', 'Великомученик Георгий'], '07-27': ['red', 'Великомученик Пантелеимон'],
+            '10-26': ['red', 'Великомученик Димитрий'], '12-04': ['red', 'Великомученица Варвара'],
+            '07-08': ['blue', 'Казанская икона Божией Матери'], '10-22': ['blue', 'Казанская икона Божией Матери'],
+            '06-26': ['blue', 'Тихвинская икона Божией Матери'], '07-28': ['blue', 'Смоленская икона Божией Матери'],
+            '08-26': ['blue', 'Владимирская икона Божией Матери'], '11-27': ['blue', 'Икона Божией Матери «Знамение»'],
+            '01-02': ['green', 'Преподобный Серафим Саровский'], '07-19': ['green', 'Преподобный Серафим Саровский'],
+            '07-05': ['green', 'Преподобный Сергий Радонежский'], '09-25': ['green', 'Преподобный Сергий Радонежский'],
+            '08-01': ['violet', 'Происхождение Честных Древ Креста'],
+            '05-09': ['gold', 'Святитель Николай'], '01-30': ['gold', 'Собор трёх святителей'], '07-20': ['gold', 'Пророк Илия'],
+            '05-08': ['gold', 'Апостол Иоанн Богослов'], '09-26': ['gold', 'Апостол Иоанн Богослов'], '11-30': ['gold', 'Апостол Андрей Первозванный']
+        };
+        // Возвращает [цвет, причина]; первое подошедшее правило важнее следующих
+        function getDayColor(d) {
+            const o = getOrtho(d), k = o.mmdd, df = o.diffDays, dow = d.getDay();
+            if (df >= -6 && df <= -1) { // Страстная седмица: Благовещение цвет не меняет
+                if (df === -3) return ['violet', 'Великий Четверг'];
+                return ['black', df === -2 ? 'Великая Пятница' : df === -1 ? 'Великая Суббота' : 'Страстная седмица'];
+            }
+            if (df >= 0 && df <= 6) return ['red', df ? 'Светлая седмица' : 'Пасха'];
+            if (df === -7) return ['green', 'Вход Господень в Иерусалим'];
+            if (df === 39) return ['white', 'Вознесение Господне'];
+            if (df === 49) return ['green', 'День Святой Троицы'];
+            if (df === 50) return ['green', 'День Святого Духа'];
+            if (LIT_GREAT[k]) return LIT_GREAT[k];
+            if (df >= -48 && df <= -8) {
+                if (df === -28) return ['violet', 'Крестопоклонная неделя'];
+                if (dow === 0) return ['violet', 'Воскресенье Великого поста'];
+                if (dow === 6) return ['violet', 'Суббота Великого поста'];
+                return ['black', 'Великий пост'];
+            }
+            if (df >= 7 && df <= 38) return ['red', 'Пасхальные дни'];
+            if (k >= '12-25' || k <= '01-04') return k === '01-02' && dow !== 0 ? LIT_SAINTS[k] : ['white', 'Святки'];
+            if (dow === 0) return ['gold', 'Воскресный день'];
+            if (LIT_SAINTS[k]) return LIT_SAINTS[k];
+            return o.fast !== 'Поста нет' ? ['violet', k === '12-24' ? 'Рождественский сочельник' : k === '01-05' ? 'Крещенский сочельник' : o.fast] : ['gold', ''];
+        }
+        // Атрибуты для фона дня в календаре: цвет дня и полоска, если в праздник или воскресенье сохраняется пост
+        function litAttrs(d) {
+            const c = getDayColor(d);
+            return { lit: c[1] ? c[0] : '', fast: getOrtho(d).fast !== 'Поста нет' && c[0] !== 'violet' && c[0] !== 'black' };
+        }
+        function applyDayColor() {
+            let mode = 'auto';
+            try { mode = localStorage.getItem('lifehub_lit_mode') || 'auto'; } catch (e) { }
+            if (!LIT_NAMES[mode]) mode = 'auto';
+            const c = getDayColor(new Date()), key = mode === 'auto' ? c[0] : mode;
+            document.documentElement.dataset.lit = key;
+            try { localStorage.setItem('lifehub_lit_last', key); } catch (e) { }
+            document.getElementById('litSelect').value = mode;
+            document.getElementById('litInfo').textContent = 'Сегодня: ' + LIT_NAMES[c[0]].toLowerCase() + (c[1] ? ' — ' + c[1] : '') + '.';
+            const line = document.getElementById('litToday');
+            line.style.display = mode === 'auto' ? '' : 'none';
+            line.querySelector('span').textContent = c[1] ? c[1] + ' • ' + LIT_NAMES[c[0]].toLowerCase() + ' цвет' : LIT_NAMES[c[0]] + ' цвет';
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--side').trim();
+        }
+        document.getElementById('litSelect').onchange = function () {
+            try { localStorage.setItem('lifehub_lit_mode', this.value); } catch (e) { }
+            applyDayColor();
+        };
+        applyDayColor();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) applyDayColor(); });
 
         // ===== Степень поста: что можно есть в конкретный день =====
         // Монашеский — по Типикону; для мирян — распространённая смягчённая практика (единого устава для мирян нет)
@@ -3136,6 +3266,10 @@
                     } else if (isFastDay) {
                         cell.classList.add('cal-fast-day');
                     }
+
+                    const la = litAttrs(cellDate);
+                    if (la.lit) cell.dataset.litday = la.lit;
+                    if (la.fast) cell.dataset.fastday = '1';
 
                     // Вывод названия праздника и поста внутри ячейки
                     if ((orthoInfo.ev && orthoInfo.ev.length > 0) || isFastDay) {
@@ -4876,6 +5010,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '</div>' +
                     (fi ? fastFoodLine(fi) : '<div class="cdl-food">Поста нет</div>') + '</div>' +
                     '<button type="button" class="cdl-add" onclick="openCalDayModal()">+ Добавить</button></div>';
+                const dc = getDayColor(d);
+                if (dc[1]) html += '<div class="cdl-lit"><i data-litday="' + dc[0] + '"></i>' + LIT_NAMES[dc[0]] + ' — ' + dc[1] + '</div>';
                 let any = false;
                 (o.ev || []).forEach(function (e) {
                     any = true;
@@ -4885,9 +5021,9 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 const prayers = notes.filter(n => n.prayerHour);
                 if (prayers.length) {
                     any = true;
-                    html += '<div class="cdl-prayers"><div class="cdl-prayers-title">' + calDot('#af52de', true) + 'Молитвы</div>' + prayers.map(function (n) {
+                    html += '<details class="cdl-prayers"' + (list.querySelector('.cdl-prayers[open]') ? ' open' : '') + '><summary class="cdl-prayers-title">' + calDot('#af52de', true) + 'Молитвы</summary>' + prayers.map(function (n) {
                         return '<div class="cdl-prayer' + ((n.doneDates || []).includes(ds) ? ' done' : '') + '"><span>' + n.text.slice(0, 5) + '</span><div>' + escHtml(n.text.slice(5).replace(/^\s*•\s*(Молитва:\s*)?/, '')) + '</div></div>';
-                    }).join('') + '</div>';
+                    }).join('') + '</details>';
                 }
                 notes.filter(n => !n.prayerHour).forEach(function (n) {
                     any = true;
@@ -4963,7 +5099,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                             (n.confessionSins ? '<div class="cdl-sub">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div></div>';
                     });
                     if (!items && !fi) continue;
-                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + (isRedDay(d) ? ' red' : '') + (fi ? ' fast' : '') + '" data-iso="' + ds + '">' +
+                    const la = litAttrs(d);
+                    html += '<div class="cag-day' + (ds === todayISO ? ' today' : '') + (isRedDay(d) ? ' red' : '') + (fi ? ' fast' : '') + '"' + (la.lit ? ' data-litday="' + la.lit + '"' : '') + (la.fast ? ' data-fastday="1"' : '') + ' data-iso="' + ds + '">' +
                         '<div class="cag-date"><div class="cag-num">' + d.getDate() + '</div><div class="cag-wd">' + wd[d.getDay()] + '</div>' + '</div>' +
                         '<div class="cag-items">' + items + '</div></div>';
                 }
