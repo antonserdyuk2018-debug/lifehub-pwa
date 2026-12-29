@@ -37,7 +37,7 @@
             border: 1px solid #9ca3af;
             background: rgba(255, 255, 255, 0.85);
             color: #374151;
-            font-size: 16px;
+            font-size: var(--f16, 16px);
             font-weight: 700;
             line-height: 1;
             display: flex;
@@ -124,7 +124,7 @@
             content: ''; position: absolute; right: -4px; top: 7px;
             width: 7px; height: 6px; background: var(--sidebar-bg);
         }
-        .gc-brand-title { font-size: 16px; font-weight: 700; color: #fff; white-space: nowrap; }
+        .gc-brand-title { font-size: var(--f16, 16px); font-weight: 700; color: #fff; white-space: nowrap; }
 
         .gc-nav-list { flex: 1; padding: 8px 0; overflow-y: auto; }
         .gc-nav-item {
@@ -137,7 +137,7 @@
             white-space: nowrap;
             border-left: 3px solid transparent;
             transition: background 0.15s, color 0.15s;
-            font-size: 14px;
+            font-size: var(--f14, 14px);
         }
         .gc-nav-item:hover { background: var(--sidebar-hover); color: #fff; }
         .gc-nav-item.active {
@@ -146,9 +146,9 @@
             border-left-color: #3b82f6;
             font-weight: 500;
         }
-        .gc-nav-icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+        .gc-nav-icon { font-size: var(--f18, 18px); width: 22px; text-align: center; flex-shrink: 0; }
         .gc-nav-badge {
-            margin-left: auto; font-size: 10px; background: #374151; color: #9ca3af;
+            margin-left: auto; font-size: var(--f10, 10px); background: #374151; color: #9ca3af;
             padding: 2px 6px; border-radius: 10px;
         }
         .gc-nav-item.ready .gc-nav-badge { background: #1d4ed8; color: #fff; }
@@ -183,7 +183,7 @@
         .gc-toggle-btn {
             width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db;
             background: #fff; color: #374151; cursor: pointer; display: inline-flex;
-            align-items: center; justify-content: center; font-size: 14px;
+            align-items: center; justify-content: center; font-size: var(--f14, 14px);
         }
         .gc-toggle-btn:hover { background: #f3f4f6; }
 
@@ -206,22 +206,22 @@
  /* Стили календаря в стиле Garmin Connect (высокие ячейки + чистые иконки) */
         .garmin-cal-wrap { background: #fff; border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); overflow: visible; }
         .garmin-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; gap: 12px; }
-        .garmin-btn-today { background: #60a5fa; color: #fff; border: none; border-radius: 4px; padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; }
+        .garmin-btn-today { background: #60a5fa; color: #fff; border: none; border-radius: 4px; padding: 6px 14px; font-size: var(--f13, 13px); font-weight: 500; cursor: pointer; }
         .garmin-btn-today:hover { background: #3b82f6; }
         .garmin-btn-ghost { background: #e5e7eb; color: #374151; }
         .garmin-btn-ghost:hover { background: #d1d5db; }
-        .garmin-nav-arrow { background: none; border: none; font-size: 18px; color: #6b7280; cursor: pointer; padding: 4px 8px; }
+        .garmin-nav-arrow { background: none; border: none; font-size: var(--f18, 18px); color: #6b7280; cursor: pointer; padding: 4px 8px; }
         .garmin-nav-arrow:hover { color: #111827; }
-        .garmin-month-title { font-size: 20px; font-weight: 400; color: #374151; }
+        .garmin-month-title { font-size: var(--f20, 20px); font-weight: 400; color: #374151; }
         .garmin-view-switch { display: inline-flex; border: 1px solid #d1d5db; border-radius: 4px; overflow: hidden; }
-        .garmin-view-btn { background: #fff; border: none; border-right: 1px solid #d1d5db; padding: 6px 14px; font-size: 13px; color: #374151; cursor: pointer; }
+        .garmin-view-btn { background: #fff; border: none; border-right: 1px solid #d1d5db; padding: 6px 14px; font-size: var(--f13, 13px); color: #374151; cursor: pointer; }
         .garmin-view-btn:last-child { border-right: none; }
         .garmin-view-btn.active { background: #6b7280; color: #fff; font-weight: 500; }
 
         /* Сетка: 7 продолговатых колонок дней + правая колонка итогов */
         .garmin-grid-header { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 165px; background: #fff; border-bottom: 1px solid #d1d5db; }
-        .garmin-th { padding: 10px 4px; text-align: center; font-size: 13px; font-weight: 500; color: #374151; border-right: 1px solid #e5e7eb; }
-        .garmin-th-summary { padding: 8px 6px; text-align: center; font-size: 12px; font-weight: 500; color: #fff; background: #6b7280; line-height: 1.25; }
+        .garmin-th { padding: 10px 4px; text-align: center; font-size: var(--f13, 13px); font-weight: 500; color: #374151; border-right: 1px solid #e5e7eb; }
+        .garmin-th-summary { padding: 8px 6px; text-align: center; font-size: var(--f12, 12px); font-weight: 500; color: #fff; background: #6b7280; line-height: 1.25; }
 
         .garmin-week-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) 165px; border-bottom: 1px solid #e5e7eb; position: relative; }
         .garmin-day-cell {
@@ -234,16 +234,16 @@
         .garmin-day-cell.today-cell { box-shadow: inset 0 0 0 2px #1f2937; }
         .garmin-day-cell.selected-cell { box-shadow: inset 0 0 0 2px #2563eb; }
 
-        .garmin-day-num { font-size: 13px; font-weight: 400; color: #374151; display: flex; justify-content: space-between; align-items: center; }
+        .garmin-day-num { font-size: var(--f13, 13px); font-weight: 400; color: #374151; display: flex; justify-content: space-between; align-items: center; }
         .garmin-day-cell.other-month .garmin-day-num { color: #9ca3af; }
-        .garmin-add-hint { opacity: 0; font-size: 12px; font-weight: 700; color: #2563eb; background: #dbeafe; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: opacity 0.15s; }
+        .garmin-add-hint { opacity: 0; font-size: var(--f12, 12px); font-weight: 700; color: #2563eb; background: #dbeafe; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: opacity 0.15s; }
         .garmin-day-cell:hover .garmin-add-hint { opacity: 1; }
 
        /* Контейнер чистых иконок внутри продолговатой ячейки */
         .garmin-circles-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
         .garmin-circle-badge {
             display: inline-flex; align-items: center; justify-content: center;
-            font-size: 20px; line-height: 1; position: relative; cursor: pointer;
+            font-size: var(--f20, 20px); line-height: 1; position: relative; cursor: pointer;
             transition: transform 0.15s ease, filter 0.15s ease;
         }
         .garmin-circle-badge:hover {
@@ -256,7 +256,7 @@
         .garmin-circle-tooltip {
             display: none; position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
             background: #1f2937; color: #fff; padding: 7px 10px; border-radius: 6px;
-            font-size: 12px; line-height: 1.35; white-space: nowrap; z-index: 120;
+            font-size: var(--f12, 12px); line-height: 1.35; white-space: nowrap; z-index: 120;
             box-shadow: 0 6px 16px rgba(0,0,0,0.25); pointer-events: none;
         }
         .garmin-circle-tooltip::after {
@@ -269,16 +269,16 @@
         .garmin-day-hover-card {
             display: none; position: absolute; top: 28px; left: 6px; min-width: 210px; max-width: 260px;
             background: rgba(255,255,255,0.98); border: 1px solid #cbd5e1; border-radius: 6px;
-            padding: 8px 10px; font-size: 12px; color: #1f2937; box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+            padding: 8px 10px; font-size: var(--f12, 12px); color: #1f2937; box-shadow: 0 8px 20px rgba(0,0,0,0.16);
             z-index: 90; pointer-events: none;
         }
         .garmin-day-cell:hover .garmin-day-hover-card { display: block; }
         .garmin-day-cell:has(.garmin-circle-badge:hover) .garmin-day-hover-card,
         .garmin-day-cell:has(.garmin-popup) .garmin-day-hover-card { display: none; }
 
-        .garmin-week-summary { background: #6b7280; color: #fff; padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-bottom: 1px solid #9ca3af; }
-        .garmin-sum-label { color: #e5e7eb; font-size: 11px; }
-        .garmin-sum-val { font-size: 14px; font-weight: 500; color: #fff; }
+        .garmin-week-summary { background: #6b7280; color: #fff; padding: 10px 12px; font-size: var(--f12, 12px); display: flex; flex-direction: column; justify-content: center; gap: 6px; border-bottom: 1px solid #9ca3af; }
+        .garmin-sum-label { color: #e5e7eb; font-size: var(--f11, 11px); }
+        .garmin-sum-val { font-size: var(--f14, 14px); font-weight: 500; color: #fff; }
 
         /* Всплывающее окно "Добавить" как на скриншоте Garmin */
         .garmin-popup {
@@ -286,8 +286,8 @@
             border: 1px solid #d1d5db; border-radius: 6px; box-shadow: 0 10px 25px rgba(0,0,0,0.16);
             z-index: 200; padding: 12px 0; cursor: default;
         }
-        .garmin-popup-header { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; border-bottom: 1px solid #f3f4f6; font-size: 15px; font-weight: 400; color: #374151; }
-        .garmin-popup-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; font-size: 13px; color: #374151; cursor: pointer; }
+        .garmin-popup-header { display: flex; justify-content: space-between; align-items: center; padding: 0 14px 8px; border-bottom: 1px solid #f3f4f6; font-size: var(--f15, 15px); font-weight: 400; color: #374151; }
+        .garmin-popup-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; font-size: var(--f13, 13px); color: #374151; cursor: pointer; }
         .garmin-popup-item:hover { background: #f3f4f6; color: #111827; }
 @media (max-width: 920px) { .radial-arena { height: auto; flex-direction: column; gap: 12px; padding: 20px 0; } .center-circle { width: 240px; height: 240px; margin-bottom: 16px; } .hub-node { position: static; transform: none !important; width: 100%; max-width: 340px; } .calendar-layout, .sins-stats { grid-template-columns: 1fr; } }
  /* Стили карточек генеалогического древа */
@@ -298,7 +298,7 @@
             border-bottom: 1px dashed #e5e7eb;
         }
         .tree-gen-label {
-            font-size: 11px;
+            font-size: var(--f11, 11px);
             text-transform: uppercase;
             letter-spacing: 0.6px;
             color: #6b7280;
@@ -339,17 +339,17 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
         }
         .person-role {
-            font-size: 11px;
+            font-size: var(--f11, 11px);
             color: #6b7280;
             margin-bottom: 3px;
         }
         .person-name {
-            font-size: 14px;
+            font-size: var(--f14, 14px);
             font-weight: 700;
             color: #111827;
         }
         .person-dates {
-            font-size: 11px;
+            font-size: var(--f11, 11px);
             color: #6b7280;
             margin-top: 4px;
         }
@@ -360,7 +360,7 @@
             padding: 10px 14px;
             min-width: 140px;
             color: #4b5563;
-            font-size: 13px;
+            font-size: var(--f13, 13px);
             cursor: pointer;
             transition: all 0.15s;
         }
@@ -375,7 +375,7 @@
             border-radius: 50%;
             background: #1d70b8;
             color: #ffffff;
-            font-size: 20px;
+            font-size: var(--f20, 20px);
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -440,7 +440,7 @@
             background: #ffffff;
             border: 1px solid #d1d5db;
             border-radius: 6px;
-            font-size: 26px;
+            font-size: var(--f26, 26px);
             line-height: 1;
             color: #4b5563;
             cursor: pointer;
@@ -489,7 +489,7 @@
             display: flex;
             flex-direction: column;
             gap: 2px;
-            font-size: 10px;
+            font-size: var(--f10, 10px);
             line-height: 1.2;
             text-align: left;
         }
@@ -524,7 +524,7 @@
             border: 1px solid #9ca3af;
             background: rgba(255, 255, 255, 0.85);
             color: #374151;
-            font-size: 16px;
+            font-size: var(--f16, 16px);
             font-weight: 700;
             line-height: 1;
             display: flex;
@@ -554,7 +554,7 @@
         @media (hover: none) { .cal-cell-add-btn { opacity: 0.55; } }
         @media (max-width: 768px) {
             html { -webkit-text-size-adjust: 100%; }
-            input, select, textarea { font-size: 16px !important; }
+            input, select, textarea { font-size: var(--f16, 16px) !important; }
 
             /* Боковое меню: выезжающая шторка по кнопке ☰ */
             .gc-menu-btn { display: inline-flex; flex-shrink: 0; }
@@ -566,7 +566,7 @@
             /* Верхняя панель */
             .gc-topbar { padding: 0 10px; gap: 8px; }
             #gcLiveClock { display: none; }
-            #gcPageTitle { display: block; font-size: 14px !important; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #gcPageTitle { display: block; font-size: var(--f14, 14px) !important; max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
             .gc-topbar > div:last-child { gap: 6px !important; }
             .gc-topbar .garmin-btn-today { padding: 7px 10px; }
             .gc-btn-lbl { display: none; }
@@ -576,18 +576,18 @@
             /* Календарь: 7 колонок без боковой сводки */
             .garmin-grid-header, .garmin-week-row { grid-template-columns: repeat(7, minmax(0, 1fr)); }
             .garmin-th-summary, .garmin-week-summary { display: none !important; }
-            .garmin-th { padding: 6px 0; font-size: 11px; }
+            .garmin-th { padding: 6px 0; font-size: var(--f11, 11px); }
             .garmin-th .d-full { display: none; }
             .garmin-th .d-short { display: inline; }
             .garmin-day-cell { min-height: 74px; padding: 3px; }
             .garmin-circles-wrap { gap: 3px; margin-top: 4px; }
-            .garmin-circle-badge { font-size: 15px; }
+            .garmin-circle-badge { font-size: var(--f15, 15px); }
             .garmin-popup { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(300px, 88vw); z-index: 9998; }
             .cal-side-wrapper { padding-top: 58px !important; }
-            .cal-side-arrow { top: 10px; transform: none; height: 38px; width: 48px; font-size: 22px; }
+            .cal-side-arrow { top: 10px; transform: none; height: 38px; width: 48px; font-size: var(--f22, 22px); }
             .cal-side-arrow.left { left: 12px; }
             .cal-side-arrow.right { right: 12px; }
-            .garmin-month-title { font-size: 17px; }
+            .garmin-month-title { font-size: var(--f17, 17px); }
 
             /* Остальные модули */
             #rTabTree { grid-template-columns: 1fr !important; }
@@ -674,7 +674,7 @@
         #homeTodayBlock { padding: 14px 18px; }
         .notebook-paper {
             display: block; width: 100%; min-height: 420px; resize: vertical;
-            font-size: 18px; line-height: 32px; padding: 0 6px; outline: none; color: #1a1a1a;
+            font-size: var(--f18, 18px); line-height: 32px; padding: 0 6px; outline: none; color: #1a1a1a;
             background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, color-mix(in srgb, var(--blue) 35%, transparent) 31px, color-mix(in srgb, var(--blue) 35%, transparent) 32px);
             background-attachment: local;
         }
@@ -722,7 +722,7 @@
         .cal-settings-menu.open { display: flex; }
         .cal-settings-menu select { width: 100%; }
         .cal-settings-menu .garmin-view-tabs { display: flex; }
-        .cal-settings-title { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+        .cal-settings-title { font-size: var(--f12, 12px); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
     
         /* Фон главной страницы: храм в тумане, текст светлый */
         body[data-page="home"] {
@@ -776,18 +776,18 @@
         /* Раздел «Грехи»: кнопки, меню «К литургии», подсказка с полным текстом */
         .sin-top-btn { background: color-mix(in srgb, var(--blue) 16%, transparent); color: #1a1a1a; padding: 8px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
         .sin-top-btn:hover, .sin-top-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--blue) 28%, transparent); }
-        #mySinsCount { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--blue) 85%, transparent); color: #1b1109; text-align: center; font-size: 12px; }
+        #mySinsCount { display: inline-block; min-width: 20px; margin-left: 4px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--blue) 85%, transparent); color: #1b1109; text-align: center; font-size: var(--f12, 12px); }
         .sin-menu { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 700; min-width: 290px; flex-direction: column; gap: 4px; padding: 10px; background: rgba(24, 17, 11, 0.96); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
         .sin-menu.open { display: flex; }
-        .sin-menu-title { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); padding: 2px 10px 6px; }
-        .sin-menu button { background: transparent; color: #1a1a1a; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .sin-menu-title { font-size: var(--f12, 12px); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); padding: 2px 10px 6px; }
+        .sin-menu button { background: transparent; color: #1a1a1a; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; font-size: var(--f14, 14px); }
         .sin-menu button:hover { background: color-mix(in srgb, var(--blue) 16%, transparent); }
         #mySinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid color-mix(in srgb, var(--blue) 70%, transparent) !important; border-radius: 8px; }
         #mySinsPanel.open, #confSinsPanel.open { display: block; }
         #confSinsPanel { display: none; padding: 12px 16px; margin-bottom: 14px; border: 2px solid color-mix(in srgb, var(--blue) 70%, transparent) !important; border-radius: 8px; }
         #selectedSinsField { display: none !important; }
         .sin-short { cursor: help; display: inline-block; text-decoration: underline dotted; text-decoration-color: color-mix(in srgb, var(--blue) 55%, transparent); text-underline-offset: 4px; }
-        #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #1a1a1a; border-radius: 8px; font-size: 14px; line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
+        #sinTip { position: fixed; z-index: 3000; display: none; max-width: 340px; padding: 9px 12px; background: rgba(24, 17, 11, 0.96); color: #1a1a1a; border-radius: 8px; font-size: var(--f14, 14px); line-height: 1.4; pointer-events: none; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }
     
         /* Календарь: вместо значков цветные точки (стиль календаря iPhone) */
         .cal-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
@@ -805,7 +805,7 @@
         #garminCalendarContainer .garmin-day-cell.cal-feast-day,
         #garminCalendarContainer .garmin-day-cell.cal-fast-day,
         #garminCalendarContainer .garmin-day-cell.cal-feast-fast-day { background: transparent !important; }
-        #garminCalendarContainer .garmin-day-num { justify-content: center; font-size: 18px; width: 100%; }
+        #garminCalendarContainer .garmin-day-num { justify-content: center; font-size: var(--f18, 18px); width: 100%; }
         #garminCalendarContainer .garmin-day-num span {
             display: inline-flex; align-items: center; justify-content: center;
             width: 34px; height: 34px; border-radius: 50%;
@@ -822,17 +822,17 @@
         /* Список дел выбранного дня под сеткой */
         #calDayList { margin-top: 12px; padding: 14px 18px 16px; border: 2px solid #dcdcdc !important; border-radius: 6px; }
         .cdl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-        .cdl-date { font-size: 20px; font-weight: 700; color: #1a1a1a; }
-        .cdl-old { font-size: 13px; color: #5f6368; }
-        .cdl-add { background: color-mix(in srgb, var(--blue) 14%, transparent); color: #1a1a1a; padding: 5px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .cdl-date { font-size: var(--f20, 20px); font-weight: 700; color: #1a1a1a; }
+        .cdl-old { font-size: var(--f13, 13px); color: #5f6368; }
+        .cdl-add { background: color-mix(in srgb, var(--blue) 14%, transparent); color: #1a1a1a; padding: 5px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: var(--f13, 13px); }
         .cdl-row { display: flex; align-items: flex-start; gap: 10px; padding: 7px 0; line-height: 1.35; }
         .cdl-row .cal-dot { margin-top: 5px; }
-        .cdl-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
-        .cdl-empty { font-size: 14px; color: #5f6368; padding: 6px 0; }
+        .cdl-sub { font-size: var(--f12, 12px); color: #5f6368; margin-top: 2px; }
+        .cdl-empty { font-size: var(--f14, 14px); color: #5f6368; padding: 6px 0; }
     
         /* Вид календаря: меню «Компактно / Стопка / Детали / Список» */
         .cal-style-opts { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
-        .cal-style-opts button { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px; font-size: 15px; color: #1a1a1a; background: transparent; cursor: pointer; text-align: left; }
+        .cal-style-opts button { display: flex; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 8px; font-size: var(--f15, 15px); color: #1a1a1a; background: transparent; cursor: pointer; text-align: left; }
         .cal-style-opts button::before { content: ''; display: inline-block; width: 16px; text-align: center; font-weight: 700; }
         .cal-style-opts button.active::before { content: '✓'; }
         .cal-style-opts button:hover { background: color-mix(in srgb, var(--blue) 12%, transparent); }
@@ -849,7 +849,7 @@
         /* Детали: события цветными «таблетками» с названием */
         #calendarView.cal-style-details #garminCalendarContainer .garmin-day-cell { min-height: 124px; }
         #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-badge {
-            display: block; width: 100%; font-size: 11px; line-height: 1.3; padding: 2px 6px; border-radius: 7px; text-align: left;
+            display: block; width: 100%; font-size: var(--f11, 11px); line-height: 1.3; padding: 2px 6px; border-radius: 7px; text-align: left;
             background: color-mix(in srgb, var(--dc, #8e8e93) 22%, transparent);
             color: color-mix(in srgb, var(--dc, #8e8e93) 65%, #000); overflow: hidden;
         }
@@ -857,7 +857,7 @@
         #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-badge:hover { transform: none; }
         #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-tooltip {
             display: block; position: static; transform: none; background: transparent; color: inherit; padding: 0; margin: 0;
-            font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; max-width: 100%;
+            font-size: var(--f11, 11px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: none; max-width: 100%;
         }
         #calendarView.cal-style-details #garminCalendarContainer .garmin-circle-tooltip::after { display: none; }
 
@@ -869,11 +869,11 @@
         .cag-day + .cag-day { box-shadow: 0 -1px 0 color-mix(in srgb, var(--blue) 25%, transparent); }
         .cag-day:hover { background: color-mix(in srgb, var(--blue) 8%, transparent); }
         .cag-date { width: 52px; flex-shrink: 0; text-align: center; line-height: 1.1; }
-        .cag-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; font-weight: 700; }
+        .cag-num { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; font-size: var(--f20, 20px); font-weight: 700; }
         .cag-day.today .cag-num { background: #ff3b30; color: #fff; }
-        .cag-wd { font-size: 12px; color: #5f6368; margin-top: 2px; }
+        .cag-wd { font-size: var(--f12, 12px); color: #5f6368; margin-top: 2px; }
         .cag-items { flex: 1; min-width: 0; }
-        .cag-empty { padding: 14px; font-size: 14px; color: #5f6368; }
+        .cag-empty { padding: 14px; font-size: var(--f14, 14px); color: #5f6368; }
     
         /* Сегодняшняя дата: число в рамке вместо красной заливки */
         #garminCalendarContainer .today-cell .garmin-day-num span {
@@ -886,14 +886,14 @@
         }
     
         /* Главная: кнопки «+ Дело» и «+ Напоминание», форма и всплывающее напоминание */
-        .home-add-btn { background: color-mix(in srgb, var(--blue) 16%, transparent); color: #1a1a1a; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-shadow: none; }
+        .home-add-btn { background: color-mix(in srgb, var(--blue) 16%, transparent); color: #1a1a1a; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: var(--f14, 14px); cursor: pointer; text-shadow: none; }
         .home-add-btn:hover { background: color-mix(in srgb, var(--blue) 30%, transparent); }
         .home-add-form { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 14px; }
-        .home-add-title { flex: 1 1 100%; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--blue); }
-        .home-add-form input, .home-add-form select { padding: 9px 10px; border-radius: 8px; font-size: 15px; color: #1a1a1a; text-shadow: none; }
+        .home-add-title { flex: 1 1 100%; font-size: var(--f13, 13px); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--blue); }
+        .home-add-form input, .home-add-form select { padding: 9px 10px; border-radius: 8px; font-size: var(--f15, 15px); color: #1a1a1a; text-shadow: none; }
         #remindBanner { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; z-index: 4000; width: min(340px, 92vw); display: flex; flex-direction: column; gap: 8px; }
-        .remind-item { background: rgba(24, 17, 11, 0.97); color: #1a1a1a; padding: 12px 14px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); font-size: 15px; line-height: 1.4; }
-        .remind-item b { display: block; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+        .remind-item { background: rgba(24, 17, 11, 0.97); color: #1a1a1a; padding: 12px 14px; border-radius: 12px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45); font-size: var(--f15, 15px); line-height: 1.4; }
+        .remind-item b { display: block; font-size: var(--f12, 12px); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
         .remind-item button { margin-top: 8px; background: rgba(246, 236, 214, 0.18); color: #1a1a1a; padding: 5px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     
     
@@ -910,27 +910,27 @@
         .ri-sheet button { cursor: pointer; font-family: inherit; }
         .ri-sheet input, .ri-sheet textarea, .ri-sheet select { font-family: inherit; color: #1c1c1e; }
         .ri-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; min-height: 44px; }
-        .ri-round { width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #1c1c1e; font-size: 22px; line-height: 1; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); flex-shrink: 0; }
+        .ri-round { width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #1c1c1e; font-size: var(--f22, 22px); line-height: 1; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); flex-shrink: 0; }
         .ri-ok { color: #3478f6; font-weight: 700; }
         .ri-pill { display: flex; align-items: center; gap: 2px; background: #fff; border-radius: 22px; padding: 0 6px; height: 44px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12); }
-        .ri-pill button { background: transparent; color: #3478f6; font-size: 16px; font-weight: 700; padding: 8px 10px; }
-        .ri-ftitle { font-size: 18px; }
+        .ri-pill button { background: transparent; color: #3478f6; font-size: var(--f16, 16px); font-weight: 700; padding: 8px 10px; }
+        .ri-ftitle { font-size: var(--f18, 18px); }
         .ri-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
         .ri-tile { position: relative; height: 88px; border-radius: 20px; color: #fff; text-align: left; padding: 10px 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
-        .ri-ticon { position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #5a5a5e; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 17px; }
-        .ri-ticon-sq { border-radius: 8px; font-size: 14px; }
+        .ri-ticon { position: absolute; left: 12px; top: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #5a5a5e; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: var(--f17, 17px); }
+        .ri-ticon-sq { border-radius: 8px; font-size: var(--f14, 14px); }
         .ri-tcnt { position: absolute; right: 14px; top: 8px; font-size: 32px; font-weight: 700; }
-        .ri-tname { position: absolute; left: 14px; bottom: 10px; font-size: 17px; font-weight: 700; }
-        .ri-h2 { font-size: 24px; font-weight: 700; margin: 0 4px 10px; }
-        .ri-h3 { font-size: 15px; font-weight: 700; color: #6c6c70; margin: 18px 6px 8px; }
+        .ri-tname { position: absolute; left: 14px; bottom: 10px; font-size: var(--f17, 17px); font-weight: 700; }
+        .ri-h2 { font-size: var(--f24, 24px); font-weight: 700; margin: 0 4px 10px; }
+        .ri-h3 { font-size: var(--f15, 15px); font-weight: 700; color: #6c6c70; margin: 18px 6px 8px; }
         .ri-group, .ri-card { background: #fff; border-radius: 20px; overflow: hidden; margin-bottom: 14px; }
-        .ri-lrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: transparent; text-align: left; color: #1c1c1e; font-size: 18px; }
+        .ri-lrow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; background: transparent; text-align: left; color: #1c1c1e; font-size: var(--f18, 18px); }
         .ri-lrow + .ri-lrow { box-shadow: 0 -1px 0 #e9e9ee; }
         .ri-lic { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .ri-glyph { color: #fff; font-size: 22px; font-weight: 700; line-height: 1; }
+        .ri-glyph { color: #fff; font-size: var(--f22, 22px); font-weight: 700; line-height: 1; }
         .ri-lname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .ri-lcnt { color: #8e8e93; font-size: 18px; }
-        .ri-chev { color: #c4c4c8; font-size: 22px; }
+        .ri-lcnt { color: #8e8e93; font-size: var(--f18, 18px); }
+        .ri-chev { color: #c4c4c8; font-size: var(--f22, 22px); }
         .ri-fab-wrap { position: sticky; bottom: 0; display: flex; justify-content: flex-end; padding: 10px 0 16px; pointer-events: none; }
         .ri-fab { pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; background: #3478f6; color: #fff; font-size: 34px; line-height: 1; box-shadow: 0 6px 18px rgba(52, 120, 246, 0.45); }
         .ri-big { font-size: 34px; font-weight: 700; line-height: 1.1; margin: 4px 4px 16px; }
@@ -942,32 +942,32 @@
         .ri-circle.on::after { content: ''; position: absolute; top: 5px; left: 9px; width: 6px; height: 11px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
         .ri-dotted { box-shadow: none; border: 2px dotted #c4c4c8; box-sizing: border-box; }
         .ri-main { flex: 1; min-width: 0; cursor: pointer; }
-        .ri-title { font-size: 18px; line-height: 1.3; word-break: break-word; }
+        .ri-title { font-size: var(--f18, 18px); line-height: 1.3; word-break: break-word; }
         .ri-title.done { color: #8e8e93; text-decoration: line-through; }
         .ri-urg { color: #eb4d3d; }
-        .ri-sub { font-size: 13px; color: #8e8e93; margin-top: 2px; }
+        .ri-sub { font-size: var(--f13, 13px); color: #8e8e93; margin-top: 2px; }
         .ri-sub.late { color: #eb4d3d; }
         .ri-quickrow { align-items: center; }
-        .ri-quick { flex: 1; min-width: 0; font-size: 18px; background: transparent; border: none; outline: none; padding: 2px 0; }
-        .ri-field { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: 17px; background: transparent; border: none; outline: none; resize: none; }
-        .ri-fbig { font-size: 24px; font-weight: 700; }
+        .ri-quick { flex: 1; min-width: 0; font-size: var(--f18, 18px); background: transparent; border: none; outline: none; padding: 2px 0; }
+        .ri-field { display: block; width: 100%; box-sizing: border-box; padding: 14px 16px; font-size: var(--f17, 17px); background: transparent; border: none; outline: none; resize: none; }
+        .ri-fbig { font-size: var(--f24, 24px); font-weight: 700; }
         textarea.ri-field { min-height: 70px; }
-        .ri-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 16px; font-size: 18px; background: transparent; text-align: left; color: #1c1c1e; }
+        .ri-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 11px 16px; font-size: var(--f18, 18px); background: transparent; text-align: left; color: #1c1c1e; }
         .ri-line + .ri-line, #riDetails .ri-line { box-shadow: 0 -1px 0 #e9e9ee; }
         .ri-lbl { flex-shrink: 0; }
         .ri-ctl { display: flex; align-items: center; gap: 10px; }
-        .ri-line input[type="date"], .ri-line input[type="time"], .ri-line select { font-size: 16px; padding: 6px 8px; border-radius: 10px; background: #f2f2f7; border: none; max-width: 190px; }
+        .ri-line input[type="date"], .ri-line input[type="time"], .ri-line select { font-size: var(--f16, 16px); padding: 6px 8px; border-radius: 10px; background: #f2f2f7; border: none; max-width: 190px; }
         .ri-sw { -webkit-appearance: none; appearance: none; width: 51px; height: 31px; border-radius: 16px; background: #e5e5ea; position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
         .ri-sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
         .ri-sw:checked { background: #34c759; }
         .ri-sw:checked::after { transform: translateX(20px); }
-        .ri-note { font-size: 13px; color: #8e8e93; margin: -6px 8px 4px; }
-        .ri-err { color: #eb4d3d; font-size: 13px; min-height: 16px; margin: -6px 8px 6px; }
-        .ri-red { width: 100%; padding: 14px; background: #fff; color: #eb4d3d; border-radius: 16px; font-size: 18px; margin-bottom: 14px; }
+        .ri-note { font-size: var(--f13, 13px); color: #8e8e93; margin: -6px 8px 4px; }
+        .ri-err { color: #eb4d3d; font-size: var(--f13, 13px); min-height: 16px; margin: -6px 8px 6px; }
+        .ri-red { width: 100%; padding: 14px; background: #fff; color: #eb4d3d; border-radius: 16px; font-size: var(--f18, 18px); margin-bottom: 14px; }
         .ri-center { padding: 22px 16px 16px; text-align: center; }
         .ri-bigic { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
         .ri-bigic .ri-glyph { font-size: 48px; }
-        .ri-listname { width: 100%; box-sizing: border-box; padding: 14px; font-size: 26px; font-weight: 700; text-align: center; background: #f2f2f7; border: none; border-radius: 14px; outline: none; }
+        .ri-listname { width: 100%; box-sizing: border-box; padding: 14px; font-size: var(--f26, 26px); font-weight: 700; text-align: center; background: #f2f2f7; border: none; border-radius: 14px; outline: none; }
         .ri-colors { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; padding: 18px 16px; }
         .ri-color { aspect-ratio: 1; width: 100%; border-radius: 50%; box-shadow: none; }
         .ri-color.sel { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #bdbdc2; }
@@ -978,15 +978,15 @@
         .ri-dots { letter-spacing: 1px; }
         .ri-menu { display: none; position: absolute; right: 0; top: 52px; z-index: 6; width: min(310px, 86vw); background: #fff; border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28); padding: 8px 0; }
         .ri-menu.open { display: block; }
-        .ri-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 18px; background: transparent; font-size: 17px; color: #1c1c1e; text-align: left; }
+        .ri-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 18px; background: transparent; font-size: var(--f17, 17px); color: #1c1c1e; text-align: left; }
         .ri-menu button:hover { background: #f2f2f7; }
-        .ri-menu small { display: block; color: #8e8e93; font-size: 13px; }
+        .ri-menu small { display: block; color: #8e8e93; font-size: var(--f13, 13px); }
         .ri-menu hr { border: 0; height: 1px; background: #e5e5ea; margin: 6px 18px; }
-        .ri-mi { width: 24px; text-align: center; font-size: 20px; flex-shrink: 0; }
+        .ri-mi { width: 24px; text-align: center; font-size: var(--f20, 20px); flex-shrink: 0; }
         .ri-sortopts button { padding-left: 34px; }
         .ri-danger, .ri-menu button.ri-danger { color: #eb4d3d !important; }
-        .ri-flash { background: #fff; border-radius: 14px; padding: 10px 14px; margin: -6px 0 12px; font-size: 14px; color: #166534; }
-        .ri-selcount { font-size: 14px; color: #6c6c70; padding: 0 6px; white-space: nowrap; }
+        .ri-flash { background: #fff; border-radius: 14px; padding: 10px 14px; margin: -6px 0 12px; font-size: var(--f14, 14px); color: #166534; }
+        .ri-selcount { font-size: var(--f14, 14px); color: #6c6c70; padding: 0 6px; white-space: nowrap; }
         .ri-val { color: #8e8e93; }
     
     /* Левая панель: прозрачная, слегка матовая (размытие того, что за ней) */
@@ -1034,36 +1034,36 @@
     #calAgenda .cag-day.fast:hover { background: #fbd3de; }
     /* Что можно есть в постный день */
     .cdl-fast { font-weight: 400; color: #8f1d45; }
-    .cdl-food { margin: 4px 0 0; font-size: 14px; line-height: 1.4; color: #8f1d45; }
+    .cdl-food { margin: 4px 0 0; font-size: var(--f14, 14px); line-height: 1.4; color: #8f1d45; }
     .cdv-title .cdl-food { margin: 4px 0 0; font-weight: 400; }
-    .fast-hint { font-size: 12px; line-height: 1.35; color: #5f6368; max-width: 240px; }
+    .fast-hint { font-size: var(--f12, 12px); line-height: 1.35; color: #5f6368; max-width: 240px; }
     /* Главная: молитва текущего часа */
     #homePrayerBlock { padding: 14px 18px; background: #ffffff; border: 1px solid #dcdcdc !important; border-radius: 8px; }
     .hp-row { display: flex; align-items: center; gap: 10px; }
     .hp-head { flex: 1; min-width: 0; text-align: center; }
-    .hp-nav { flex: none; width: 44px; height: 44px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 26px; line-height: 1; cursor: pointer; }
+    .hp-nav { flex: none; width: 44px; height: 44px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: var(--f26, 26px); line-height: 1; cursor: pointer; }
     .hp-nav:hover { background: #e3e3e3; }
     #homePrayerNow { display: block; margin: 10px auto 0; }
     #homePrayerNow[hidden] { display: none; }
     body.night[data-page] .hp-nav { background: #2a2e35; color: #d9d5cb; }
-    #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
-    #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
-    #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
-    #homeTodayDateTitle { display: none; margin: 0; white-space: nowrap; font-size: 16px; font-weight: 700; }
+    #homePrayerTitle { font-size: calc(var(--f20, 20px) * var(--home-fs, 1)); font-weight: 700; }
+    #homePrayerDesc { margin-top: 4px; font-size: calc(var(--f14, 14px) * var(--home-fs, 1)); line-height: 1.4; }
+    #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(var(--f15, 15px) * var(--home-fs, 1)); font-weight: 700; }
+    #homeTodayDateTitle { display: none; margin: 0; white-space: nowrap; font-size: var(--f16, 16px); font-weight: 700; }
     body[data-page="home"] #homeTodayDateTitle { display: block; }
     body[data-page="home"] #gcPageTitle { display: none; }
-    #commPrepBtn { padding: 10px 18px; font-size: calc(16px * var(--home-fs, 1)); }
+    #commPrepBtn { padding: 10px 18px; font-size: calc(var(--f16, 16px) * var(--home-fs, 1)); }
     #commPrepPanel { margin-top: 14px; padding: 6px 18px 16px; border: 1px solid #dcdcdc !important; border-radius: 8px; }
-    #commPrepPanel h3 { margin: 18px 0 6px; font-size: calc(18px * var(--home-fs, 1)); }
-    #commPrepPanel p { margin: 0; white-space: pre-line; font-size: calc(16px * var(--home-fs, 1)); line-height: 1.6; }
-    #commPrepPanel .conf-note { margin-top: 18px; font-size: calc(13px * var(--home-fs, 1)); line-height: 1.4; }
+    #commPrepPanel h3 { margin: 18px 0 6px; font-size: calc(var(--f18, 18px) * var(--home-fs, 1)); }
+    #commPrepPanel p { margin: 0; white-space: pre-line; font-size: calc(var(--f16, 16px) * var(--home-fs, 1)); line-height: 1.6; }
+    #commPrepPanel .conf-note { margin-top: 18px; font-size: calc(var(--f13, 13px) * var(--home-fs, 1)); line-height: 1.4; }
     /* Главная: дата и настройки остаются на виду при чтении */
     .home-head { display: none; }
     body[data-page="home"] .home-head { display: block; }
     .fs-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    #fsValue { font-size: 16px; }
-    #bmInfo { font-size: 14px; line-height: 1.35; }
-    .theme-btn { flex: 1; padding: 8px 6px; border-radius: 6px; background: #f1f1f1; color: #1a1a1a; font-size: 14px; cursor: pointer; }
+    #fsValue { font-size: var(--f16, 16px); }
+    #bmInfo { font-size: var(--f14, 14px); line-height: 1.35; }
+    .theme-btn { flex: 1; padding: 8px 6px; border-radius: 6px; background: #f1f1f1; color: #1a1a1a; font-size: var(--f14, 14px); cursor: pointer; }
     .theme-btn[aria-pressed="true"] { background: var(--blue); color: #ffffff; font-weight: 700; }
     /* Закладка в тексте молитв */
     .bm-line { display: block; margin-bottom: 1em; }
@@ -1075,17 +1075,17 @@
     .bm-par.bm-on::before { content: '🔖 '; }
     body.bm-picking .bm-par { cursor: pointer; }
     body.bm-picking .bm-par:hover { background: #e3eefb; }
-    #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: 15px; line-height: 1.35; }
+    #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: var(--f15, 15px); line-height: 1.35; }
     #bmHint[hidden] { display: none; }
     /* Автопрокрутка молитв */
     #asBar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 690; width: max-content; max-width: calc(100vw - 24px); display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 12px; background: #1a1a1a; color: #ffffff; box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
     #asBar[hidden] { display: none; }
-    #asBar button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #3a3a3a; color: #ffffff; font-size: 18px; cursor: pointer; }
+    #asBar button { flex: none; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: #3a3a3a; color: #ffffff; font-size: var(--f18, 18px); cursor: pointer; }
     #asBar button:hover { background: #4a4a4a; }
     #asBar button:disabled, #homeSettingsMenu .fs-row button:disabled { opacity: 0.4; cursor: default; }
-    #asBar #asToggle { min-width: 118px; background: var(--blue); font-size: 15px; font-weight: 700; }
-    #asSpeedBar { min-width: 62px; text-align: center; font-size: 13px; line-height: 1.25; }
-    #asSpeed { font-size: 16px; }
+    #asBar #asToggle { min-width: 118px; background: var(--blue); font-size: var(--f15, 15px); font-weight: 700; }
+    #asSpeedBar { min-width: 62px; text-align: center; font-size: var(--f13, 13px); line-height: 1.25; }
+    #asSpeed { font-size: var(--f16, 16px); }
     body.as-on .gc-content { padding-bottom: 110px; }
     body.as-on #bmHint { bottom: 92px; }
     body.night[data-page] #asBar { background: #33373e; }
@@ -1106,13 +1106,13 @@
     body.night[data-page].bm-picking .bm-par:hover { background: #263a52; }
     body.night[data-page] #bmHint { background: #33373e; }
     /* Простой блокнот */
-    .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
+    .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: var(--f17, 17px); line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     #noteList { margin-top: 18px; }
     #noteList .note-card { padding: 14px 0; border-top: 1px solid #dcdcdc !important; }
-    .note-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 17px; line-height: 1.5; }
-    .note-date { margin-top: 4px; font-size: 13px; color: #5f6368; }
-    #homePrayerText { margin-top: 10px; white-space: pre-line; font-size: calc(16px * var(--home-fs, 1)); line-height: 1.6; }
+    .note-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--f17, 17px); line-height: 1.5; }
+    .note-date { margin-top: 4px; font-size: var(--f13, 13px); color: #5f6368; }
+    #homePrayerText { margin-top: 10px; white-space: pre-line; font-size: calc(var(--f16, 16px) * var(--home-fs, 1)); line-height: 1.6; }
 
     /* Сегодня — зелёная рамка, воскресенья и праздники — красное число */
     #garminCalendarContainer .garmin-day-cell.today-cell { box-shadow: none; }
@@ -1139,7 +1139,7 @@
     .cdl-prayers { margin: 6px 0; padding: 10px 14px; border-radius: 8px; background: #f6eefb; }
     .cdl-prayers-title { display: flex; align-items: center; min-height: 44px; margin: -10px -14px; padding: 0 14px; font-weight: 700; cursor: pointer; list-style: none; }
     .cdl-prayers-title::-webkit-details-marker { display: none; }
-    .cdl-prayers-title::after { content: '›'; margin-left: auto; font-size: 22px; line-height: 1; transform: rotate(90deg); }
+    .cdl-prayers-title::after { content: '›'; margin-left: auto; font-size: var(--f22, 22px); line-height: 1; transform: rotate(90deg); }
     .cdl-prayers[open] .cdl-prayers-title { margin-bottom: 0; }
     .cdl-prayers[open] .cdl-prayers-title::after { transform: rotate(-90deg); }
     .cdl-prayer { display: flex; gap: 12px; padding: 3px 0; line-height: 1.35; }
@@ -1166,13 +1166,13 @@
     .sins-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
     .sins-stats { margin-bottom: 14px; }
     body[data-page] .sins-stats .stat-box { margin-bottom: 0; }
-    .stat-num { font-size: 24px; font-weight: 700; }
-    .stat-label, .sin-meta { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
-    .orthodox-label { margin-bottom: 10px; font-size: 17px; font-weight: 700; }
+    .stat-num { font-size: var(--f24, 24px); font-weight: 700; }
+    .stat-label, .sin-meta { font-size: var(--f14, 14px); line-height: 1.4; color: var(--ink-2); }
+    .orthodox-label { margin-bottom: 10px; font-size: var(--f17, 17px); font-weight: 700; }
 
     /* Кнопки */
     body[data-page] :is(.btn, .tab-btn, .btn-red, .btn-green, .home-add-btn, .garmin-btn-today, .sin-top-btn, .cdl-add) {
-        min-height: 40px; padding: 8px 16px !important; border-radius: 8px !important; font-size: 15px !important; line-height: 1.25; cursor: pointer;
+        min-height: 40px; padding: 8px 16px !important; border-radius: 8px !important; font-size: var(--f15, 15px) !important; line-height: 1.25; cursor: pointer;
     }
     body[data-page] .btn { background: #f1f1f1; color: #1a1a1a; }
     body[data-page] .btn:hover { background: #e4e4e4; }
@@ -1187,7 +1187,7 @@
 
     /* Поля ввода */
     body[data-page] :is(.sin-input, .sin-select, .note-input) {
-        min-height: 44px; padding: 9px 12px !important; background: #ffffff !important; border: 1px solid #b9bdc3 !important; border-radius: 8px !important; font-size: 16px !important; color: #1a1a1a;
+        min-height: 44px; padding: 9px 12px !important; background: #ffffff !important; border: 1px solid #b9bdc3 !important; border-radius: 8px !important; font-size: var(--f16, 16px) !important; color: #1a1a1a;
     }
     body[data-page] :is(.sin-input, .note-input)::placeholder { color: #6b7076; opacity: 1; }
     .sin-form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -1205,15 +1205,15 @@
     .sin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     body[data-page] :is(.sin-row, #pfList > div) + :is(.sin-row, div) { border-top: 1px solid #ececec !important; }
     #tithePaymentsList .sin-row { background: transparent !important; }
-    #activeHabitsList .sin-row > div:first-child > div:first-child, #catalogHabitsList details > div > div, #pfList span { font-size: 16px !important; line-height: 1.4; }
-    #activeHabitsList .sin-row > div:first-child > div:last-child { font-size: 13px !important; }
+    #activeHabitsList .sin-row > div:first-child > div:first-child, #catalogHabitsList details > div > div, #pfList span { font-size: var(--f16, 16px) !important; line-height: 1.4; }
+    #activeHabitsList .sin-row > div:first-child > div:last-child { font-size: var(--f13, 13px) !important; }
     body[data-page] :is(#sinsCatalogList, #catalogHabitsList) details { border: 1px solid var(--line) !important; border-radius: 8px !important; padding: 0 14px !important; }
-    body[data-page] :is(#sinsCatalogList, #catalogHabitsList) summary { padding: 12px 0 !important; font-size: 16px !important; line-height: 1.35; }
+    body[data-page] :is(#sinsCatalogList, #catalogHabitsList) summary { padding: 12px 0 !important; font-size: var(--f16, 16px) !important; line-height: 1.35; }
 
     /* Всплывающие меню и подсказки: тёмный текст на белом */
     .sin-menu, #sinTip, .remind-item { background: #ffffff !important; color: #1a1a1a !important; }
     body[data-page] :is(.sin-menu, #sinTip, .remind-item) { border: 1px solid var(--line) !important; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2); }
-    .sin-menu button { min-height: 44px; font-size: 16px; }
+    .sin-menu button { min-height: 44px; font-size: var(--f16, 16px); }
     .remind-item button { min-height: 40px; background: var(--blue); color: #ffffff; }
 
     /* Главная */
@@ -1221,15 +1221,15 @@
     body[data-page] #homePrayerBlock { padding: 18px; border-radius: 10px; }
     body[data-page] #homePrayerBlock summary {
         display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; border-radius: 8px;
-        background: var(--blue); color: #ffffff !important; font-size: calc(17px * var(--home-fs, 1)); list-style: none;
+        background: var(--blue); color: #ffffff !important; font-size: calc(var(--f17, 17px) * var(--home-fs, 1)); list-style: none;
     }
     #homePrayerBlock summary::-webkit-details-marker { display: none; }
     #homePrayerBlock summary:hover { background: var(--blue-2) !important; }
     body[data-page] #homePrayerBlock details[open] summary { background: #f1f1f1; color: #1a1a1a !important; margin-bottom: 18px; }
     body[data-page] #homePrayerBlock details[open] summary:hover { background: #e4e4e4 !important; }
-    #homePrayerText { font-size: calc(17px * var(--home-fs, 1)); line-height: 1.65; }
+    #homePrayerText { font-size: calc(var(--f17, 17px) * var(--home-fs, 1)); line-height: 1.65; }
     #homeView div:has(> #commPrepBtn) { display: block !important; }
-    body[data-page] #commPrepBtn { width: 100%; min-height: 48px; background: var(--blue-soft) !important; color: var(--blue-ink) !important; font-size: calc(16px * var(--home-fs, 1)) !important; }
+    body[data-page] #commPrepBtn { width: 100%; min-height: 48px; background: var(--blue-soft) !important; color: var(--blue-ink) !important; font-size: calc(var(--f16, 16px) * var(--home-fs, 1)) !important; }
     body[data-page] #commPrepBtn:hover { background: var(--blue-soft-2) !important; }
 
     body[data-page="home"] #homeView #homePrayerBlock details:not([open]) summary { color: #ffffff !important; }
@@ -1244,7 +1244,7 @@
     #calendarView .garmin-toolbar { padding: 4px 0 !important; flex-wrap: nowrap !important; }
     #calendarView .garmin-toolbar > div:first-child { flex: 1; min-width: 0; padding-right: 100px; }
     #calendarView .garmin-month-title { font-weight: 700; color: #1a1a1a; }
-    #calendarView .cal-side-arrow { top: 6px; transform: none; width: 44px; height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 24px; }
+    #calendarView .cal-side-arrow { top: 6px; transform: none; width: 44px; height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: var(--f24, 24px); }
     #calendarView .cal-side-arrow:hover { background: #e4e4e4; }
     #calendarView .cal-side-arrow.left { left: auto; right: 98px; }
     #calendarView .cal-side-arrow.right { right: 48px; }
@@ -1258,18 +1258,18 @@
     #calendarView.cal-style-stack #garminCalendarContainer .garmin-circle-badge { flex: none; width: 11px; height: 11px; border-radius: 50%; }
     .cal-kebab { min-width: 40px; min-height: 40px; }
     .cal-settings-menu .garmin-view-tabs { gap: 4px; }
-    body[data-page] .garmin-tab-btn { flex: 1; min-height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: 15px; cursor: pointer; }
+    body[data-page] .garmin-tab-btn { flex: 1; min-height: 40px; border-radius: 8px; background: #f1f1f1; color: #1a1a1a; font-size: var(--f15, 15px); cursor: pointer; }
 
     /* Родословная */
     #treeCanvas { gap: 26px !important; padding: 20px 10px !important; min-height: 0 !important; }
     .tree-col { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; }
-    .tree-col-title { flex: 1 1 100%; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink-2); }
+    .tree-col-title { flex: 1 1 100%; text-align: center; font-size: var(--f15, 15px); font-weight: 700; color: var(--ink-2); }
     body[data-page] .person-card { border: 1px solid var(--line) !important; border-top: 4px solid #1e8e3e !important; background: #ffffff; }
     body[data-page] .person-card.deceased { border-top-color: #6b7280 !important; }
     body[data-page] .person-card.selected { border-color: var(--blue) !important; }
-    .person-role, .person-dates { font-size: 13px; }
-    .person-name { font-size: 16px; }
-    body[data-page] .add-ancestor-btn { min-height: 48px; border: 1px dashed #8a9099 !important; color: var(--blue-ink); font-size: 15px; }
+    .person-role, .person-dates { font-size: var(--f13, 13px); }
+    .person-name { font-size: var(--f16, 16px); }
+    body[data-page] .add-ancestor-btn { min-height: 48px; border: 1px dashed #8a9099 !important; color: var(--blue-ink); font-size: var(--f15, 15px); }
     body[data-page] #relProfileBox { border: 1px solid var(--line) !important; border-radius: 10px !important; }
     body[data-page] #relativesView > div { padding: 0 !important; }
     #relativesView div:has(> #rTabBtnTree), #relStatsText:empty { display: none !important; } /* единственная вкладка: переключать нечего */
@@ -1277,10 +1277,10 @@
 
     .ui-empty { text-align: center; }
     body[data-page] .ui-empty { padding: 40px 18px; }
-    .ui-empty h2 { margin: 0 0 8px; font-size: 22px; }
+    .ui-empty h2 { margin: 0 0 8px; font-size: var(--f22, 22px); }
     .ui-empty p { margin: 0 0 18px; color: var(--ink-2); }
     body[data-page] #notebookFrame { border: 1px solid var(--line) !important; border-radius: 10px; }
-    .note-date, .cdl-sub, .fast-hint { font-size: 14px; }
+    .note-date, .cdl-sub, .fast-hint { font-size: var(--f14, 14px); }
 
     .gc-side-foot { display: none; }
     @media (max-width: 768px) {
@@ -1288,18 +1288,18 @@
         .gc-content { padding: 14px 14px calc(32px + env(safe-area-inset-bottom, 0px)); }
         /* Верхняя панель: копии данных перенесены в меню, название раздела видно целиком */
         .gc-topbar button[onclick^="lifehubExport"], .gc-topbar button[onclick*="lifehubImportFile"] { display: none; }
-        #gcPageTitle { max-width: 56vw; font-size: 18px !important; font-weight: 700 !important; }
-        .gc-topbar .gc-menu-btn { width: 44px; height: 44px; border-radius: 8px; font-size: 22px; }
+        #gcPageTitle { max-width: 56vw; font-size: var(--f18, 18px) !important; font-weight: 700 !important; }
+        .gc-topbar .gc-menu-btn { width: 44px; height: 44px; border-radius: 8px; font-size: var(--f22, 22px); }
         .gc-topbar .garmin-btn-today { padding: 8px 14px !important; }
         /* Меню */
         .gc-sidebar, .gc-sidebar:hover { width: min(300px, 84vw); }
-        .gc-nav-item { min-height: 48px; padding: 10px 20px; font-size: 17px; }
+        .gc-nav-item { min-height: 48px; padding: 10px 20px; font-size: var(--f17, 17px); }
         .gc-brand { padding: 0 20px; }
-        .gc-brand-title { font-size: 19px; }
+        .gc-brand-title { font-size: var(--f19, 19px); }
         .gc-side-foot { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; padding: 14px 20px calc(18px + env(safe-area-inset-bottom, 0px)); }
         body[data-page] .gc-side-foot { border-top: 1px solid #2a2a2a !important; }
-        .gc-side-foot div { flex: 1 1 100%; font-size: 14px; }
-        .gc-side-foot button { flex: 1; min-height: 44px; border-radius: 8px; background: #2a2a2a; font-size: 15px; }
+        .gc-side-foot div { flex: 1 1 100%; font-size: var(--f14, 14px); }
+        .gc-side-foot button { flex: 1; min-height: 44px; border-radius: 8px; background: #2a2a2a; font-size: var(--f15, 15px); }
         body[data-page] :is(.card, .stat-box), body[data-page] #sinsView > div:last-child, body[data-page] #habitsView > div:last-child, body[data-page] #homePrayerBlock, body[data-page] #notebookFrame { padding: 14px !important; }
         #commPrepPanel { padding: 4px 14px 14px; }
         .sins-stats { grid-template-columns: 1fr; }
@@ -1317,19 +1317,19 @@
         #asBar { gap: 6px; padding: 6px; }
         #asBar #asToggle { min-width: 104px; padding: 0 6px; }
         #asSpeedBar { min-width: 56px; }
-        #homeTodayDateTitle { font-size: 15px; }
+        #homeTodayDateTitle { font-size: var(--f15, 15px); }
         body[data-page="home"] .gc-topbar .garmin-btn-today[onclick="openHomeCalendar()"] { display: none; } /* мы уже на главной */
         :is(#mySinsList, #confSinsList) > div { flex-wrap: wrap; }
         :is(#mySinsList, #confSinsList) > div > div:first-child { flex: 1 1 100% !important; }
         #calDayModalOverlay .sin-actions { flex-wrap: nowrap; }
         #calendarView .cal-side-wrapper { padding-top: 0 !important; }
         #calendarView .garmin-toolbar > div:first-child { flex-wrap: nowrap !important; }
-        #calendarView .garmin-month-title { font-size: 17px; line-height: 1.2; }
+        #calendarView .garmin-month-title { font-size: var(--f17, 17px); line-height: 1.2; }
         body[data-page] #todayBtn { padding: 8px 12px !important; }
         body[data-page] #garminCalendarContainer { padding: 4px; }
         body[data-page] #calDayList { padding: 14px; }
         .cdl-head { align-items: center; }
-        .cdl-date { font-size: 18px; line-height: 1.25; }
+        .cdl-date { font-size: var(--f18, 18px); line-height: 1.25; }
         body[data-page] #treeCanvas { padding: 4px 0 12px !important; }
         body[data-page] #noteAdd { flex: 1; }
     }
@@ -1349,9 +1349,9 @@
     .gc-nav-item.active { background: color-mix(in srgb, var(--side-ink) 18%, transparent) !important; border-left-color: var(--side-ink) !important; }
     .gc-side-foot button { background: color-mix(in srgb, var(--side-ink) 14%, transparent) !important; }
     #asBar #asToggle { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
-    #litToday { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; line-height: 1.35; text-align: center; }
+    #litToday { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--f15, 15px); line-height: 1.35; text-align: center; }
     #litToday i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--stripe); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
-    #litInfo { max-width: 240px; font-size: 14px; line-height: 1.35; }
+    #litInfo { max-width: 240px; font-size: var(--f14, 14px); line-height: 1.35; }
     /* ночью страница остаётся тёмной, меняются кнопки и меню */
     html:has(> body.night[data-page]), body.night[data-page] { background: #14161a !important; }
     body.night[data-page] .gc-topbar { background: #14161a !important; }
@@ -1370,21 +1370,21 @@
     #calAgenda .cag-day, #calAgenda .cag-day.fast { position: relative; background: var(--d, #ffffff); }
     #calAgenda .cag-day:hover, #calAgenda .cag-day.fast:hover { background: color-mix(in srgb, var(--d, #ffffff) 93%, #000000); }
     #garminCalendarContainer [data-fastday]::after, #calAgenda [data-fastday]::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #7d3fa8; }
-    .cdl-lit { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 15px; line-height: 1.35; }
+    .cdl-lit { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: var(--f15, 15px); line-height: 1.35; }
     .cdl-lit i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35); }
     .cdl-fast, .cdl-food { color: #5b2b7d; }
     @media (max-width: 768px) { .gc-sidebar { height: 100vh; height: 100dvh; min-height: 0; } .gc-nav-list { min-height: 0; } }
 
     /* Порядок кнопок меню */
     #navSortBtn { flex: 1 1 100%; }
-    .gc-nav-item .nav-move { flex: none; width: 40px; height: 40px; border-radius: 8px; background: color-mix(in srgb, var(--side-ink) 14%, transparent); font-size: 18px; cursor: pointer; }
+    .gc-nav-item .nav-move { flex: none; width: 40px; height: 40px; border-radius: 8px; background: color-mix(in srgb, var(--side-ink) 14%, transparent); font-size: var(--f18, 18px); cursor: pointer; }
     .gc-nav-item .nav-move:disabled { opacity: 0.35; cursor: default; }
     .gc-sidebar.sorting .gc-nav-item { gap: 6px; padding-top: 4px; padding-bottom: 4px; cursor: default; }
     .gc-sidebar.sorting .gc-nav-item > span { white-space: normal; line-height: 1.2; }
     @media (min-width: 769px) {
         .gc-side-foot { display: block; flex-shrink: 0; padding: 10px 8px; }
         .gc-side-foot .side-copy { display: none; }
-        .gc-side-foot button { width: 100%; min-height: 40px; border-radius: 8px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+        .gc-side-foot button { width: 100%; min-height: 40px; border-radius: 8px; font-size: var(--f14, 14px); white-space: nowrap; cursor: pointer; }
         .gc-sidebar { height: 100vh; }
         .gc-nav-list { min-height: 0; }
         .gc-sidebar.sorting .gc-nav-icon { display: none; }
@@ -1393,7 +1393,7 @@
     .prayer-title { font-size: 1.25em; font-weight: 700; line-height: 1.3; }
     .prayer-sub { font-size: 0.88em; line-height: 1.45; color: var(--ink-2); }
     .prayer-body { margin: 18px 0; }
-    .pf-name { font-size: 18px; }
+    .pf-name { font-size: var(--f18, 18px); }
     #pfRel { flex: 0 1 auto; }
     #prayforView .sin-form + .sin-meta { margin-bottom: 8px; }
     @media (max-width: 768px) { #pfRel { flex: 1 1 100%; } }
@@ -1406,14 +1406,14 @@
     #weekReport[hidden] { display: none; }
     .wr-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
     .wr-mid { flex: 1; min-width: 0; text-align: center; }
-    .wr-title { font-size: 19px; font-weight: 700; }
-    .wr-dates, .wr-sub { font-size: 15px; line-height: 1.45; }
+    .wr-title { font-size: var(--f19, 19px); font-weight: 700; }
+    .wr-dates, .wr-sub { font-size: var(--f15, 15px); line-height: 1.45; }
     .wr-row { padding: 10px 0; }
     body[data-page] .wr-row + .wr-row { border-top: 1px solid var(--line) !important; }
-    .wr-line { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; }
+    .wr-line { display: flex; justify-content: space-between; gap: 12px; font-size: var(--f17, 17px); }
     .wr-line b { white-space: nowrap; }
     .wr-sub { overflow-wrap: anywhere; }
-    .wr-empty { margin: 8px 0; font-size: 16px; line-height: 1.45; }
+    .wr-empty { margin: 8px 0; font-size: var(--f16, 16px); line-height: 1.45; }
     .hp-nav:disabled { opacity: 0.35; cursor: default; }
     body[data-page] #weekReport .btn { width: 100%; margin-top: 10px; }
     body[data-page] .read-btn { width: 100%; margin-top: 18px; min-height: 48px; background: var(--blue-soft); color: var(--blue-ink); font-weight: 700; }
@@ -1421,7 +1421,7 @@
     body[data-page] .read-btn[aria-pressed="true"] { background: #1e7a38; color: #ffffff; }
     body.night[data-page] #weekReport { background: #1c1f24; border-color: #33373e !important; }
     body.night[data-page] :is(#weekReport .btn, .read-btn:not([aria-pressed="true"])) { background: #2a2e35; color: #d9d5cb; }
-    #calHeaderTodayDate { display: block; font-size: 13px; font-weight: 700; }
+    #calHeaderTodayDate { display: block; font-size: var(--f13, 13px); font-weight: 700; }
     body[data-page] #todayBtn { padding: 5px 12px !important; line-height: 1.2; }
     .ri-menuwrap .ri-pill button { white-space: nowrap; }
     @media (max-width: 400px) { .ri-menuwrap .ri-pill button { padding: 8px 7px; } }
@@ -1432,16 +1432,16 @@
 
     /* Время, Литература, Кому помочь, Кухня */
     #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView, #bibleView, #lockView { max-width: 720px; margin: 0 auto; }
-    .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
+    .tc-label { margin: 0 0 8px; font-size: var(--f15, 15px); color: var(--ink-2); }
     .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
     body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
     body[data-page] .tc-days .btn[aria-pressed="true"] { background: var(--blue); color: #ffffff; font-weight: 700; }
     .tc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
-    .tc-grid label { min-width: 0; font-size: 15px; line-height: 1.3; }
+    .tc-grid label { min-width: 0; font-size: var(--f15, 15px); line-height: 1.3; }
     .tc-grid input { display: block; width: 100%; min-width: 0; margin-top: 5px; }
     .tc-sum { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
-    .tc-warn { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fde8e8; color: #8a1520; font-size: 15px; line-height: 1.4; }
-    .tc-row { margin-bottom: 12px; font-size: 16px; }
+    .tc-warn { margin-bottom: 16px; padding: 10px 12px; border-radius: 8px; background: #fde8e8; color: #8a1520; font-size: var(--f15, 15px); line-height: 1.4; }
+    .tc-row { margin-bottom: 12px; font-size: var(--f16, 16px); }
     .tc-row > div:first-child { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
     .tc-bar { height: 8px; border-radius: 4px; background: #e6e6e6; overflow: hidden; }
     .tc-bar i { display: block; height: 100%; border-radius: 4px; background: var(--blue); }
@@ -1449,68 +1449,68 @@
     .ck-row .ck-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .ck-row .sin-actions { flex-wrap: nowrap; }
     .ck { flex: none; width: 44px; height: 44px; margin: 0 -6px 0 -8px; background: transparent; cursor: pointer; font-size: 0; }
-    .ck::before { content: ''; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px #7b8088; color: #ffffff; font-size: 16px; font-weight: 700; line-height: 1; }
+    .ck::before { content: ''; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; margin: auto; border-radius: 50%; box-shadow: inset 0 0 0 2px #7b8088; color: #ffffff; font-size: var(--f16, 16px); font-weight: 700; line-height: 1; }
     .ck[aria-pressed="true"]::before { content: '✓'; background: #1e7a38; box-shadow: none; }
     .is-done .pf-name { color: var(--ink-2); text-decoration: line-through; }
-    .ck-done { margin-top: 18px; font-size: 15px; font-weight: 700; color: var(--ink-2); }
-    .ck-empty { margin: 4px 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+    .ck-done { margin-top: 18px; font-size: var(--f15, 15px); font-weight: 700; color: var(--ink-2); }
+    .ck-empty { margin: 4px 0; font-size: var(--f16, 16px); line-height: 1.45; color: var(--ink-2); }
     body[data-page] #bookCatalog details { border: 1px solid var(--line) !important; border-radius: 8px; margin-bottom: 8px; padding: 0 14px; }
-    #bookCatalog summary { padding: 12px 0; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .kf-row { padding: 8px 0; font-size: 16px; line-height: 1.4; }
+    #bookCatalog summary { padding: 12px 0; font-size: var(--f16, 16px); font-weight: 700; cursor: pointer; }
+    .kf-row { padding: 8px 0; font-size: var(--f16, 16px); line-height: 1.4; }
     .kf-today { margin: 0 -8px 4px; padding: 10px 8px; border-radius: 8px; background: var(--blue-soft); }
-    #toTop { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 280; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); color: #ffffff; font-size: 24px; line-height: 1; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
+    #toTop { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 280; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); color: #ffffff; font-size: var(--f24, 24px); line-height: 1; cursor: pointer; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
     #toTop[hidden] { display: none; }
     #toTop:hover { background: var(--blue-2); }
     body.as-on #toTop { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-    @media (max-width: 400px) { #bookTabs .btn { font-size: 14px !important; padding: 8px 4px !important; } }
+    @media (max-width: 400px) { #bookTabs .btn { font-size: var(--f14, 14px) !important; padding: 8px 4px !important; } }
     /* Моя церковь */
     #churchView [hidden] { display: none !important; }
-    .ch-name { margin-bottom: 6px; font-size: 22px; font-weight: 700; line-height: 1.25; }
-    .ch-row { padding: 9px 0; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+    .ch-name { margin-bottom: 6px; font-size: var(--f22, 22px); font-weight: 700; line-height: 1.25; }
+    .ch-row { padding: 9px 0; font-size: var(--f17, 17px); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
     .ch-row a { display: inline-block; min-height: 28px; text-decoration: underline; }
     #churchCard > button { margin-top: 12px; }
     .ch-fields { display: grid; gap: 12px; }
-    .ch-fields label { font-size: 15px; }
+    .ch-fields label { font-size: var(--f15, 15px); }
     .ch-fields .sin-input { display: block; width: 100%; margin-top: 5px; }
     #chDow, #chTime { flex: 1 1 130px; }
     #churchNext .kf-today { margin: 0 0 14px; padding: 12px; }
     /* Уведомления */
     #notifyView [hidden] { display: none !important; }
-    #ntState { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
-    .nt-server { display: block; font-size: 15px; }
+    #ntState { margin: 0 0 14px; font-size: var(--f17, 17px); line-height: 1.4; }
+    .nt-server { display: block; font-size: var(--f15, 15px); }
     .nt-server input { display: block; width: 100%; margin: 5px 0 10px; }
     #notifyView p.sin-meta { margin: 14px 0 0; }
-    .nt-pray { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 17px; cursor: pointer; }
+    .nt-pray { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: var(--f17, 17px); cursor: pointer; }
     .nt-pray input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
     .share-card [hidden] { display: none !important; }
-    .shState { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+    .shState { margin: 0 0 12px; font-size: var(--f16, 16px); line-height: 1.45; }
     .shJoin { margin: 12px 0 0; }
     /* Настройки по темам */
     #homeSettingsMenu { width: min(300px, calc(100vw - 24px)); gap: 6px; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
-    .hs-group summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 12px; border-radius: 8px; background: #f1f1f1; font-size: 16px; font-weight: 700; cursor: pointer; list-style: none; }
+    .hs-group summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 12px; border-radius: 8px; background: #f1f1f1; font-size: var(--f16, 16px); font-weight: 700; cursor: pointer; list-style: none; }
     .hs-group summary::-webkit-details-marker { display: none; }
-    .hs-group summary::after { content: '›'; font-size: 22px; line-height: 1; transform: rotate(90deg); }
+    .hs-group summary::after { content: '›'; font-size: var(--f22, 22px); line-height: 1; transform: rotate(90deg); }
     .hs-group[open] summary { background: var(--blue-soft); }
     .hs-group[open] summary::after { transform: rotate(-90deg); }
     .hs-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 14px; }
-    #homeSettingsMenu .cal-settings-title { letter-spacing: 0; text-transform: none; font-size: 14px; }
+    #homeSettingsMenu .cal-settings-title { letter-spacing: 0; text-transform: none; font-size: var(--f14, 14px); }
     body.night[data-page] .hs-group summary { background: #2a2e35; }
     #noteTabs, #noteShared { max-width: 720px; margin-left: auto; margin-right: auto; }
     /* Резервная копия */
     #backupView [hidden], #bkWarn[hidden] { display: none !important; }
-    #bkState, #bkFound { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
+    #bkState, #bkFound { margin: 0 0 14px; font-size: var(--f17, 17px); line-height: 1.4; }
     #bkFound:empty { display: none; }
     #bkCode { margin: 6px 0 10px; padding: 12px; border-radius: 8px; background: var(--blue-soft); color: var(--blue-ink); font: 700 19px/1.5 ui-monospace, Consolas, Menlo, monospace; text-align: center; user-select: all; -webkit-user-select: all; }
-    .bk-note { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+    .bk-note { margin: 0 0 12px; font-size: var(--f16, 16px); line-height: 1.45; }
     #bkCodeBox { margin-bottom: 18px; }
     #backupView .card > p.sin-meta { margin: 14px 0 0; }
-    #bkInput::placeholder { font-size: 14px; }
-    #bkWarn { padding: 12px 14px; border-radius: 10px; background: #fde8e8; color: #8a1520; font-size: 16px; line-height: 1.4; text-align: left; cursor: pointer; }
+    #bkInput::placeholder { font-size: var(--f14, 14px); }
+    #bkWarn { padding: 12px 14px; border-radius: 10px; background: #fde8e8; color: #8a1520; font-size: var(--f16, 16px); line-height: 1.4; text-align: left; cursor: pointer; }
     .gc-side-foot .side-auto { flex: 1 1 100%; }
     #chDate { flex: 1 1 100%; }
     #churchList .sin-actions { flex-wrap: nowrap; }
     .ch-remind { margin-top: 16px; }
-    .ch-remind label { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
+    .ch-remind label { display: block; margin-bottom: 6px; font-size: var(--f16, 16px); font-weight: 700; }
     .ch-remind select { width: 100%; }
     #chLeadNote { margin: 10px 0 0; }
     #chLeadNote .btn { display: block; margin-top: 8px; }
@@ -1520,17 +1520,17 @@
     .bible-pick { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-bottom: 14px; }
     .bible-pick select { width: 100%; min-width: 0; }
     #asStartBible { margin-bottom: 14px; }
-    #bibleText { font-size: calc(17px * var(--home-fs, 1)); line-height: 1.65; }
+    #bibleText { font-size: calc(var(--f17, 17px) * var(--home-fs, 1)); line-height: 1.65; }
     #bibleText .prayer-title { margin-bottom: 10px; }
     .bible-ch { margin-bottom: 28px; }
     .bible-ch p { margin: 0 0 6px; }
     .bible-ch sup { font-size: 0.68em; line-height: 0; color: var(--ink-2); font-weight: 700; }
     #bibleState:empty { display: none; }
-    #bibleState { margin: 0; font-size: 17px; line-height: 1.45; }
+    #bibleState { margin: 0; font-size: var(--f17, 17px); line-height: 1.45; }
     #bibleInfo { margin: 12px 0 0; }
     @media (max-width: 768px) { #asStartBible { width: 100%; } #bibleNav .btn { flex: 1 1 40%; } #bibleFrom { flex-basis: 100% !important; } }
     /* «Сегодня» на главной */
-    body[data-page] #todayCard { display: flex; flex-direction: column; padding: 16px 18px 10px; background: #ffffff; border: 1px solid var(--line) !important; border-radius: 10px; font-size: calc(16px * var(--home-fs, 1)); }
+    body[data-page] #todayCard { display: flex; flex-direction: column; padding: 16px 18px 10px; background: #ffffff; border: 1px solid var(--line) !important; border-radius: 10px; font-size: calc(var(--f16, 16px) * var(--home-fs, 1)); }
     .td-title { margin-bottom: 4px; font-size: 1.15em; font-weight: 700; }
     .td-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; background: transparent; color: #1a1a1a; font-size: 1em; text-align: left; cursor: pointer; }
     body[data-page] .td-row + .td-row { border-top: 1px solid var(--line) !important; }
@@ -1545,38 +1545,38 @@
     .td-name { flex: 1; min-width: 0; padding: 6px 0; background: transparent; color: #1a1a1a; font-size: 1em; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
     #todayCard .pf-name { font-size: 1em; line-height: 1.35; }
     /* Группы меню */
-    .nav-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 18px 10px 21px; background: transparent; font-size: 15px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
-    .nav-head::after { content: '›'; font-size: 20px; line-height: 1; transform: rotate(90deg); }
+    .nav-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 18px 10px 21px; background: transparent; font-size: var(--f15, 15px); font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
+    .nav-head::after { content: '›'; font-size: var(--f20, 20px); line-height: 1; transform: rotate(90deg); }
     .nav-head[aria-expanded="true"]::after { transform: rotate(-90deg); }
     .nav-head:disabled::after { content: none; }
     .nav-head:hover { background: color-mix(in srgb, var(--side-ink) 10%, transparent); }
     .nav-items .gc-nav-item { padding-left: 32px; }
     .nav-items[hidden] { display: none; }
-    @media (max-width: 768px) { .nav-head { min-height: 52px; padding: 10px 20px 10px 23px; font-size: 18px; } body[data-page="home"] #todayCard { padding: 14px 14px 8px; } }
+    @media (max-width: 768px) { .nav-head { min-height: 52px; padding: 10px 20px 10px 23px; font-size: var(--f18, 18px); } body[data-page="home"] #todayCard { padding: 14px 14px 8px; } }
     /* Код на вход */
     #lockScreen { display: none; position: fixed; inset: 0; z-index: 2147483647; overflow-y: auto; background: #1d2b4a; color: #ffffff; outline: none; }
     html.locked #lockScreen, html.covered #lockScreen { display: flex; }
     html.covered:not(.locked) #lockBox { visibility: hidden; }
     html.locked { overflow: hidden; }
     #lockBox { width: min(300px, 86vw); margin: auto; padding: 24px 0; text-align: center; }
-    #lockTitle { font-size: 22px; font-weight: 700; }
+    #lockTitle { font-size: var(--f22, 22px); font-weight: 700; }
     #lockDots { display: flex; justify-content: center; gap: 16px; margin: 22px 0 10px; }
     #lockDots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
     #lockDots i.on { background: #ffffff; }
-    #lockMsg { min-height: 44px; font-size: 16px; line-height: 1.35; color: #ffd9a8; }
+    #lockMsg { min-height: 44px; font-size: var(--f16, 16px); line-height: 1.35; color: #ffd9a8; }
     #lockKeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    #lockKeys button { justify-self: center; width: 72px; height: 72px; border-radius: 50%; background: #34456b; color: #ffffff; font-size: 27px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+    #lockKeys button { justify-self: center; width: 72px; height: 72px; border-radius: 50%; background: #34456b; color: #ffffff; font-size: var(--f27, 27px); cursor: pointer; user-select: none; -webkit-user-select: none; }
     #lockKeys button:active { background: #5a6d99; }
     #lockKeys button:disabled { opacity: 0.4; }
-    #lockForgot { margin-top: 22px; min-height: 44px; padding: 8px 14px; background: transparent; color: #ffffff; font-size: 16px; text-decoration: underline; cursor: pointer; }
-    #lockRescue { margin-top: 20px; font-size: 16px; line-height: 1.4; }
+    #lockForgot { margin-top: 22px; min-height: 44px; padding: 8px 14px; background: transparent; color: #ffffff; font-size: var(--f16, 16px); text-decoration: underline; cursor: pointer; }
+    #lockRescue { margin-top: 20px; font-size: var(--f16, 16px); line-height: 1.4; }
     #lockRescue p { margin: 0 0 12px; }
-    #lockRescue input, #lockRescue button { width: 100%; min-height: 46px; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; font-size: 16px; }
+    #lockRescue input, #lockRescue button { width: 100%; min-height: 46px; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; font-size: var(--f16, 16px); }
     #lockRescue input { background: #ffffff; color: #1a1a1a; }
     #lockRescue button { background: #ffffff; color: #1d2b4a; font-weight: 700; cursor: pointer; }
     #lockScreen [hidden], #lockView [hidden] { display: none !important; }
-    #lkState { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
-    .lk-form label, .lk-time { display: block; margin-bottom: 12px; font-size: 15px; }
+    #lkState { margin: 0 0 14px; font-size: var(--f17, 17px); line-height: 1.4; }
+    .lk-form label, .lk-time { display: block; margin-bottom: 12px; font-size: var(--f15, 15px); }
     .lk-form input, .lk-time select { display: block; width: 100%; margin-top: 5px; }
     .lk-time { margin-top: 18px; }
     #lkNote { margin: 14px 0 0; }
@@ -1659,6 +1659,32 @@
     body.night[data-page] .ri-menu hr { background: #3a3f47; }
     body.night[data-page] { --bg-main: #2a2e35; --bg-card: #1c1f24; --border: #3a3f47; }
     body.night[data-page] #churchList .btn[aria-pressed] { color: #d9d5cb !important; }
+    /* Крупный текст на телефоне: растут только буквы, отступы прежние. Размеры меняются здесь. */
+    @media (max-width: 768px) { :root { --f10: 14px; --f11: 15px; --f12: 16px; --f13: 17px; --f14: 18px; --f15: 19px; --f16: 20px; --f17: 21.5px; --f18: 22px; --f19: 23px; --f20: 24px; --f21: 25px; --f22: 26px; --f24: 28px; --f26: 30px; --f27: 31px; } }
+    @media (max-width: 768px) {
+        #homeTodayDateTitle { overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+        .cdl-head { flex-wrap: wrap; }
+        .cdl-head > div { flex: 1 1 100%; }
+        body[data-page] .cdl-head .cdl-add { width: 100%; }
+        body[data-page] #catalogHabitsList button { padding-left: 10px !important; padding-right: 10px !important; }
+        body[data-page] :is(#bookTabs .btn, .tabs-bar .btn, .tabs-bar button) { padding-left: 4px !important; padding-right: 4px !important; line-height: 1.25; }
+        body[data-page] #catalogHabitsList details > div { gap: 8px !important; }
+        #catalogHabitsList details > div > div { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
+        .ri-tile { padding: 10px 12px; }
+        .ri-tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    }
+    @media (max-width: 400px) {
+        #homeTodayDateTitle { font-size: 17px; }
+        body[data-page] #bookTabs .btn, body[data-page] :is(#tvBtn1, #tvBtn2, #tvBtn3) { font-size: 16px !important; }
+        body[data-page] #catalogHabitsList button { font-size: 17px !important; padding-left: 8px !important; padding-right: 8px !important; }
+        #monthLabel { font-size: 18px !important; letter-spacing: -0.02em; line-height: 1.2; }
+        body[data-page] #todayBtn { padding-left: 8px !important; padding-right: 8px !important; }
+        .garmin-toolbar, .garmin-toolbar > div { gap: 6px !important; }
+        .ri-tile .ri-tname { left: 12px; font-size: 18px; }
+        .ri-tile, .ri-tile * { letter-spacing: -0.02em; }
+        .ri-pill button { padding: 8px 6px; font-size: 18px; }
+        .ri-menuwrap .ri-pill button { padding: 8px 5px; font-size: 17px; }
+    }
 </style>
 </head>
 
@@ -1702,11 +1728,11 @@
         <header class="gc-topbar">
             <div style="display:flex; align-items:center; gap:12px; min-width:0;">
                 <button type="button" class="gc-toggle-btn gc-menu-btn" onclick="toggleMobileMenu()" aria-label="Меню" title="Меню">☰</button>
-                <span style="font-size:16px; font-weight:500; color:#374151;" id="gcPageTitle">Главная</span>
+                <span style="font-size:var(--f16, 16px); font-weight:500; color:#374151;" id="gcPageTitle">Главная</span>
                 <h2 id="homeTodayDateTitle"></h2>
             </div>
 
-            <div style="display:flex; align-items:center; gap:16px; font-size:13px; color:#6b7280;">
+            <div style="display:flex; align-items:center; gap:16px; font-size:var(--f13, 13px); color:#6b7280;">
                 <span id="gcLiveClock" style="font-weight:500; color:#111827;"></span>
                 <button class="garmin-btn-today garmin-btn-ghost" onclick="lifehubExportData()" title="Скачать резервную копию всех данных">⬇<span class="gc-btn-lbl"> Экспорт</span></button>
                 <button class="garmin-btn-today garmin-btn-ghost" onclick="document.getElementById('lifehubImportFile').click()" title="Восстановить данные из резервной копии">⬆<span class="gc-btn-lbl"> Импорт</span></button>
@@ -1834,13 +1860,13 @@
                             <input type="time" id="homeQuickNoteTime" class="sin-input" title="Время задачи (необязательно)" style="flex:0 0 auto; box-sizing:border-box;">
                             <button type="button" class="garmin-btn-today" onclick="addHomeTodayNote()">Добавить задачу</button>
                         </div>
-                        <div id="homeQuickNoteStatus" style="font-size:13px; color:#16a34a; min-height:18px; margin-top:6px;"></div>
+                        <div id="homeQuickNoteStatus" style="font-size:var(--f13, 13px); color:#16a34a; min-height:18px; margin-top:6px;"></div>
                     </div>
 
                     <!-- Список событий и расписания на сегодняшний день -->
                     <div id="homeTodayBlock" style="display:none;"><!-- скрыто с главной; чтобы вернуть, уберите display:none -->
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-                            <div style="font-size:18px; font-weight:700; color:#7f1d1d;">Дела на сегодня</div>
+                            <div style="font-size:var(--f18, 18px); font-weight:700; color:#7f1d1d;">Дела на сегодня</div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 <button type="button" class="home-add-btn" id="homeAddTaskBtn" onclick="toggleHomeForm('task')">+ Дело</button>
                                 <button type="button" class="home-add-btn" id="homeAddRemindBtn" onclick="openRemindApp()">+ Напоминание</button>
@@ -1863,7 +1889,7 @@
                                 <button type="button" class="home-add-btn" onclick="toggleHomeForm()">Отмена</button>
                             </div>
                         </div>
-                        <div id="homeAddStatus" style="display:none; font-size:14px; margin-bottom:8px;"></div>
+                        <div id="homeAddStatus" style="display:none; font-size:var(--f14, 14px); margin-bottom:8px;"></div>
                         <div id="homeTodayEventsList"></div>
                     </div>
                 </div>
@@ -1889,7 +1915,7 @@
                                 </button>
                                 <div id="calSettingsMenu" class="cal-settings-menu">
                                 <div class="cal-settings-title">Степень поста</div>
-                                <select id="fastLevelSelect" class="sin-select" onchange="setFastLevel(this.value)" aria-label="Степень поста" style="font-size:13px; padding:5px 10px;">
+                                <select id="fastLevelSelect" class="sin-select" onchange="setFastLevel(this.value)" aria-label="Степень поста" style="font-size:var(--f13, 13px); padding:5px 10px;">
                                     <option value="lay">Пост для мирян</option>
                                     <option value="monk">Монашеский пост</option>
                                 </select>
@@ -1903,7 +1929,7 @@
                                     <button type="button" data-style="list" onclick="setCalStyle('list')">Список</button>
                                 </div>
                                 <div class="cal-settings-title">События</div>
-                                <select id="calCatFilter" class="sin-select" onchange="render()" style="font-size:13px; padding:5px 10px;">
+                                <select id="calCatFilter" class="sin-select" onchange="render()" style="font-size:var(--f13, 13px); padding:5px 10px;">
                                     <option value="all">Все события</option>
                                     <option value="prayer">Храм и молитва</option>
                                     <option value="work">Дела и заметки</option>
@@ -1952,10 +1978,10 @@
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
                 <div style="display:flex; align-items:center; gap:8px;">
                     <button class="btn" onclick="changeTitheYear(-1)">◀</button>
-                    <strong style="font-size:18px;" id="titheYearLabel">2026 год</strong>
+                    <strong style="font-size:var(--f18, 18px);" id="titheYearLabel">2026 год</strong>
                     <button class="btn" onclick="changeTitheYear(1)">▶</button>
                 </div>
-                <div style="font-size:14px;">
+                <div style="font-size:var(--f14, 14px);">
                     Доход за год: <strong id="yearTotalEarned">0 ₴</strong> • Десятина (10%): <strong style="color:var(--orthodox);" id="yearTotalTithe">0 ₴</strong>
                 </div>
             </div>
@@ -1966,7 +1992,7 @@
         <div id="tTabCalc" class="card" style="display:none;">
             <div style="max-width:520px;">
                 <div class="orthodox-label">Мгновенный расчёт от любой суммы</div>
-                <input type="number" id="titheCalcInput" class="sin-input" placeholder="Введите сумму дохода..." oninput="runTitheCalc()" style="width:100%; font-size:18px; padding:12px 14px; margin-bottom:16px;">
+                <input type="number" id="titheCalcInput" class="sin-input" placeholder="Введите сумму дохода..." oninput="runTitheCalc()" style="width:100%; font-size:var(--f18, 18px); padding:12px 14px; margin-bottom:16px;">
 
                 <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-bottom:16px;">
                     <div class="stat-box" style="background:#fff5f5; border-color:#fecaca;">
@@ -2015,9 +2041,9 @@
 
             <div id="tvP2" style="display:none;">
                 <div style="text-align:center; padding:18px 0;">
-                    <div style="font-size:13px; color:#6b7280;">Десятина за месяц (10% от дохода)</div>
+                    <div style="font-size:var(--f13, 13px); color:#6b7280;">Десятина за месяц (10% от дохода)</div>
                     <div style="font-size:40px; font-weight:700; color:var(--orthodox);" id="monthTotalTithe">0 ₴</div>
-                    <div style="font-size:14px; margin-top:8px;">Отдано: <strong id="tvPaid">0 ₴</strong> • Осталось: <strong id="tvLeft">0 ₴</strong></div>
+                    <div style="font-size:var(--f14, 14px); margin-top:8px;">Отдано: <strong id="tvPaid">0 ₴</strong> • Осталось: <strong id="tvLeft">0 ₴</strong></div>
                 </div>
             </div>
 
@@ -2228,7 +2254,7 @@
         </div>
         <div id="prayerBtns" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;"></div>
         <button type="button" class="garmin-btn-today" id="asStartPrayers" style="margin-bottom:14px;">▶ Автопрокрутка</button>
-        <div class="card" id="prayerCard"><div id="prayerText" style="white-space:pre-line; line-height:1.65; font-size:calc(17px * var(--home-fs, 1));"></div>
+        <div class="card" id="prayerCard"><div id="prayerText" style="white-space:pre-line; line-height:1.65; font-size:calc(var(--f17, 17px) * var(--home-fs, 1));"></div>
             <button type="button" class="btn read-btn" id="prayerReadBtn"></button></div>
     </section>
 
@@ -2266,13 +2292,13 @@
                     </button>
                 </div>
 
-                <div id="sinsConfStatus" style="display:none; margin-bottom:12px; font-size:14px;"></div>
+                <div id="sinsConfStatus" style="display:none; margin-bottom:12px; font-size:var(--f14, 14px);"></div>
                 <div id="mySinsPanel">
-                    <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Мои грехи</div>
+                    <div style="font-size:var(--f18, 18px); font-weight:700; margin-bottom:8px;">Мои грехи</div>
                     <div id="mySinsList"></div>
                 </div>
                 <div id="confSinsPanel">
-                    <div style="font-size:18px; font-weight:700; margin-bottom:8px;">Исповеданные</div>
+                    <div style="font-size:var(--f18, 18px); font-weight:700; margin-bottom:8px;">Исповеданные</div>
                     <div id="confSinsList"></div>
                 </div>
 
@@ -2286,7 +2312,7 @@
 
                     <!-- Справочник всех грехов -->
                     <div id="sinsPanelCatalog" style="display:block;">
-                        <div style="font-size:13px; color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «Добавить». Выбранные грехи появляются в поле сверху и автоматически отмечаются значком ⚖️ на ближайшей воскресной службе в календаре.</div>
+                        <div style="font-size:var(--f13, 13px); color:#6b7280; margin-bottom:12px;">Найдите грех через поиск или раскройте группу и нажмите «Добавить». Выбранные грехи появляются в поле сверху и автоматически отмечаются значком ⚖️ на ближайшей воскресной службе в календаре.</div>
                         <div id="sinsCatalogList"></div>
                     </div>
                 </div>
@@ -2315,7 +2341,7 @@
                         <div style="display:flex; gap:8px;">
                             <button class="btn active" id="rTabBtnTree" onclick="switchRelTab('tree')">🌳 Генеалогическое древо</button>
                         </div>
-                        <div style="font-size:13px; color:#6b7280;" id="relStatsText"></div>
+                        <div style="font-size:var(--f13, 13px); color:#6b7280;" id="relStatsText"></div>
                     </div>
 
                     <!-- Вкладка 1: Интерактивное древо + карточка профиля справа -->
@@ -2339,11 +2365,10 @@
         </div>
         <div id="noteShared"><div class="card" id="noteSharedBox"></div><div class="card" id="noteShare"></div></div>
         <div id="notebookFrame" style="max-width:720px; margin:0 auto; padding:16px 18px;">
-            <h2 style="margin:0 0 10px; font-size:22px;">Блокнот</h2>
+            <h2 style="margin:0 0 10px; font-size:var(--f22, 22px);">Блокнот</h2>
             <textarea id="noteNew" class="note-input" rows="4" placeholder="Напишите заметку..." aria-label="Новая заметка"></textarea>
             <div class="note-acts">
                 <button type="button" class="home-add-btn" id="noteAdd">Сохранить</button>
-                <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openRemindApp()">Напоминания и списки</button>
                 <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
             </div>
             <div id="noteList"></div>
@@ -2367,27 +2392,27 @@
 
         <!-- Выбор сферы: по клику открывается редактор времени -->
         <div class="card">
-            <div style="font-size:13px; font-weight:600; color:#4b5563; margin-bottom:8px;">Выберите сферу, чтобы добавить время:</div>
+            <div style="font-size:var(--f13, 13px); font-weight:600; color:#4b5563; margin-bottom:8px;">Выберите сферу, чтобы добавить время:</div>
             <div id="timeCatButtons" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
         </div>
 
         <!-- Редактор интервала (скрыт, пока не выбрана сфера) -->
             <div class="card" id="timeSlotEditor" style="display:none;">
                 <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e5e7eb; padding-bottom:8px; margin-bottom:10px;">
-                    <strong id="timeEditorTitle" style="font-size:15px; color:#111827;"></strong>
-                    <button type="button" onclick="closeTimeEditor()" style="background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
+                    <strong id="timeEditorTitle" style="font-size:var(--f15, 15px); color:#111827;"></strong>
+                    <button type="button" onclick="closeTimeEditor()" style="background:none; border:none; font-size:var(--f22, 22px); line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;">
-                    <label style="font-size:13px; font-weight:600;">Дата:
+                    <label style="font-size:var(--f13, 13px); font-weight:600;">Дата:
                         <input type="date" id="timeSlotDate" class="sin-select" style="margin-left:4px;">
                     </label>
-                    <label style="font-size:13px; font-weight:600;">Со скольки:
+                    <label style="font-size:var(--f13, 13px); font-weight:600;">Со скольки:
                         <input type="time" id="timeSlotFrom" class="sin-select" value="08:00" oninput="previewSlotDuration()" style="margin-left:4px;">
                     </label>
-                    <label style="font-size:13px; font-weight:600;">До скольки:
+                    <label style="font-size:var(--f13, 13px); font-weight:600;">До скольки:
                         <input type="time" id="timeSlotTo" class="sin-select" value="10:00" oninput="previewSlotDuration()" style="margin-left:4px;">
                     </label>
-                    <span id="timeSlotDurationBadge" style="background:#dbeafe; color:#1d4ed8; padding:6px 10px; border-radius:8px; font-size:13px; font-weight:700;">= 2 ч 0 мин</span>
+                    <span id="timeSlotDurationBadge" style="background:#dbeafe; color:#1d4ed8; padding:6px 10px; border-radius:8px; font-size:var(--f13, 13px); font-weight:700;">= 2 ч 0 мин</span>
                 </div>
 
                 <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
@@ -2457,7 +2482,7 @@
             if (listEl && typeof getNotesForDate === 'function') {
                 const todayEvents = getNotesForDate(now).filter(ev => !isPrayerHourEvent(ev)); // молитвы по часам показаны в своём блоке
                 if (!todayEvents.length) {
-                    listEl.innerHTML = '<p style="color:#6b7280;font-size:13px;">На сегодня дел пока нет. Записи появятся здесь, когда вы добавите их в календаре.</p>';
+                    listEl.innerHTML = '<p style="color:#6b7280;font-size:var(--f13, 13px);">На сегодня дел пока нет. Записи появятся здесь, когда вы добавите их в календаре.</p>';
                 } else {
                     listEl.innerHTML = '';
                     const nowMins = now.getHours() * 60 + now.getMinutes();
@@ -2489,7 +2514,7 @@
                         }
                         iconHtml = calDot(evDotColor(ev), true);
                         const cleanText = stripIcons(ev.text.replace(/^[^\wа-яА-ЯёЁ0-9]+\s*/, '')) + (isPastTime ? ' (прошедшее)' : '');
-                        row.innerHTML = '<span>' + iconHtml + '</span><span style="font-size:14px; color:#1f2937;">' + cleanText + '</span>';
+                        row.innerHTML = '<span>' + iconHtml + '</span><span style="font-size:var(--f14, 14px); color:#1f2937;">' + cleanText + '</span>';
                         listEl.appendChild(row);
                     });
                 }
@@ -2757,14 +2782,14 @@
             if (box) {
                 box.innerHTML = '';
                 if (!myHabits.length) {
-                    box.innerHTML = '<p style="color:#6b7280; font-size:14px;">Здесь будут привычки, которые вы отберёте. Откройте «Список всех вредных привычек» и нажмите «+ В мой список».</p>';
+                    box.innerHTML = '<p style="color:#6b7280; font-size:var(--f14, 14px);">Здесь будут привычки, которые вы отберёте. Откройте «Список всех вредных привычек» и нажмите «+ В мой список».</p>';
                 }
                 myHabits.forEach(h => {
                     const row = document.createElement('div');
                     row.className = 'sin-row';
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #f3f4f6;';
                     const t = document.createElement('div');
-                    t.innerHTML = '<div style="font-size:14px; color:#1f2937;"></div><div style="font-size:11px; color:#6b7280;"></div>';
+                    t.innerHTML = '<div style="font-size:var(--f14, 14px); color:#1f2937;"></div><div style="font-size:var(--f11, 11px); color:#6b7280;"></div>';
                     t.children[0].textContent = h.title; t.children[1].textContent = h.cat;
                     const del = document.createElement('button');
                     del.className = 'btn'; del.textContent = '✕ Убрать'; del.onclick = () => removeHabit(h.id);
@@ -2791,14 +2816,14 @@
                 det.style.cssText = 'border:1px solid #e5e7eb; border-radius:6px; margin-bottom:8px; padding:0 12px;';
                 if (words.length) det.open = true; else { det.open = openHabitGroups.has(cat); det.addEventListener('toggle', () => { if (det.open) openHabitGroups.add(cat); else openHabitGroups.delete(cat); }); }
                 const sum = document.createElement('summary');
-                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px;';
+                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:var(--f14, 14px);';
                 sum.textContent = cat + ' (' + list.length + ')';
                 det.appendChild(sum);
                 list.forEach(h => {
                     const inList = myHabits.some(x => x.title === h.title);
                     const row = document.createElement('div');
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
-                    const t = document.createElement('div'); t.style.cssText = 'font-size:13px; color:#1f2937;'; t.textContent = h.title;
+                    const t = document.createElement('div'); t.style.cssText = 'font-size:var(--f13, 13px); color:#1f2937;'; t.textContent = h.title;
                     const b = document.createElement('button');
                     b.className = inList ? 'btn' : 'garmin-btn-today'; b.style.flexShrink = '0';
                     b.textContent = inList ? '✓ В списке' : '+ В мой список'; b.disabled = inList;
@@ -2809,7 +2834,7 @@
             });
             if (words.length) {
                 const info = document.createElement('div');
-                info.style.cssText = 'font-size:13px; color:#6b7280; margin:4px 0 10px;';
+                info.style.cssText = 'font-size:var(--f13, 13px); color:#6b7280; margin:4px 0 10px;';
                 info.textContent = found ? 'Найдено: ' + found : 'Ничего не найдено по запросу «' + raw + '».';
                 box.insertBefore(info, box.firstChild);
                 const own = document.createElement('button');
@@ -4325,7 +4350,7 @@
             const box = document.getElementById('pfList'); if (!box) return;
             box.innerHTML = '';
             const l = pfLoad(pfMode);
-            if (!l.length) box.innerHTML = '<p style="color:#6b7280; font-size:15px;">Список пуст. Впишите имя и нажмите «+ Добавить».</p>';
+            if (!l.length) box.innerHTML = '<p style="color:#6b7280; font-size:var(--f15, 15px);">Список пуст. Впишите имя и нажмите «+ Добавить».</p>';
             l.forEach(x => {
                 const row = document.createElement('div'); row.className = 'sin-row';
                 const t = document.createElement('div'), n = document.createElement('div'), m = document.createElement('div');
@@ -5032,7 +5057,7 @@
                 for (let mo = 0; mo < 12; mo++) {
                     html += '<div style="border:1px solid #e5e7eb;border-radius:6px;padding:10px;cursor:pointer;" onclick="viewDate=new Date(' + y + ',' + mo + ',1);setCalViewMode(\'month\')">' +
                         '<div style="font-weight:500;color:#374151;margin-bottom:6px;">' + mNom[mo] + '</div>' +
-                        '<div style="font-size:12px;color:#6b7280;">Нажмите, чтобы открыть месяц</div></div>';
+                        '<div style="font-size:var(--f12, 12px);color:#6b7280;">Нажмите, чтобы открыть месяц</div></div>';
                 }
                 html += '</div>';
                 container.innerHTML = html;
@@ -5243,7 +5268,7 @@
                         pop.className = 'garmin-popup';
                         pop.onclick = e => e.stopPropagation();
                         pop.innerHTML =
-                            '<div class="garmin-popup-header"><span>Добавить</span><span style="cursor:pointer;font-size:16px;" onclick="popupDateISO=null;render();">×</span></div>' +
+                            '<div class="garmin-popup-header"><span>Добавить</span><span style="cursor:pointer;font-size:var(--f16, 16px);" onclick="popupDateISO=null;render();">×</span></div>' +
                             '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'goal\')"><span class="cal-dot" style="background:#ffcc00"></span> Цель</div>' +
                             '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'temple\')"><span class="cal-dot" style="background:#af52de"></span> Храм / Молитва</div>' +
                             '<div class="garmin-popup-item" onclick="quickAddFromPopup(\'' + cellISO + '\',\'work\')"><span class="cal-dot" style="background:#007aff"></span> Занятие / Работа</div>' +
@@ -5305,12 +5330,12 @@
 
             if (!nc) return;
             const ds = fmtISO(d), notes = getNotesForDate(d);
-            if (!notes.length) { nc.innerHTML = '<div style="font-size:13px; color:#6b7280;">На эту дату заметок нет.</div>'; return; }
+            if (!notes.length) { nc.innerHTML = '<div style="font-size:var(--f13, 13px); color:#6b7280;">На эту дату заметок нет.</div>'; return; }
             nc.innerHTML = '';
             notes.forEach(n => {
                 const isDone = (n.doneDates || []).includes(ds), row = document.createElement('div');
                 row.className = 'sin-row' + (isDone ? ' done' : '');
-                row.innerHTML = '<div>' + calDot(evDotColor(n), true) + stripIcons(n.text) + ' <span style="font-size:11px; color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span>' + (n.confessionSins ? '<div style="font-size:12px; color:#1e40af; margin-top:2px;">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div>';
+                row.innerHTML = '<div>' + calDot(evDotColor(n), true) + stripIcons(n.text) + ' <span style="font-size:var(--f11, 11px); color:#6b7280;">(' + (repeatLabels[n.repeat] || '') + ')</span>' + (n.confessionSins ? '<div style="font-size:var(--f12, 12px); color:#1e40af; margin-top:2px;">' + confessionTip(n.confessionSins) + '</div>' : '') + '</div>';
                 const acts = document.createElement('div'); acts.className = 'sin-actions';
                 const b1 = document.createElement('button'); b1.className = 'btn'; b1.style.padding = '4px 8px'; b1.textContent = isDone ? '↩' : '✓'; b1.onclick = () => toggleNoteDone(n.id, ds);
                 const b2 = document.createElement('button'); b2.className = 'btn'; b2.style.padding = '4px 8px'; b2.textContent = '✕'; b2.onclick = () => deleteNote(n.id);
@@ -5592,14 +5617,14 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
             box.innerHTML = '';
             if (!items.length) {
                 const ph = document.createElement('span');
-                ph.style.cssText = 'color:#9ca3af; font-size:14px;';
+                ph.style.cssText = 'color:#9ca3af; font-size:var(--f14, 14px);';
                 ph.textContent = 'Выбранные грехи появятся здесь';
                 box.appendChild(ph);
                 return;
             }
             items.forEach(s => {
                 const chip = document.createElement('span');
-                chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:999px; padding:3px 6px 3px 11px; font-size:13px; max-width:100%;';
+                chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; border-radius:999px; padding:3px 6px 3px 11px; font-size:var(--f13, 13px); max-width:100%;';
                 const txt = document.createElement('span');
                 txt.style.cssText = 'overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:300px;';
                 txt.textContent = sinShort(s.title);
@@ -5608,7 +5633,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
                 x.type = 'button';
                 x.textContent = '×';
                 x.title = 'Убрать из выбранных';
-                x.style.cssText = 'background:none; border:none; cursor:pointer; color:#1e40af; font-size:17px; line-height:1; padding:0 4px;';
+                x.style.cssText = 'background:none; border:none; cursor:pointer; color:#1e40af; font-size:var(--f17, 17px); line-height:1; padding:0 4px;';
                 x.onclick = () => deleteSinItem(s.id);
                 chip.append(txt, x);
                 box.appendChild(chip);
@@ -5681,7 +5706,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
                     det.addEventListener('toggle', () => { if (det.open) openSinGroups.add(cat); else openSinGroups.delete(cat); });
                 }
                 const sum = document.createElement('summary');
-                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:14px; color:#111827;';
+                sum.style.cssText = 'cursor:pointer; padding:10px 0; font-weight:700; font-size:var(--f14, 14px); color:#111827;';
                 sum.textContent = cat + ' (' + (searching ? list.length + ' из ' + all.length : all.length) + ')';
                 det.appendChild(sum);
 
@@ -5690,11 +5715,11 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
                     const row = document.createElement('div');
                     row.className = 'sin-row';
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0; border-top:1px solid #f3f4f6;';
-                    row.innerHTML = '<div><div class="sin-short" data-full="' + escHtml(item.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(item.title)) + '</div>' + (searching ? '<div style="font-size:12px; opacity:0.85; margin-top:2px;">' + highlightSin(item.title, words) + '</div>' : '') + '</div>';
+                    row.innerHTML = '<div><div class="sin-short" data-full="' + escHtml(item.title) + '" style="font-size:var(--f16, 16px); font-weight:600;">' + escHtml(sinShort(item.title)) + '</div>' + (searching ? '<div style="font-size:var(--f12, 12px); opacity:0.85; margin-top:2px;">' + highlightSin(item.title, words) + '</div>' : '') + '</div>';
 
                     const btn = document.createElement('button');
                     btn.className = inList ? 'btn' : 'garmin-btn-today';
-                    btn.style.cssText = 'flex-shrink:0; font-size:11px; padding:3px 9px; line-height:1.3;';
+                    btn.style.cssText = 'flex-shrink:0; font-size:var(--f11, 11px); padding:3px 9px; line-height:1.3;';
                     btn.textContent = inList ? '✓ В списке' : 'Добавить';
                     btn.disabled = inList;
                     btn.onclick = () => addSinToConfession(item.title, item.cat);
@@ -5707,7 +5732,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
 
             if (searching) {
                 const info = document.createElement('div');
-                info.style.cssText = 'font-size:13px; color:#6b7280; margin:4px 0 10px;';
+                info.style.cssText = 'font-size:var(--f13, 13px); color:#6b7280; margin:4px 0 10px;';
                 info.textContent = found ? ('Найдено: ' + found) : ('Ничего не найдено по запросу «' + rawQuery + '».');
                 catBox.insertBefore(info, catBox.firstChild);
 
@@ -5735,7 +5760,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
             const activeBox = document.getElementById('activeSinsList');
             if (activeBox) {
                 if (!activeItems.length) {
-                    activeBox.innerHTML = '<p style="color:#6b7280;font-size:13px;">Список на исповедь пуст. Добавьте грехи в разделе «Грехи»: впишите свой или выберите из справочника. <button class="btn" onclick="openModule(hubNodes.find(n => n.id === \'sins\'))">Перейти в «Грехи»</button></p>';
+                    activeBox.innerHTML = '<p style="color:#6b7280;font-size:var(--f13, 13px);">Список на исповедь пуст. Добавьте грехи в разделе «Грехи»: впишите свой или выберите из справочника. <button class="btn" onclick="openModule(hubNodes.find(n => n.id === \'sins\'))">Перейти в «Грехи»</button></p>';
                 } else {
                     activeBox.innerHTML = '';
                     activeItems.forEach(s => {
@@ -5767,7 +5792,7 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
             const confBox = document.getElementById('confessedSinsList');
             if (confBox) {
                 if (!confItems.length) {
-                    confBox.innerHTML = '<p style="color:#6b7280;font-size:13px;">Пока нет исповеданных записей.</p>';
+                    confBox.innerHTML = '<p style="color:#6b7280;font-size:var(--f13, 13px);">Пока нет исповеданных записей.</p>';
                 } else {
                     confBox.innerHTML = '';
                     confItems.forEach(s => {
@@ -5885,24 +5910,24 @@ var sinShortNames = {"Маловерие, сомнения в бытии Бож�
             const p = familyData.people[familyData.selectedId] || familyData.people.me;
             const initials = p.name.replace(/[^\p{L}\s-]/gu, '').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || '👤';
             const statusBadge = p.status === 'alive'
-                ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🌿 Здравствует</span>'
-                : '<span style="background:#f1f5f9;color:#475569;padding:3px 9px;border-radius:12px;font-size:11px;font-weight:700;">🕯️ Упокоился</span>';
+                ? '<span style="background:#dcfce7;color:#166534;padding:3px 9px;border-radius:12px;font-size:var(--f11, 11px);font-weight:700;">🌿 Здравствует</span>'
+                : '<span style="background:#f1f5f9;color:#475569;padding:3px 9px;border-radius:12px;font-size:var(--f11, 11px);font-weight:700;">🕯️ Упокоился</span>';
 
             let childrenHtml = '';
             if (p.children && p.children.length) {
                 childrenHtml = '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);"><div class="orthodox-label">Дети / Близкие</div>' +
-                    p.children.map(c => '<div style="font-size:13px;padding:4px 0;">• <strong>' + c.name + '</strong>' + (c.birth ? ' (' + c.birth + ')' : '') + '</div>').join('') + '</div>';
+                    p.children.map(c => '<div style="font-size:var(--f13, 13px);padding:4px 0;">• <strong>' + c.name + '</strong>' + (c.birth ? ' (' + c.birth + ')' : '') + '</div>').join('') + '</div>';
             }
 
             box.innerHTML =
                 '<div class="profile-avatar">' + initials + '</div>' +
-                '<div style="font-size:18px;font-weight:800;margin-bottom:6px;">' + p.name + '</div>' +
+                '<div style="font-size:var(--f18, 18px);font-weight:800;margin-bottom:6px;">' + p.name + '</div>' +
                 '<div style="margin-bottom:10px;">' + statusBadge + '</div>' +
-                (p.birth ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">★ Рождение: <strong>' + p.birth + '</strong></div>' : '') +
-                (p.death ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">✝ Упокоение: <strong>' + p.death + '</strong></div>' : '') +
-                (p.place ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">📍 Место: ' + p.place + '</div>' : '') +
-                (p.spouse ? '<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">💍 Супруг(а): ' + p.spouse + '</div>' : '') +
-                (p.note ? '<div style="font-size:13px;background:var(--bg-main);padding:8px 10px;border-radius:8px;margin-top:8px;">' + p.note + '</div>' : '') +
+                (p.birth ? '<div style="font-size:var(--f13, 13px);color:var(--text-secondary);margin-bottom:4px;">★ Рождение: <strong>' + p.birth + '</strong></div>' : '') +
+                (p.death ? '<div style="font-size:var(--f13, 13px);color:var(--text-secondary);margin-bottom:4px;">✝ Упокоение: <strong>' + p.death + '</strong></div>' : '') +
+                (p.place ? '<div style="font-size:var(--f13, 13px);color:var(--text-secondary);margin-bottom:4px;">📍 Место: ' + p.place + '</div>' : '') +
+                (p.spouse ? '<div style="font-size:var(--f13, 13px);color:var(--text-secondary);margin-bottom:4px;">💍 Супруг(а): ' + p.spouse + '</div>' : '') +
+                (p.note ? '<div style="font-size:var(--f13, 13px);background:var(--bg-main);padding:8px 10px;border-radius:8px;margin-top:8px;">' + p.note + '</div>' : '') +
                 childrenHtml +
                 '<div style="display:flex;flex-direction:column;gap:8px;margin-top:16px;">' +
                     '<button class="btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="editPerson(\'' + p.id + '\')">✏️ Редактировать данные</button>' +
@@ -5970,7 +5995,7 @@ col3.appendChild(renderPersonNode(m.fatherId, 'Дедушка (по матери
 col3.appendChild(renderPersonNode(m.motherId, 'Бабушка (по матери)', m.id, 'mother'));
 }
 if (!f && !m) {
-                col3.innerHTML += '<div style="font-size:12px;color:var(--text-secondary);text-align:center;">Сначала добавьте<br>отца или мать</div>';
+                col3.innerHTML += '<div style="font-size:var(--f12, 12px);color:var(--text-secondary);text-align:center;">Сначала добавьте<br>отца или мать</div>';
             }
 
             const col4 = document.createElement('div');
@@ -6131,7 +6156,7 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
 
             const box = document.getElementById('titheMonthList');
             if (!list.length) {
-                box.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">За выбранный месяц доходов ещё не вписано.</p>';
+                box.innerHTML = '<p style="color:var(--text-secondary);font-size:var(--f13, 13px);">За выбранный месяц доходов ещё не вписано.</p>';
             } else {
                 box.innerHTML = '';
                 list.forEach(item => {
@@ -6150,7 +6175,7 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
 
             const pBox = document.getElementById('tithePaymentsList');
             if (!tithePayments.length) {
-                pBox.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">Отданных сумм пока нет.</p>';
+                pBox.innerHTML = '<p style="color:var(--text-secondary);font-size:var(--f13, 13px);">Отданных сумм пока нет.</p>';
             } else {
                 pBox.innerHTML = '';
                 tithePayments.slice(0, 10).forEach(p => {
@@ -6193,7 +6218,7 @@ let titheIncomes = JSON.parse(localStorage.getItem('lifehub_tithe_incomes') || '
                 row.className = 'sin-row';
                 row.style.opacity = mEarned > 0 ? '1' : '0.6';
                 row.innerHTML = '<div><strong>' + mNom[m] + '</strong></div>' +
-                    '<div style="font-size:13px;">Доход: <strong>' + fmtMoney(mEarned) + '</strong> • Десятина (10%): <strong style="color:var(--orthodox);">' + fmtMoney(mEarned * 0.10) + '</strong></div>';
+                    '<div style="font-size:var(--f13, 13px);">Доход: <strong>' + fmtMoney(mEarned) + '</strong> • Десятина (10%): <strong style="color:var(--orthodox);">' + fmtMoney(mEarned * 0.10) + '</strong></div>';
                 grid.appendChild(row);
             }
         }
@@ -6440,7 +6465,7 @@ const timeCategories = [
                 const row = document.createElement('div');
                 row.style.marginBottom = '10px';
                 row.innerHTML =
-                    '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">' +
+                    '<div style="display:flex;justify-content:space-between;font-size:var(--f13, 13px);margin-bottom:4px;">' +
                         '<span><strong>' + c.icon + ' ' + c.label + '</strong></span>' +
                         '<span>' + fmtDuration(catMins) + ' (' + pct + '%)</span>' +
                     '</div>' +
@@ -6454,7 +6479,7 @@ const timeCategories = [
 
             const logsBox = document.getElementById('timeLogsContainer');
             if (!timeLogs.length) {
-                logsBox.innerHTML = '<p style="color:var(--text-secondary);font-size:13px;">Нажмите на любую кнопку выше (например, «⛪ Храм»), чтобы задать время и зафиксировать в календаре.</p>';
+                logsBox.innerHTML = '<p style="color:var(--text-secondary);font-size:var(--f13, 13px);">Нажмите на любую кнопку выше (например, «⛪ Храм»), чтобы задать время и зафиксировать в календаре.</p>';
                 return;
             }
             logsBox.innerHTML = '';
@@ -6712,7 +6737,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (!box) return;
                 box.innerHTML = '';
                 if (!items.length) {
-                    box.innerHTML = '<div style="font-size:14px; opacity:0.9;">Пока пусто. Нажмите «Добавить» рядом с грехом в списке ниже, и он появится здесь.</div>';
+                    box.innerHTML = '<div style="font-size:var(--f14, 14px); opacity:0.9;">Пока пусто. Нажмите «Добавить» рядом с грехом в списке ниже, и он появится здесь.</div>';
                     return;
                 }
                 items.forEach(function (s) {
@@ -6720,16 +6745,16 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     row.className = 'sin-row';
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 0;';
                     const left = document.createElement('div');
-                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
-                        '<span style="font-size:12px; opacity:0.8; margin-left:10px;">' + escHtml(s.date || '') + '</span>';
+                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:var(--f16, 16px); font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
+                        '<span style="font-size:var(--f12, 12px); opacity:0.8; margin-left:10px;">' + escHtml(s.date || '') + '</span>';
                     const del = document.createElement('button');
                     del.className = 'btn';
-                    del.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    del.style.cssText = 'font-size:var(--f11, 11px); padding:3px 9px; line-height:1.3;';
                     del.textContent = '✕ Убрать';
                     del.onclick = function () { deleteSinItem(s.id); };
                     const conf = document.createElement('button');
                     conf.className = 'btn';
-                    conf.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    conf.style.cssText = 'font-size:var(--f11, 11px); padding:3px 9px; line-height:1.3;';
                     conf.textContent = '✝️ Исповедал';
                     conf.onclick = function () { markSinConfessed(s.id); };
                     const acts = document.createElement('div');
@@ -6748,7 +6773,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (!box) return;
                 box.innerHTML = '';
                 if (!items.length) {
-                    box.innerHTML = '<div style="font-size:14px; opacity:0.9;">Пока пусто. Нажмите «Исповедал» у греха в списке «Мои грехи», и он появится здесь.</div>';
+                    box.innerHTML = '<div style="font-size:var(--f14, 14px); opacity:0.9;">Пока пусто. Нажмите «Исповедал» у греха в списке «Мои грехи», и он появится здесь.</div>';
                     return;
                 }
                 items.forEach(function (s) {
@@ -6756,14 +6781,14 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     row.className = 'sin-row';
                     row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:12px; padding:7px 0;';
                     const left = document.createElement('div');
-                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:16px; font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
-                        '<span style="font-size:12px; opacity:0.8; margin-left:10px;">исповедано ' + escHtml(s.confessedDate || '') + '</span>';
+                    left.innerHTML = '<span class="sin-short" data-full="' + escHtml(s.title) + '" style="font-size:var(--f16, 16px); font-weight:600;">' + escHtml(sinShort(s.title)) + '</span>' +
+                        '<span style="font-size:var(--f12, 12px); opacity:0.8; margin-left:10px;">исповедано ' + escHtml(s.confessedDate || '') + '</span>';
                     const back = document.createElement('button');
-                    back.className = 'btn'; back.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    back.className = 'btn'; back.style.cssText = 'font-size:var(--f11, 11px); padding:3px 9px; line-height:1.3;';
                     back.textContent = '↩ Вернуть';
                     back.onclick = function () { returnSinToActive(s.id); };
                     const del = document.createElement('button');
-                    del.className = 'btn'; del.style.cssText = 'font-size:11px; padding:3px 9px; line-height:1.3;';
+                    del.className = 'btn'; del.style.cssText = 'font-size:var(--f11, 11px); padding:3px 9px; line-height:1.3;';
                     del.textContent = '✕';
                     del.onclick = function () { deleteSinItem(s.id); };
                     const acts = document.createElement('div');
@@ -7582,17 +7607,17 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         <div style="background:#ffffff; border-radius:8px; max-width:520px; width:100%; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.2); border:1px solid #d1d5db;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #e5e7eb; padding-bottom:10px; margin-bottom:12px;">
                 <div>
-                    <strong style="font-size:17px; color:#111827;" id="selectedDateFull">12 декабря 2026 г.</strong>
-                    <div id="selectedWeekday" style="color:#6b7280; font-size:12px; margin-top:2px;"></div>
+                    <strong style="font-size:var(--f17, 17px); color:#111827;" id="selectedDateFull">12 декабря 2026 г.</strong>
+                    <div id="selectedWeekday" style="color:#6b7280; font-size:var(--f12, 12px); margin-top:2px;"></div>
                 </div>
-                <button onclick="closeCalDayModal()" style="background:none; border:none; font-size:22px; line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
+                <button onclick="closeCalDayModal()" style="background:none; border:none; font-size:var(--f22, 22px); line-height:1; cursor:pointer; color:#6b7280;" title="Закрыть">×</button>
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-                <span id="calFastingBadge" style="font-size:12px; padding:3px 9px; border-radius:4px; background:#dbeafe; color:#1e40af;"></span>
+                <span id="calFastingBadge" style="font-size:var(--f12, 12px); padding:3px 9px; border-radius:4px; background:#dbeafe; color:#1e40af;"></span>
             </div>
 
-            <div style="font-size:13px; color:#374151; margin-bottom:12px;" id="calFeastText"></div>
+            <div style="font-size:var(--f13, 13px); color:#374151; margin-bottom:12px;" id="calFeastText"></div>
 
              <!-- Форма добавления заметки со временем -->
             <div class="sin-form" style="margin-bottom:12px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -7639,53 +7664,53 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
     #cdvOverlay.open { display: block; }
     .cdv-sheet { position: absolute; inset: 0; max-width: 760px; margin: 0 auto; background: #fffdf8; display: flex; flex-direction: column; font-family: inherit; color: #1c1c1e; }
     .cdv-bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 14px 6px; position: relative; z-index: 3; }
-    .cdv-pill { background: #fff; border-radius: 999px; padding: 11px 20px; font-size: 18px; color: #1c1c1e; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13); cursor: pointer; border: 0; font-family: inherit; }
-    .cdv-round { width: 46px; height: 46px; padding: 0; font-size: 20px; }
+    .cdv-pill { background: #fff; border-radius: 999px; padding: 11px 20px; font-size: var(--f18, 18px); color: #1c1c1e; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.13); cursor: pointer; border: 0; font-family: inherit; }
+    .cdv-round { width: 46px; height: 46px; padding: 0; font-size: var(--f20, 20px); }
     .cdv-menuwrap { position: relative; }
     .cdv-menu { display: none; position: absolute; right: 0; top: 54px; width: min(300px, 80vw); background: #fff; border-radius: 28px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28); padding: 10px 0; }
     .cdv-menu.open { display: block; }
-    .cdv-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; background: transparent; border: 0; font-size: 19px; color: #1c1c1e; text-align: left; font-family: inherit; cursor: pointer; }
+    .cdv-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 15px 20px; background: transparent; border: 0; font-size: var(--f19, 19px); color: #1c1c1e; text-align: left; font-family: inherit; cursor: pointer; }
     .cdv-menu button:hover { background: #f2f2f7; }
-    .cdv-menu .ck { width: 20px; font-size: 20px; }
-    .cdv-menu .ic { width: 26px; text-align: center; font-size: 22px; }
+    .cdv-menu .ck { width: 20px; font-size: var(--f20, 20px); }
+    .cdv-menu .ic { width: 26px; text-align: center; font-size: var(--f22, 22px); }
     .cdv-strip { display: flex; padding: 6px 8px 2px; }
     .cdv-sd { flex: 1; text-align: center; cursor: pointer; padding: 2px 0; }
-    .cdv-sd small { display: block; font-size: 13px; color: #8e8e93; font-weight: 600; margin-bottom: 4px; }
-    .cdv-sd span { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-size: 21px; }
+    .cdv-sd small { display: block; font-size: var(--f13, 13px); color: #8e8e93; font-weight: 600; margin-bottom: 4px; }
+    .cdv-sd span { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; font-size: var(--f21, 21px); }
     .cdv-sd.sel span { background: #1c1c1e; color: #fff; }
     .cdv-sd.today span { color: #ff3b30; font-weight: 700; }
     .cdv-sd.today.sel span { background: #ff3b30; color: #fff; }
-    .cdv-title { padding: 8px 18px 10px; font-size: 16px; font-weight: 700; text-align: center; border-bottom: 1px solid #e5e5ea; }
+    .cdv-title { padding: 8px 18px 10px; font-size: var(--f16, 16px); font-weight: 700; text-align: center; border-bottom: 1px solid #e5e5ea; }
     .cdv-title small { font-weight: 400; color: #8e8e93; margin-left: 6px; }
     .cdv-body { flex: 1; overflow-y: auto; position: relative; padding-bottom: 96px; -webkit-overflow-scrolling: touch; }
     .cdv-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 14px 16px 22px; pointer-events: none; }
     .cdv-foot .cdv-pill { pointer-events: auto; }
     .cdv-allday { padding: 8px 16px; border-bottom: 1px solid #e5e5ea; }
-    .cdv-ad { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: 15px; line-height: 1.3; }
+    .cdv-ad { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; font-size: var(--f15, 15px); line-height: 1.3; }
     .cdv-ad i, .cdv-li i { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; display: inline-block; }
     .cdv-tl { position: relative; height: ${HOUR * 24}px; margin-top: 8px; }
     .cdv-hr { position: absolute; left: 0; right: 0; height: 0; }
-    .cdv-hr b { position: absolute; left: 0; width: 48px; text-align: right; top: -9px; font-size: 13px; color: #8e8e93; font-weight: 400; }
+    .cdv-hr b { position: absolute; left: 0; width: 48px; text-align: right; top: -9px; font-size: var(--f13, 13px); color: #8e8e93; font-weight: 400; }
     .cdv-hr u { position: absolute; left: 56px; right: 0; border-top: 1px solid #e5e5ea; }
     .cdv-cols { position: absolute; left: 56px; right: 6px; top: 0; bottom: 0; display: flex; }
     .cdv-col { flex: 1; position: relative; }
     .cdv-col + .cdv-col { border-left: 1px solid #e5e5ea; }
-    .cdv-ev { position: absolute; box-sizing: border-box; padding: 3px 7px; border-radius: 7px; font-size: 13px; line-height: 1.25; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, white); border-left: 4px solid var(--c); color: #1c1c1e; }
+    .cdv-ev { position: absolute; box-sizing: border-box; padding: 3px 7px; border-radius: 7px; font-size: var(--f13, 13px); line-height: 1.25; overflow: hidden; background: color-mix(in srgb, var(--c) 18%, white); border-left: 4px solid var(--c); color: #1c1c1e; }
     .cdv-ev.done { opacity: .45; text-decoration: line-through; }
-    .cdv-ev small { display: block; color: #6c6c70; font-size: 11px; }
+    .cdv-ev small { display: block; color: #6c6c70; font-size: var(--f11, 11px); }
     .cdv-now { position: absolute; left: 0; right: 0; height: 0; border-top: 2px solid #ff3b30; z-index: 2; }
-    .cdv-now b { position: absolute; left: -2px; top: -11px; background: #ff3b30; color: #fff; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 10px; }
+    .cdv-now b { position: absolute; left: -2px; top: -11px; background: #ff3b30; color: #fff; font-size: var(--f12, 12px); font-weight: 600; padding: 1px 6px; border-radius: 10px; }
     .cdv-dh { display: flex; padding: 6px 8px 0 56px; border-bottom: 1px solid #e5e5ea; }
-    .cdv-dh > div { flex: 1; text-align: center; padding-bottom: 6px; font-size: 14px; cursor: pointer; }
+    .cdv-dh > div { flex: 1; text-align: center; padding-bottom: 6px; font-size: var(--f14, 14px); cursor: pointer; }
     .cdv-dh > div.today { color: #ff3b30; font-weight: 700; }
-    .cdv-dh .ads { font-size: 11px; color: #6c6c70; margin-top: 3px; font-weight: 400; line-height: 1.2; }
+    .cdv-dh .ads { font-size: var(--f11, 11px); color: #6c6c70; margin-top: 3px; font-weight: 400; line-height: 1.2; }
     .cdv-li { display: flex; gap: 12px; padding: 10px 16px; cursor: pointer; }
     .cdv-li + .cdv-li { border-top: 1px solid #efeff4; }
     .cdv-ld { width: 54px; flex-shrink: 0; text-align: center; line-height: 1.15; }
-    .cdv-ld b { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; align-items: center; justify-content: center; font-size: 20px; }
+    .cdv-ld b { display: inline-flex; width: 38px; height: 38px; border-radius: 50%; align-items: center; justify-content: center; font-size: var(--f20, 20px); }
     .cdv-li.today .cdv-ld b { background: #ff3b30; color: #fff; }
-    .cdv-ld small { display: block; font-size: 12px; color: #8e8e93; }
-    .cdv-lr { display: flex; gap: 10px; padding: 3px 0; font-size: 15px; line-height: 1.3; }
+    .cdv-ld small { display: block; font-size: var(--f12, 12px); color: #8e8e93; }
+    .cdv-lr { display: flex; gap: 10px; padding: 3px 0; font-size: var(--f15, 15px); line-height: 1.3; }
     .cdv-lr small { color: #6c6c70; }
     .cdv-empty { padding: 28px 16px; text-align: center; color: #8e8e93; }
     `;
@@ -7759,7 +7784,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         const body = $('cdvBody'); let html = '', focus = null;
         if (mode === 'day') {
             const data = dayData(d);
-            if (data.allday.length) html += '<div class="cdv-allday">' + data.allday.map(a => '<div class="cdv-ad"><i style="background:' + a.color + '"></i><div' + (a.done ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + escHtmlSafe(a.text) + (a.sub ? '<div style="font-size:12px;color:#6c6c70">' + escHtmlSafe(a.sub) + '</div>' : '') + '</div></div>').join('') + '</div>';
+            if (data.allday.length) html += '<div class="cdv-allday">' + data.allday.map(a => '<div class="cdv-ad"><i style="background:' + a.color + '"></i><div' + (a.done ? ' style="opacity:.5;text-decoration:line-through"' : '') + '>' + escHtmlSafe(a.text) + (a.sub ? '<div style="font-size:var(--f12, 12px);color:#6c6c70">' + escHtmlSafe(a.sub) + '</div>' : '') + '</div></div>').join('') + '</div>';
             html += grid([d]);
             focus = data.timed.length ? Math.min.apply(null, data.timed.map(t => t.s)) : 7 * 60;
         } else if (mode === 'days') {
