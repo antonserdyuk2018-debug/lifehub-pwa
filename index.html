@@ -1036,7 +1036,7 @@
     .hp-nav:hover { background: #e3e3e3; }
     #homePrayerNow { display: block; margin: 10px auto 0; }
     #homePrayerNow[hidden] { display: none; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .hp-nav { background: #2a2e35; color: #d9d5cb; }
+    body.night[data-page] .hp-nav { background: #2a2e35; color: #d9d5cb; }
     #homePrayerTitle { font-size: calc(20px * var(--home-fs, 1)); font-weight: 700; }
     #homePrayerDesc { margin-top: 4px; font-size: calc(14px * var(--home-fs, 1)); line-height: 1.4; }
     #homePrayerBlock summary { margin-top: 10px; cursor: pointer; font-size: calc(15px * var(--home-fs, 1)); font-weight: 700; }
@@ -1079,23 +1079,23 @@
     #asSpeed { font-size: 16px; }
     body.as-on .gc-content { padding-bottom: 110px; }
     body.as-on #bmHint { bottom: 92px; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #asBar { background: #33373e; }
+    body.night[data-page] #asBar { background: #33373e; }
     /* Главная: ночной режим */
-    html:has(> body.night:is([data-page="home"], [data-page="prayers"])) { background: #14161a !important; color-scheme: dark; }
-    body.night:is([data-page="home"], [data-page="prayers"]) { background: #14161a !important; color: #d9d5cb; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar { background: #14161a !important; border-bottom-color: #33373e !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar *:not(button):not(select):not(input),
-    body.night:is([data-page="home"], [data-page="prayers"]) :is(#homeView, #prayersView) *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .gc-toggle-btn,
-    body.night:is([data-page="home"], [data-page="prayers"]) #homeView .garmin-btn-ghost, body.night:is([data-page="home"], [data-page="prayers"]) .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .home-head { background: transparent; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab { color: #d9d5cb; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab:hover, body.night:is([data-page="home"], [data-page="prayers"]) .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #homeSettingsMenu { background: #22262c; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #homePrayerBlock, body.night:is([data-page="home"], [data-page="prayers"]) #commPrepPanel { background: #1c1f24; border-color: #33373e !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .bm-par.bm-on { background: #574814; }
-    body.night:is([data-page="home"], [data-page="prayers"]).bm-picking .bm-par:hover { background: #263a52; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #bmHint { background: #33373e; }
+    html:has(> body.night[data-page]) { background: #14161a !important; color-scheme: dark; }
+    body.night[data-page] { background: #14161a !important; color: #d9d5cb; }
+    body.night[data-page] .gc-topbar { background: #14161a !important; border-bottom-color: #33373e !important; }
+    body.night[data-page] .gc-topbar *:not(button):not(select):not(input),
+    body.night[data-page] :is(#homeView, .module-view) *:not(button):not(input):not(select):not(textarea):not(option):not(mark) { color: #d9d5cb !important; }
+    body.night[data-page] .gc-topbar .garmin-btn-ghost, body.night[data-page] .gc-toggle-btn,
+    body.night[data-page] #homeView .garmin-btn-ghost, body.night[data-page] .theme-btn:not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night[data-page] .home-head { background: transparent; }
+    body.night[data-page] .cal-kebab { color: #d9d5cb; }
+    body.night[data-page] .cal-kebab:hover, body.night[data-page] .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
+    body.night[data-page] #homeSettingsMenu { background: #22262c; }
+    body.night[data-page] #homePrayerBlock, body.night[data-page] #commPrepPanel { background: #1c1f24; border-color: #33373e !important; }
+    body.night[data-page] .bm-par.bm-on { background: #574814; }
+    body.night[data-page].bm-picking .bm-par:hover { background: #263a52; }
+    body.night[data-page] #bmHint { background: #33373e; }
     /* Простой блокнот */
     .note-input { display: block; width: 100%; padding: 12px; border-radius: 8px; font-size: 17px; line-height: 1.5; resize: vertical; color: #1a1a1a; }
     .note-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -1326,9 +1326,9 @@
     }
 
     /* Ночной режим для новых элементов */
-    body.night:is([data-page="home"], [data-page="prayers"]) .card { background: #1c1f24 !important; border-color: #33373e !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) :is(#commPrepBtn, #prayerBtns .btn:not([aria-pressed="true"])) { background: #2a2e35 !important; color: #d9d5cb !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #homePrayerBlock details[open] summary { background: #2a2e35 !important; }
+    body.night[data-page] .card { background: #1c1f24 !important; border-color: #33373e !important; }
+    body.night[data-page] :is(#commPrepBtn, #prayerBtns .btn:not([aria-pressed="true"])) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night[data-page] #homePrayerBlock details[open] summary { background: #2a2e35 !important; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
 
     html, body, body[data-page], body[data-page="home"], body[data-page="sins"], body[data-page="calendar"] { background: var(--page) !important; }
@@ -1344,8 +1344,8 @@
     #litToday i { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--stripe); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3); }
     #litInfo { max-width: 240px; font-size: 14px; line-height: 1.35; }
     /* ночью страница остаётся тёмной, меняются кнопки и меню */
-    html:has(> body.night:is([data-page="home"], [data-page="prayers"])), body.night:is([data-page="home"], [data-page="prayers"]) { background: #14161a !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .gc-topbar { background: #14161a !important; }
+    html:has(> body.night[data-page]), body.night[data-page] { background: #14161a !important; }
+    body.night[data-page] .gc-topbar { background: #14161a !important; }
     :root[data-lit="black"] body.night { --blue: #555b66; --blue-2: #666d79; }
     :root[data-lit="black"] body.night #litToday i { box-shadow: 0 0 0 1px #d9d5cb; }
     @media (min-width: 769px) { .gc-sidebar, .gc-topbar { transition: width 0.22s ease, background-color 0.4s ease; } }
@@ -1388,9 +1388,9 @@
     #pfRel { flex: 0 1 auto; }
     #prayforView .sin-form + .sin-meta { margin-bottom: 8px; }
     @media (max-width: 768px) { #pfRel { flex: 1 1 100%; } }
-    body.night[data-page="prayers"] .ui-tabs { background: #2a2e35; }
-    body.night[data-page="prayers"] .ui-tabs .btn { color: #d9d5cb; }
-    body.night[data-page="prayers"] .ui-tabs .btn[aria-pressed="true"] { background: var(--blue) !important; color: #ffffff; }
+    body.night[data-page] .ui-tabs { background: #2a2e35; }
+    body.night[data-page] .ui-tabs .btn { color: #d9d5cb; }
+    body.night[data-page] .ui-tabs .btn[aria-pressed="true"] { background: var(--blue) !important; color: #ffffff; }
 
     /* Отчёт за неделю и отметка «Прочитано» */
     body[data-page] #weekReport { padding: 18px; background: #ffffff; border: 1px solid var(--line) !important; border-radius: 10px; }
@@ -1410,8 +1410,8 @@
     body[data-page] .read-btn { width: 100%; margin-top: 18px; min-height: 48px; background: var(--blue-soft); color: var(--blue-ink); font-weight: 700; }
     body[data-page] .read-btn:hover { background: var(--blue-soft-2); }
     body[data-page] .read-btn[aria-pressed="true"] { background: #1e7a38; color: #ffffff; }
-    body.night:is([data-page="home"], [data-page="prayers"]) #weekReport { background: #1c1f24; border-color: #33373e !important; }
-    body.night:is([data-page="home"], [data-page="prayers"]) :is(#weekReport .btn, .read-btn:not([aria-pressed="true"])) { background: #2a2e35; color: #d9d5cb; }
+    body.night[data-page] #weekReport { background: #1c1f24; border-color: #33373e !important; }
+    body.night[data-page] :is(#weekReport .btn, .read-btn:not([aria-pressed="true"])) { background: #2a2e35; color: #d9d5cb; }
     #calHeaderTodayDate { display: block; font-size: 13px; font-weight: 700; }
     body[data-page] #todayBtn { padding: 5px 12px !important; line-height: 1.2; }
     .ri-menuwrap .ri-pill button { white-space: nowrap; }
@@ -1422,7 +1422,7 @@
     @media (max-width: 768px) { #navSortBtn { display: none; } }
 
     /* Время, Литература, Кому помочь, Кухня */
-    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView { max-width: 720px; margin: 0 auto; }
+    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView, #bibleView { max-width: 720px; margin: 0 auto; }
     .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
     .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
     body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
@@ -1485,7 +1485,7 @@
     .hs-group[open] summary::after { transform: rotate(-90deg); }
     .hs-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 14px; }
     #homeSettingsMenu .cal-settings-title { letter-spacing: 0; text-transform: none; font-size: 14px; }
-    body.night:is([data-page="home"], [data-page="prayers"]) .hs-group summary { background: #2a2e35; }
+    body.night[data-page] .hs-group summary { background: #2a2e35; }
     #noteTabs, #noteShared { max-width: 720px; margin-left: auto; margin-right: auto; }
     /* Резервная копия */
     #backupView [hidden], #bkWarn[hidden] { display: none !important; }
@@ -1506,6 +1506,96 @@
     #chLeadNote { margin: 10px 0 0; }
     #chLeadNote .btn { display: block; margin-top: 8px; }
     body[data-page] .pf-move { max-width: 100%; margin-top: 6px; }
+    /* Библия */
+    #bibleView [hidden] { display: none !important; }
+    .bible-pick { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-bottom: 14px; }
+    .bible-pick select { width: 100%; min-width: 0; }
+    #asStartBible { margin-bottom: 14px; }
+    #bibleText { font-size: calc(17px * var(--home-fs, 1)); line-height: 1.65; }
+    #bibleText .prayer-title { margin-bottom: 10px; }
+    .bible-ch { margin-bottom: 28px; }
+    .bible-ch p { margin: 0 0 6px; }
+    .bible-ch sup { font-size: 0.68em; line-height: 0; color: var(--ink-2); font-weight: 700; }
+    #bibleState:empty { display: none; }
+    #bibleState { margin: 0; font-size: 17px; line-height: 1.45; }
+    #bibleInfo { margin: 12px 0 0; }
+    #bibleLink { min-height: 48px; padding: 10px 16px; border-radius: 10px; background: var(--blue-soft); color: var(--blue-ink); font-size: calc(16px * var(--home-fs, 1)); font-weight: 700; line-height: 1.3; cursor: pointer; }
+    #bibleLink:hover { background: var(--blue-soft-2); }
+    @media (max-width: 768px) { #asStartBible { width: 100%; } #bibleNav .btn { flex: 1 1 40%; } #bibleFrom { flex-basis: 100% !important; } }
+    /* ===== Ночной режим: остальные разделы ===== */
+    body.night[data-page] #bibleLink { background: #2a2e35; color: #d9d5cb; }
+    body.night[data-page] { --line: #3a3f47; --ink-2: #aaa69c; --blue-soft: color-mix(in srgb, var(--blue) 30%, #1c1f24); --blue-soft-2: color-mix(in srgb, var(--blue) 45%, #1c1f24); --blue-ink: #ece7dc; }
+    body.night[data-page] :is(.sin-input, .sin-select, .note-input), body.night[data-page] main :is(input:not([type="checkbox"]):not([type="color"]), select, textarea), body.night[data-page] #calDayModalOverlay :is(input, select) { background-color: #14161a !important; border-color: #565c66 !important; color: #ece7dc !important; }
+    body.night[data-page] :is(input, textarea)::placeholder { color: #9a968c !important; }
+    body.night[data-page] :is(.btn, .garmin-btn-ghost, .garmin-tab-btn:not(.active), .cal-side-arrow, #sinTabBtnCatalog):not([aria-pressed="true"]) { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night[data-page] .btn-red { background: var(--blue) !important; color: #ffffff !important; }
+    body.night[data-page] #calendarView .cal-side-arrow { background: #2a2e35 !important; color: #d9d5cb !important; }
+    body.night[data-page] .sin-top-btn { background: var(--blue-soft) !important; color: #ece7dc !important; }
+    body.night[data-page] #sinsView #mySinsBtn #mySinsCount { background: #14161a; color: #ece7dc !important; }
+    body.night[data-page] #confSinsCount { color: #ece7dc !important; }
+    body.night[data-page] .tabs-bar { background: #2a2e35 !important; }
+    body.night[data-page] .tabs-bar .tab-btn { color: #d9d5cb !important; }
+    body.night[data-page] .tabs-bar .tab-btn.active { background: var(--blue) !important; color: #ffffff !important; }
+    body.night[data-page] .ui-tabs .btn:not([aria-pressed="true"]) { background: transparent !important; }
+    body.night[data-page] :is(.stat-box, .person-card, .remind-item, #relProfileBox, #notebookFrame, #mySinsPanel, #confSinsPanel, .sin-menu, #sinTip, .cal-settings-menu, #calDayList, #calAgenda, .garmin-popup, .garmin-day-hover-card, .garmin-circle-tooltip), body.night[data-page] #sinsView > div:last-child, body.night[data-page] #habitsView > div:last-child, body.night[data-page] #calDayModalOverlay > div { background: #1c1f24 !important; border-color: #3a3f47 !important; color: #d9d5cb !important; }
+    body.night[data-page] :is(#mySinsPanel, #confSinsPanel, .sin-menu, #sinTip, .cal-settings-menu, #calDayModalOverlay, .remind-item) :is(div, span, strong, b, p, summary, label, li, details, small, button:not([class])) { color: #d9d5cb !important; }
+    body.night[data-page] #sinsView :is(div, span, summary, p, b) { color: #d9d5cb !important; }
+    body.night[data-page] .cal-settings-menu button:not([class]), body.night[data-page] .cal-settings-menu button.active, body.night[data-page] .cal-settings-menu [data-calstyle], body.night[data-page] #calendarView .cal-settings-menu button:not(.garmin-tab-btn) { background: transparent !important; color: #d9d5cb !important; }
+    body.night[data-page] :is(.cal-settings-menu, .sin-menu) button:not([class]):hover { background: #2a2e35 !important; }
+    body.night[data-page] main [style*="background:#f"]:not(.cal-dot):not(button), body.night[data-page] main [style*="background: rgb(2"]:not(.cal-dot):not(button), body.night[data-page] main [style*="background:#e"]:not(.cal-dot):not(button), body.night[data-page] main [style*="background:#d"]:not(.cal-dot):not(button), body.night[data-page] #calDayModalOverlay [style*="background:#d"] { background: #2a2e35 !important; }
+    body.night[data-page] .sin-short { text-decoration-color: #8a867c; }
+    body.night[data-page] .tc-bar { background: #33373e; }
+    body.night[data-page] .ck::before { box-shadow: inset 0 0 0 2px #9a968c; }
+    body.night[data-page] .ck[aria-pressed="true"]::before { box-shadow: none; }
+    body.night[data-page] .add-ancestor-btn { border-color: #7b8088 !important; color: #d9d5cb !important; }
+    body.night[data-page] .tc-warn, body.night[data-page] #bkWarn { background: #4a1e22; color: #f3d6d6 !important; }
+    /* календарь */
+    body.night[data-page] [data-litday="white"] { --d: #323842; } body.night[data-page] [data-litday="gold"] { --d: #473a12; }
+    body.night[data-page] [data-litday="red"] { --d: #55201f; } body.night[data-page] [data-litday="blue"] { --d: #1d3a5a; }
+    body.night[data-page] [data-litday="green"] { --d: #1f432d; } body.night[data-page] [data-litday="violet"] { --d: #3a2a48; }
+    body.night[data-page] [data-litday="black"] { --d: #08090a; }
+    body.night[data-page] #garminCalendarContainer { background: #1c1f24 !important; border-color: #3a3f47 !important; }
+    body.night[data-page] #garminCalendarContainer .garmin-week-row .garmin-day-cell { background: var(--d, #1c1f24) !important; }
+    body.night[data-page] #garminCalendarContainer .garmin-week-row .garmin-day-cell.other-month { background: color-mix(in srgb, var(--d, #1c1f24) 45%, #1c1f24) !important; }
+    body.night[data-page] #garminCalendarContainer .garmin-week-row .garmin-day-cell:hover { background: color-mix(in srgb, var(--d, #1c1f24) 88%, #ffffff) !important; }
+    body.night[data-page] #garminCalendarContainer .garmin-day-cell, body.night[data-page] #garminCalendarContainer .garmin-th { border-right-color: #454b55 !important; border-bottom-color: #454b55 !important; }
+    body.night[data-page] #calAgenda :is(.cag-day, .cag-day.fast) { background: var(--d, #1c1f24); border-color: #454b55 !important; }
+    body.night[data-page] #garminCalendarContainer [data-fastday]::after, body.night[data-page] #calAgenda [data-fastday]::after { background: #a86fd0; }
+    body.night[data-page] #homeView ~ #calendarView #garminCalendarContainer :is(.cal-feast-day, .cal-feast-fast-day) .garmin-day-num span:not(#x):not(#y), body.night[data-page] #homeView ~ #calendarView #calAgenda .cag-day.red :is(.cag-num, .cag-wd):not(#x):not(#y) { color: #ff9a94 !important; }
+    body.night[data-page] #garminCalendarContainer .selected-cell:not(.today-cell) .garmin-day-num span { background: #8e1220 !important; }
+    body.night[data-page] #garminCalendarContainer .garmin-day-cell.selected-cell:not(.cal-feast-day):not(.cal-feast-fast-day):not(.today-cell) .garmin-day-num span { background: #5d6470 !important; }
+    body.night[data-page] #garminCalendarContainer .today-cell .garmin-day-num span, body.night[data-page] #calAgenda .cag-day.today .cag-num { border-color: #3fae62 !important; background: transparent !important; }
+    body.night[data-page] .cdl-prayers { background: #2a2433 !important; }
+    /* напоминания и экран дня */
+    body.night[data-page] .ri-sheet, body.night[data-page] .cdv-sheet { background: #14161a; color: #e6e2d8; }
+    body.night[data-page] :is(.ri-round, .ri-pill, .ri-group, .ri-card, .ri-row, .ri-red, .ri-menu, .ri-flash, .cdv-pill, .cdv-menu) { background: #22262c; color: #e6e2d8; }
+    body.night[data-page] .ri-sheet :is(input, textarea, select) { color: #e6e2d8; }
+    body.night[data-page] :is(.ri-lrow, .ri-line, .ri-menu button, .cdv-menu button) { color: #e6e2d8; }
+    body.night[data-page] .ri-menu button.ri-danger, body.night[data-page] .ri-red { color: #ff8a7d !important; }
+    body.night[data-page] :is(.ri-pill button, .ri-ok) { color: #8ab4ff; }
+    body.night[data-page] .ri-pill .ri-ok { color: #ffffff; }
+    body.night[data-page] :is(.ri-line input[type="date"], .ri-line input[type="time"], .ri-line select, .ri-listname, .ri-menu button:hover, .cdv-menu button:hover) { background: #33373e; }
+    body.night[data-page] .ri-sw:not(:checked) { background: #4a4f58; }
+    body.night[data-page] :is(.ri-lcnt, .ri-sub, .ri-note, .ri-empty, .ri-val, .ri-menu small, .ri-h3, .ri-selcount, .ri-chev, .cdv-sd small) { color: #aaa69c; }
+    body.night[data-page] :is(.ri-lrow + .ri-lrow, .ri-line + .ri-line, #riDetails .ri-line) { box-shadow: 0 -1px 0 #3a3f47; }
+    body.night[data-page] .ri-flash { color: #9fdcb2; }
+    body.night[data-page] #cdvOverlay :is(.cdv-sd.today span, .cdv-li.today .cdv-ld b) { color: #e6e2d8; }
+    body.night[data-page] #cdvOverlay .cdv-sd.today.sel span { background: #1f432d; }
+    body.night[data-page] #cdvOverlay :is(.cdv-sd.red:not(.sel) span, .cdv-li.red .cdv-ld b) { color: #ff9a94; }
+    body.night[data-page] #cdvOverlay .cdv-hr u { border-top-color: #3a3f47 !important; }
+    body.night[data-page] #cdvOverlay .cdv-col + .cdv-col { border-left-color: #3a3f47 !important; }
+    body.night[data-page] #sinsView#sinsView#sinsView :is(div, span, summary, p, b, details, strong) { color: #d9d5cb !important; }
+    body.night[data-page] main [style*="rgba(255"]:not(button):not(.cal-dot) { background: #2a2e35 !important; }
+    body.night[data-page] #churchList .btn[aria-pressed="true"] { background: #2a2e35 !important; }
+    body.night[data-page] .cal-settings-menu .garmin-tab-btn.active { background: var(--blue) !important; color: #ffffff !important; }
+    body.night[data-page] .ri-sheet :is(.ri-quick, .ri-field, textarea) { background: transparent !important; }
+    body.night[data-page] #cdvOverlay :is(.cdl-fast, .cdl-food, .cdl-food b) { color: #cdb3e0 !important; }
+    body.night[data-page] #cdvOverlay .cdv-title { color: #e6e2d8; }
+    body.night[data-page] :is(.sin-row, #pfList > div, #tcRows > div, .note-card, .ch-row, .wr-row), body.night[data-page] main :is(.card, #notebookFrame, #sinsView, #habitsView) :is(div, hr) { border-color: #3a3f47 !important; }
+    body.night[data-page] #calDayModalOverlay div, body.night[data-page] .ri-menu hr { border-color: #3a3f47 !important; }
+    body.night[data-page] .ri-menu hr { background: #3a3f47; }
+    body.night[data-page] { --bg-main: #2a2e35; --bg-card: #1c1f24; --border: #3a3f47; }
+    body.night[data-page] #churchList .btn[aria-pressed] { color: #d9d5cb !important; }
 </style>
 </head>
 
@@ -1648,6 +1738,7 @@
                         </div>
                         <div id="commPrepPanel" hidden></div>
                     </div>
+                    <button type="button" id="bibleLink" onclick="openModule(hubNodes.find(n => n.id === 'bible')); window.scrollTo(0, 0);"></button>
 
                     <!-- Добавление задачи: текст, дата и кнопка -->
                     <div style="display:none;">
@@ -1952,6 +2043,30 @@
         </div>
     </section>
 
+    <!-- РАЗДЕЛ: БИБЛИЯ -->
+    <section id="bibleView" class="module-view">
+        <div class="ui-tabs" id="bibleTabs">
+            <button type="button" class="btn" data-tab="day">На сегодня</button>
+            <button type="button" class="btn" data-tab="all">Вся Библия</button>
+        </div>
+        <div class="bible-pick" id="biblePick">
+            <select class="sin-select" id="bibleBook" aria-label="Книга"></select>
+            <select class="sin-select" id="bibleCh" aria-label="Глава"></select>
+        </div>
+        <button type="button" class="garmin-btn-today" id="asStartBible">▶ Автопрокрутка</button>
+        <div class="card">
+            <p id="bibleState" role="status"></p>
+            <div id="bibleText"></div>
+            <button type="button" class="btn read-btn" id="bibleDone"></button>
+            <div class="note-acts" id="bibleNav">
+                <button type="button" class="btn" id="biblePrev">‹ Назад</button>
+                <button type="button" class="btn" id="bibleNext">Дальше ›</button>
+                <button type="button" class="btn" id="bibleFrom">Читать каждый день отсюда</button>
+            </div>
+            <p class="sin-meta" id="bibleInfo"></p>
+        </div>
+    </section>
+
     <!-- РАЗДЕЛ: МОЯ ЦЕРКОВЬ -->
     <section id="churchView" class="module-view">
         <div class="card" id="churchCard"></div>
@@ -2215,6 +2330,7 @@
             { id: 'relatives', label: 'Список родственников', icon: '👨‍👩‍👧‍👦', ready: true },
             { id: 'tithe', label: 'Десятина', icon: '<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-3px;"><circle cx="12" cy="12" r="10" fill="#f5c542" stroke="#b8860b" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#b8860b" stroke-width="1.2"/><text x="12" y="15.5" font-size="9" text-anchor="middle" fill="#8a6508" font-family="Arial" font-weight="700">₴</text></svg>', ready: true },
             { id: 'prayers', label: 'Молитвы', icon: '🙏' },
+            { id: 'bible', label: 'Библия', icon: '📖' },
             { id: 'prayfor', label: 'За кого молиться', icon: '🕯️', ready: true },
             { id: 'help', label: 'Кому помочь', icon: '❤️' },
             { id: 'literature', label: 'Литература', icon: '📚' },
@@ -2867,6 +2983,7 @@
             // Какой текст прокручивать: тот, что сейчас на экране, иначе первый открытый
             function findBox() {
                 if (visible($('prayersView'))) return $('prayerText');
+                if (visible($('bibleView'))) return $('bibleText');
                 const open = [$('homePrayerDetails').open ? $('homePrayerText') : null, $('commPrepPanel')].filter(visible);
                 if (!open.length) { $('homePrayerDetails').open = true; return $('homePrayerText'); }
                 const mid = window.innerHeight / 2;
@@ -2925,6 +3042,7 @@
             }
             $('asStart').onclick = () => { $('homeSettingsMenu').classList.remove('open'); $('homeSettingsBtn').setAttribute('aria-expanded', 'false'); start(); };
             $('asStartPrayers').onclick = start;
+            $('asStartBible').onclick = start;
             $('asClose').onclick = close;
             $('asToggle').onclick = () => {
                 if (running) { setRunning(false); return; }
@@ -3516,6 +3634,95 @@
             about: 'Сейчас список виден только вам. Сделайте его общим, и близкие увидят, кому нужна помощь и что уже сделано.'
         });
 
+        // ===== Библия: глава Нового Завета и псалом на каждый день =====
+        // План не привязан к числам: следующая глава появляется на другой день после отметки, поэтому отстать нельзя.
+        // Текст (bible.json, синодальный перевод) загружается один раз и остаётся на устройстве.
+        const BB_KEY = 'lifehub_bible', BB_CACHE = 'lh-bible-v1';
+        let bbData = null, bbTab = 'day', bbLoading = null;
+        const bbLoad = () => { let v = null; try { v = JSON.parse(localStorage.getItem(BB_KEY) || 'null'); } catch (e) { } return Object.assign({ nt: 0, ps: 0, day: '', b: 51, c: 0 }, v && typeof v === 'object' ? v : {}); };
+        const bbSave = v => localStorage.setItem(BB_KEY, JSON.stringify(v));
+        // Число глав в книгах Нового Завета: чтобы знать чтение дня, не загружая весь текст
+        const BB_NT = [['Мф', 28], ['Мк', 16], ['Лк', 24], ['Ин', 21], ['Деян', 28], ['Иак', 5], ['1 Пет', 5], ['2 Пет', 3], ['1 Ин', 5], ['2 Ин', 1], ['3 Ин', 1], ['Иуд', 1], ['Рим', 16], ['1 Кор', 16], ['2 Кор', 13], ['Гал', 6], ['Еф', 6], ['Флп', 4], ['Кол', 4], ['1 Фес', 5], ['2 Фес', 3], ['1 Тим', 6], ['2 Тим', 4], ['Тит', 3], ['Флм', 1], ['Евр', 13], ['Откр', 22]];
+        const BB_TOTAL = 260, BB_PS = 150;
+        function bbPlace(n) { n = ((n % BB_TOTAL) + BB_TOTAL) % BB_TOTAL; for (let i = 0; i < BB_NT.length; i++) { if (n < BB_NT[i][1]) return { i: i, c: n, s: BB_NT[i][0] + ' ' + (n + 1) }; n -= BB_NT[i][1]; } }
+        function bbToday() { // если сегодня уже отмечено, показываем прочитанное, а не следующее
+            const v = bbLoad(), done = v.day === fmtISO(new Date()), nt = v.nt - (done ? 1 : 0), ps = v.ps - (done ? 1 : 0);
+            return { done: done, nt: bbPlace(nt), ps: ((ps % BB_PS) + BB_PS) % BB_PS, count: v.nt % BB_TOTAL || (v.nt ? BB_TOTAL : 0) };
+        }
+        const bbTitle = t => t.nt.s + ', Псалом ' + (t.ps + 1);
+        async function bbGet() {
+            if (bbData) return bbData;
+            if (!bbLoading) bbLoading = (async () => {
+                const url = new URL('bible.json', location.href).href; let r = null, box = null;
+                try { box = await caches.open(BB_CACHE); r = await box.match(url); } catch (e) { }
+                if (!r) {
+                    r = await fetch(url); if (!r.ok) throw new Error(r.status === 404 ? 'на хостинге нет файла bible.json' : 'сервер ответил ошибкой ' + r.status);
+                    const copy = r.clone(), o = await r.json(); if (!o.books) throw new Error('файл bible.json повреждён');
+                    try { if (box) await box.put(url, copy); } catch (e) { }
+                    return bbData = o.books;
+                }
+                return bbData = (await r.json()).books;
+            })().finally(() => { bbLoading = null; });
+            return bbLoading;
+        }
+        function bbChapter(box, book, c, title) {
+            const h = document.createElement('div'); h.className = 'prayer-title'; h.textContent = title; box.appendChild(h);
+            const d = document.createElement('div'); d.className = 'bible-ch';
+            book.c[c].forEach((t, i) => { const p = document.createElement('p'), n = document.createElement('sup'); n.textContent = i + 1; p.append(n, ' ' + t); d.appendChild(p); });
+            box.appendChild(d);
+        }
+        const bbHead = (b, c) => b.s === 'Пс' ? 'Псалом ' + (c + 1) : b.c.length === 1 ? b.n : b.n + ', глава ' + (c + 1);
+        async function renderBible() {
+            const $ = id => document.getElementById(id), day = bbTab === 'day', box = $('bibleText');
+            document.querySelectorAll('#bibleTabs .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === bbTab)));
+            $('biblePick').hidden = $('bibleNav').hidden = day; $('bibleDone').hidden = $('bibleInfo').hidden = true; $('asStartBible').hidden = true;
+            if (!bbData) { box.innerHTML = ''; $('bibleState').textContent = 'Загружаю текст…'; }
+            let B; try { B = await bbGet(); } catch (e) {
+                $('bibleState').textContent = e instanceof TypeError ? 'Нет связи. Текст загрузится один раз, потом интернет не нужен.' : 'Не удалось загрузить: ' + e.message + '.'; return;
+            }
+            if ((bbTab === 'day') !== day) return; // пока грузилось, выбрали другую вкладку
+            $('bibleState').textContent = ''; $('asStartBible').hidden = false; box.innerHTML = '';
+            const nt = B.findIndex(b => b.nt), v = bbLoad();
+            if (day) {
+                const t = bbToday(), b = B[nt + t.nt.i], ps = B.find(x => x.s === 'Пс');
+                bbChapter(box, b, t.nt.c, bbHead(b, t.nt.c)); bbChapter(box, ps, t.ps, 'Псалом ' + (t.ps + 1));
+                const d = $('bibleDone'); d.hidden = $('bibleInfo').hidden = false;
+                d.textContent = t.done ? '✓ Прочитано сегодня' : 'Отметить прочитанным'; d.setAttribute('aria-pressed', String(t.done));
+                $('bibleInfo').textContent = 'Новый Завет: прочитано глав — ' + t.count + ' из ' + BB_TOTAL + '.' + (t.done ? ' Следующая глава появится завтра.' : '');
+                return;
+            }
+            const bi = Math.min(Math.max(0, v.b), B.length - 1), ci = Math.min(Math.max(0, v.c), B[bi].c.length - 1), sel = $('bibleBook'), ch = $('bibleCh');
+            if (!sel.options.length) [['Новый Завет', 1], ['Ветхий Завет', 0]].forEach(g => {
+                const o = document.createElement('optgroup'); o.label = g[0];
+                B.forEach((b, i) => { if (b.nt === g[1]) o.appendChild(new Option(b.n, i)); }); sel.appendChild(o);
+            });
+            sel.value = bi; ch.innerHTML = '';
+            B[bi].c.forEach((x, i) => ch.appendChild(new Option((B[bi].s === 'Пс' ? 'Псалом ' : 'Глава ') + (i + 1), i))); ch.value = ci;
+            bbChapter(box, B[bi], ci, bbHead(B[bi], ci));
+            $('biblePrev').disabled = !bi && !ci; $('bibleNext').disabled = bi === B.length - 1 && ci === B[bi].c.length - 1;
+            $('bibleFrom').hidden = !(B[bi].nt || (B[bi].s === 'Пс' && ci < BB_PS));
+        }
+        function bbGo(b, c) { const v = bbLoad(); v.b = b; v.c = c; bbSave(v); renderBible().then(() => window.scrollTo(0, 0)); }
+        document.querySelectorAll('#bibleTabs .btn').forEach(b => { b.onclick = () => { bbTab = b.dataset.tab; renderBible(); }; });
+        document.getElementById('bibleBook').onchange = function () { bbGo(Number(this.value), 0); };
+        document.getElementById('bibleCh').onchange = function () { bbGo(bbLoad().b, Number(this.value)); };
+        document.getElementById('biblePrev').onclick = () => { const v = bbLoad(); if (v.c > 0) bbGo(v.b, v.c - 1); else if (v.b > 0) bbGo(v.b - 1, bbData[v.b - 1].c.length - 1); };
+        document.getElementById('bibleNext').onclick = () => { const v = bbLoad(); if (v.c < bbData[v.b].c.length - 1) bbGo(v.b, v.c + 1); else if (v.b < bbData.length - 1) bbGo(v.b + 1, 0); };
+        document.getElementById('bibleFrom').onclick = () => {
+            const v = bbLoad(), b = bbData[v.b];
+            if (b.nt) { let n = v.c; for (let i = 0; i < v.b - bbData.findIndex(x => x.nt); i++) n += BB_NT[i][1]; v.nt = n; } else v.ps = v.c;
+            if (v.day === fmtISO(new Date())) v.day = ''; // показать выбранное уже сегодня
+            bbSave(v); bbTab = 'day'; renderBible().then(() => window.scrollTo(0, 0));
+        };
+        document.getElementById('bibleDone').onclick = () => {
+            const v = bbLoad(), t = bbToday(), ds = fmtISO(new Date()), log = readLog().filter(x => !(x.d === ds && x.k === 'bible'));
+            if (t.done) { v.nt--; v.ps--; v.day = ''; } else { v.nt++; v.ps++; v.day = ds; log.push({ d: ds, k: 'bible', n: bbTitle(t) }); }
+            localStorage.setItem(READ_KEY, JSON.stringify(log)); bbSave(v); renderBible();
+        };
+        function renderBibleLink() { const t = bbToday(), b = document.getElementById('bibleLink'); b.textContent = (t.done ? '✓ Библия: ' : 'Библия на сегодня: ') + bbTitle(t); }
+        window.addEventListener('load', renderBibleLink);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBibleLink(); if (activeModuleId === 'bible' && bbTab === 'day' && document.getElementById('bibleDone').textContent[0] === '✓' && !bbToday().done) renderBible(); } });
+
         // ===== Моя церковь =====
         const CH_KEY = 'lifehub_church';
         function churchLoad() {
@@ -3749,7 +3956,7 @@
         let reportShift = null; // null — по расписанию; 0 — текущая неделя, −1 — прошлая и так далее
         function weekStart(shift) { const t = strip(new Date()); return addD(t, -((t.getDay() + 6) % 7) + 7 * shift); }
         function weekData(start) {
-            const r = { prayers: {}, prayerCount: 0, reads: [], deeds: [], confessed: 0, income: 0, given: 0, notes: 0 };
+            const r = { prayers: {}, prayerCount: 0, reads: [], bible: [], deeds: [], confessed: 0, income: 0, given: 0, notes: 0 };
             const today = fmtISO(new Date()), days = [];
             for (let i = 0; i < 7; i++) { const d = addD(start, i); if (fmtISO(d) <= today) days.push(d); }
             const iso = days.map(fmtISO), ru = days.map(d => d.toLocaleDateString('ru-RU'));
@@ -3764,7 +3971,7 @@
                 });
                 if (window.lhUndatedDone) window.lhUndatedDone(ds).forEach(t => r.deeds.push([d, t]));
             });
-            readLog().forEach(x => { if (iso.includes(x.d)) { if (x.k[0] === 'h') pray(x.n); else r.reads.push(x.n); } });
+            readLog().forEach(x => { if (iso.includes(x.d)) { if (x.k[0] === 'h') pray(x.n); else if (x.k[0] === 'b') r.bible.push(x.n); else r.reads.push(x.n); } });
             r.confessed = mySinsList.filter(x => x.status === 'confessed' && ru.includes(x.confessedDate)).length;
             const sum = l => l.filter(x => ru.includes(x.date)).reduce((t, x) => t + Number(x.amount || 0), 0);
             r.income = sum(titheIncomes); r.given = sum(tithePayments);
@@ -3784,6 +3991,7 @@
             const day = d => d.getDate() + ' ' + mGen[d.getMonth()];
             const count = o => Object.keys(o).map(k => k + (o[k] > 1 ? ' ×' + o[k] : '')).join(', ');
             if (r.prayerCount) rows.push(['Молитвы', r.prayerCount, [count(r.prayers)]]);
+            if (r.bible.length) rows.push(['Чтение Библии', r.bible.length, [r.bible.join('; ')]]);
             if (r.reads.length) rows.push(['Каноны, акафисты, правило', r.reads.length, [count(r.reads.reduce((o, n) => { o[n] = (o[n] || 0) + 1; return o; }, {}))]]);
             if (r.deeds.length) rows.push(['Сделанные дела', r.deeds.length, r.deeds.map(x => wFull[x[0].getDay()] + ': ' + x[1])]);
             const inWeek = l => l.load().filter(x => x.done && (!x.b || x.b === DEVICE) && x.done >= fmtISO(start) && x.done <= fmtISO(end));
@@ -3881,6 +4089,7 @@
                 renderHomeToday();
                 renderWeekReport();
                 refreshHomeRead();
+                renderBibleLink();
             } else if (node.id === 'calendar') {
                 document.getElementById('calendarView').classList.add('active');
                 if (typeof render === 'function') render();
@@ -3921,6 +4130,9 @@
                 document.getElementById('helpView').classList.add('active');
                 helpList.render();
                 helpShare.open();
+            } else if (node.id === 'bible') {
+                document.getElementById('bibleView').classList.add('active');
+                renderBible();
             } else if (node.id === 'church') {
                 document.getElementById('churchView').classList.add('active');
                 renderChurch();
