@@ -1519,11 +1519,34 @@
     #bibleState:empty { display: none; }
     #bibleState { margin: 0; font-size: 17px; line-height: 1.45; }
     #bibleInfo { margin: 12px 0 0; }
-    #bibleLink { min-height: 48px; padding: 10px 16px; border-radius: 10px; background: var(--blue-soft); color: var(--blue-ink); font-size: calc(16px * var(--home-fs, 1)); font-weight: 700; line-height: 1.3; cursor: pointer; }
-    #bibleLink:hover { background: var(--blue-soft-2); }
     @media (max-width: 768px) { #asStartBible { width: 100%; } #bibleNav .btn { flex: 1 1 40%; } #bibleFrom { flex-basis: 100% !important; } }
+    /* «Сегодня» на главной */
+    body[data-page] #todayCard { display: flex; flex-direction: column; padding: 16px 18px 10px; background: #ffffff; border: 1px solid var(--line) !important; border-radius: 10px; font-size: calc(16px * var(--home-fs, 1)); }
+    .td-title { margin-bottom: 4px; font-size: 1.15em; font-weight: 700; }
+    .td-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; background: transparent; color: #1a1a1a; font-size: 1em; text-align: left; cursor: pointer; }
+    body[data-page] .td-row + .td-row { border-top: 1px solid var(--line) !important; }
+    .td-main { flex: 1; min-width: 0; }
+    .td-label, .td-text, .td-late { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+    .td-label { font-size: 0.86em; color: var(--ink-2); }
+    .td-late { font-size: 0.86em; color: #b3202c; }
+    .td-go { font-size: 1.4em; line-height: 1; color: var(--ink-2); }
+    .td-sub { padding-top: 12px; font-size: 0.86em; color: var(--ink-2); }
+    body[data-page] .td-sub { border-top: 1px solid var(--line) !important; }
+    .td-todo { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+    .td-name { flex: 1; min-width: 0; padding: 6px 0; background: transparent; color: #1a1a1a; font-size: 1em; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+    #todayCard .pf-name { font-size: 1em; line-height: 1.35; }
+    /* Группы меню */
+    .nav-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; padding: 10px 18px 10px 21px; background: transparent; font-size: 15px; font-weight: 700; text-align: left; white-space: nowrap; cursor: pointer; }
+    .nav-head::after { content: '›'; font-size: 20px; line-height: 1; transform: rotate(90deg); }
+    .nav-head[aria-expanded="true"]::after { transform: rotate(-90deg); }
+    .nav-head:disabled::after { content: none; }
+    .nav-head:hover { background: color-mix(in srgb, var(--side-ink) 10%, transparent); }
+    .nav-items .gc-nav-item { padding-left: 32px; }
+    .nav-items[hidden] { display: none; }
+    @media (max-width: 768px) { .nav-head { min-height: 52px; padding: 10px 20px 10px 23px; font-size: 18px; } body[data-page="home"] #todayCard { padding: 14px 14px 8px; } }
     /* ===== Ночной режим: остальные разделы ===== */
-    body.night[data-page] #bibleLink { background: #2a2e35; color: #d9d5cb; }
+    body.night[data-page] #todayCard { background: #1c1f24; border-color: #3a3f47 !important; }
+    body.night[data-page] #todayCard .td-late { color: #ff9a94 !important; }
     body.night[data-page] { --line: #3a3f47; --ink-2: #aaa69c; --blue-soft: color-mix(in srgb, var(--blue) 30%, #1c1f24); --blue-soft-2: color-mix(in srgb, var(--blue) 45%, #1c1f24); --blue-ink: #ece7dc; }
     body.night[data-page] :is(.sin-input, .sin-select, .note-input), body.night[data-page] main :is(input:not([type="checkbox"]):not([type="color"]), select, textarea), body.night[data-page] #calDayModalOverlay :is(input, select) { background-color: #14161a !important; border-color: #565c66 !important; color: #ece7dc !important; }
     body.night[data-page] :is(input, textarea)::placeholder { color: #9a968c !important; }
@@ -1738,7 +1761,7 @@
                         </div>
                         <div id="commPrepPanel" hidden></div>
                     </div>
-                    <button type="button" id="bibleLink" onclick="openModule(hubNodes.find(n => n.id === 'bible')); window.scrollTo(0, 0);"></button>
+                    <div id="todayCard" aria-label="Сегодня"></div>
 
                     <!-- Добавление задачи: текст, дата и кнопка -->
                     <div style="display:none;">
@@ -2334,7 +2357,6 @@
             { id: 'prayfor', label: 'За кого молиться', icon: '🕯️', ready: true },
             { id: 'help', label: 'Кому помочь', icon: '❤️' },
             { id: 'literature', label: 'Литература', icon: '📚' },
-            { id: 'hobbies', label: 'Увлечения', icon: '🎨' },
             { id: 'rest', label: 'Время', icon: '⏳' },
             { id: 'kitchen', label: 'Кухня', icon: '🍲' },
             { id: 'church', label: 'Моя церковь', icon: '⛪' }
@@ -2456,6 +2478,15 @@
         setInterval(updateLiveClocks, 1000);
          let draggedNavIndex = null;
 
+        // Группы меню: порядок разделов внутри группы человек меняет сам
+        const NAV_GROUPS = [
+            ['faith', 'Вера', ['prayers', 'bible', 'sins', 'church', 'tithe']],
+            ['people', 'Близкие', ['prayfor', 'help', 'relatives']],
+            ['tasks', 'Дела', ['calendar', 'notebook', 'kitchen', 'rest']],
+            ['self', 'Для себя', ['literature', 'habits']]
+        ];
+        const navGroupOf = id => { const g = NAV_GROUPS.find(x => x[2].includes(id)); return g ? g[0] : ''; };
+        let navOpen = 'faith', navSeen = 'home';
         function applySavedMenuOrder() {
             let savedOrder = JSON.parse(localStorage.getItem('lifehub_menu_order') || 'null');
             if (Array.isArray(savedOrder)) savedOrder = savedOrder.map(id => id === 'work' ? 'notebook' : id);
@@ -2479,8 +2510,8 @@
             function place() { // раздел идёт за пальцем, соседи уступают место
                 const want = top0 + (y - y0);
                 item.style.transform = '';
-                for (let p; (p = item.previousElementSibling) && want < p.getBoundingClientRect().top + p.offsetHeight / 2;) nav.insertBefore(p, item.nextElementSibling);
-                for (let n; (n = item.nextElementSibling) && want + item.offsetHeight > n.getBoundingClientRect().top + n.offsetHeight / 2;) nav.insertBefore(n, item);
+                for (let p; (p = item.previousElementSibling) && want < p.getBoundingClientRect().top + p.offsetHeight / 2;) item.parentNode.insertBefore(p, item.nextElementSibling);
+                for (let n; (n = item.nextElementSibling) && want + item.offsetHeight > n.getBoundingClientRect().top + n.offsetHeight / 2;) item.parentNode.insertBefore(n, item);
                 item.style.transform = 'translateY(' + (want - item.getBoundingClientRect().top) + 'px)';
             }
             function edge() { // у края список прокручивается сам
@@ -2492,7 +2523,7 @@
             function stop(save) {
                 clearTimeout(timer); cancelAnimationFrame(raf);
                 if (on && save) {
-                    const ids = Array.from(nav.children).map(e => e.dataset.id);
+                    const ids = Array.from(nav.querySelectorAll('.gc-nav-item')).map(e => e.dataset.id);
                     hubNodes.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
                     localStorage.setItem('lifehub_menu_order', JSON.stringify(ids));
                 }
@@ -2502,7 +2533,7 @@
             nav.addEventListener('touchstart', e => {
                 if (e.touches.length > 1) { stop(false); return; }
                 if (navSorting) return;
-                item = e.target.closest('.gc-nav-item'); if (!item) return;
+                item = e.target.closest('.nav-items .gc-nav-item'); if (!item) return;
                 x0 = e.touches[0].clientX; y0 = y = e.touches[0].clientY;
                 clearTimeout(timer);
                 timer = setTimeout(() => {
@@ -2530,20 +2561,31 @@
             renderGcSidebar();
         }
         function moveNav(index, step) {
-            const to = index + step; if (to < 0 || to >= hubNodes.length) return;
-            const id = hubNodes[index].id;
+            const id = hubNodes[index].id, g = navGroupOf(id);
+            let to = index + step; while (hubNodes[to] && navGroupOf(hubNodes[to].id) !== g) to += step; // сосед по группе
+            if (!hubNodes[to]) return;
             hubNodes.splice(to, 0, hubNodes.splice(index, 1)[0]);
             localStorage.setItem('lifehub_menu_order', JSON.stringify(hubNodes.map(n => n.id)));
             renderGcSidebar();
             const row = document.querySelector('.gc-nav-item[data-id="' + id + '"]'); if (!row) return;
             row.scrollIntoView({ block: 'nearest' });
             const same = row.querySelector(step < 0 ? '.nav-up' : '.nav-down');
-            (same.disabled ? row.querySelector('.nav-move:not(:disabled)') : same).focus();
+            const b = same.disabled ? row.querySelector('.nav-move:not(:disabled)') : same; if (b) b.focus();
         }
         function renderGcSidebar() {
             const nav = document.getElementById('gcSidebarNav');
             if (!nav) return;
             nav.innerHTML = '';
+            if (navSeen !== activeModuleId) { navSeen = activeModuleId; navOpen = navGroupOf(activeModuleId) || navOpen; } // раскрыта группа открытого раздела
+            const boxes = {};
+            NAV_GROUPS.forEach(g => {
+                const wrap = document.createElement('div'), h = document.createElement('button'), box = document.createElement('div'), on = navSorting || navOpen === g[0];
+                wrap.className = 'nav-group'; box.className = 'nav-items'; box.id = 'navItems_' + g[0]; box.hidden = !on;
+                h.type = 'button'; h.className = 'nav-head'; h.textContent = g[1]; h.disabled = navSorting;
+                h.setAttribute('aria-expanded', String(on)); h.setAttribute('aria-controls', box.id);
+                h.onclick = e => { e.stopPropagation(); navOpen = navOpen === g[0] ? '' : g[0]; renderGcSidebar(); const n = document.querySelector('[aria-controls="' + box.id + '"]'); if (n) n.focus(); };
+                wrap.append(h, box); nav.appendChild(wrap); boxes[g[0]] = box;
+            });
 
             hubNodes.forEach((node, index) => {
                 const item = document.createElement('div');
@@ -2557,12 +2599,13 @@
 
                 item.dataset.id = node.id;
                 item.onclick = () => { if (!navSorting) openModule(node); };
-                if (navSorting) {
+                const mates = hubNodes.filter(n => navGroupOf(n.id) === navGroupOf(node.id));
+                if (navSorting && navGroupOf(node.id)) {
                     [['nav-up', '↑', -1, 'Выше'], ['nav-down', '↓', 1, 'Ниже']].forEach(a => {
                         const b = document.createElement('button');
                         b.type = 'button'; b.className = 'nav-move ' + a[0]; b.textContent = a[1];
                         b.setAttribute('aria-label', a[3] + ': ' + node.label);
-                        b.disabled = a[2] < 0 ? index === 0 : index === hubNodes.length - 1;
+                        b.disabled = a[2] < 0 ? mates[0] === node : mates[mates.length - 1] === node;
                         b.onclick = () => moveNav(index, a[2]);
                         item.appendChild(b);
                     });
@@ -2594,7 +2637,7 @@
                 item.addEventListener('drop', (e) => {
                     e.preventDefault();
                     item.classList.remove('drag-over');
-                    if (draggedNavIndex === null || draggedNavIndex === index) return;
+                    if (draggedNavIndex === null || draggedNavIndex === index || navGroupOf(hubNodes[draggedNavIndex].id) !== navGroupOf(node.id)) return;
 
                     const movedItem = hubNodes.splice(draggedNavIndex, 1)[0];
                     hubNodes.splice(index, 0, movedItem);
@@ -2604,7 +2647,8 @@
                     renderGcSidebar();
                 });
 
-                nav.appendChild(item);
+                const home = boxes[navGroupOf(node.id)];
+                if (home) home.appendChild(item); else nav.insertBefore(item, nav.firstChild);
             });
         }
 
@@ -3719,9 +3763,47 @@
             if (t.done) { v.nt--; v.ps--; v.day = ''; } else { v.nt++; v.ps++; v.day = ds; log.push({ d: ds, k: 'bible', n: bbTitle(t) }); }
             localStorage.setItem(READ_KEY, JSON.stringify(log)); bbSave(v); renderBible();
         };
-        function renderBibleLink() { const t = bbToday(), b = document.getElementById('bibleLink'); b.textContent = (t.done ? '✓ Библия: ' : 'Библия на сегодня: ') + bbTitle(t); }
-        window.addEventListener('load', renderBibleLink);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderBibleLink(); if (activeModuleId === 'bible' && bbTab === 'day' && document.getElementById('bibleDone').textContent[0] === '✓' && !bbToday().done) renderBible(); } });
+        // ===== «Сегодня» на главной: служба, пост, дела и чтение в одном месте =====
+        function renderToday() {
+            const box = document.getElementById('todayCard'); if (!box) return;
+            const now = new Date(), t0 = strip(now), ds = fmtISO(now), cap = x => x[0].toUpperCase() + x.slice(1);
+            const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const go = id => () => { openModule(hubNodes.find(n => n.id === id)); window.scrollTo(0, 0); };
+            box.innerHTML = ''; box.appendChild(el('div', 'td-title', 'Сегодня'));
+            const line = (label, text, fn, done) => {
+                const b = el('button', 'td-row' + (done ? ' td-done' : '')), m = el('span', 'td-main');
+                b.type = 'button'; m.append(el('span', 'td-label', label), el('span', 'td-text', text)); b.append(m, el('span', 'td-go', '›')); b.onclick = fn; box.appendChild(b);
+            };
+            const o = getOrtho(now), f = getFastInfo(now);
+            if ((o.ev || []).length) line('Праздник', o.ev.map(e => e.m).join('; '), go('calendar'));
+            try { // оставшиеся службы сегодня, а если их нет — завтрашние
+                const c = churchLoad(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+                const a = churchOn(t0, c).filter(x => x.time > hm), z = a.length ? [] : churchOn(addD(t0, 1), c);
+                if (a.length || z.length) line(a.length ? 'Служба' : 'Служба завтра', (a.length ? a : z).map(x => x.time + ' ' + x.name).join(', '), go('church'));
+            } catch (e) { }
+            line('Что можно есть', f ? cap(f.text) : 'Поста нет', go('kitchen'));
+            const b = bbToday(); line('Библия', (b.done ? '✓ ' : '') + bbTitle(b), go('bible'), b.done);
+            // дела: напоминания на сегодня и просроченные, затем записи календаря
+            const todo = (window.lhToday ? window.lhToday() : []).slice();
+            getNotesForDate(now).forEach(n => {
+                if (n.prayerHour || n.isTimeSlot || n.isReminder || n.isConfession) return;
+                const m = String(n.text).match(/^(\d{1,2}:\d{2})\s*•\s*(.*)$/);
+                todo.push({ title: stripIcons(m ? m[2] : n.text), time: m ? m[1] : '', done: (n.doneDates || []).includes(ds), toggle: () => toggleNoteDone(n.id, ds), open: go('calendar') });
+            });
+            if (todo.length) box.appendChild(el('div', 'td-sub', 'Дела'));
+            todo.sort((x, y) => x.done - y.done || (y.late ? 1 : 0) - (x.late ? 1 : 0) || (x.time || '99').padStart(5, '0').localeCompare((y.time || '99').padStart(5, '0')));
+            todo.slice(0, 7).forEach(x => {
+                const r = el('div', 'td-todo' + (x.done ? ' is-done' : '')), c = el('button', 'ck', x.done ? '✓' : ''), m = el('button', 'td-name');
+                c.type = m.type = 'button'; c.setAttribute('aria-label', (x.done ? 'Вернуть: ' : 'Сделано: ') + x.title); c.setAttribute('aria-pressed', String(!!x.done));
+                c.onclick = () => { x.toggle(); renderToday(); renderWeekReport(); };
+                m.append(el('span', 'pf-name', x.title)); const when = [x.late, x.time].filter(Boolean).join(', '); if (when) m.append(el('span', x.late ? 'td-late' : 'td-label', when));
+                m.onclick = x.open; r.append(c, m); box.appendChild(r);
+            });
+            if (todo.length > 7) { const m = el('button', 'btn', 'Ещё ' + (todo.length - 7)); m.type = 'button'; m.onclick = openRemindApp; box.appendChild(m); }
+        }
+        window.addEventListener('load', renderToday);
+        setInterval(() => { if (!document.hidden && activeModuleId === 'home') renderToday(); }, 60000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderToday(); if (activeModuleId === 'bible' && bbTab === 'day' && document.getElementById('bibleDone').textContent[0] === '✓' && !bbToday().done) renderBible(); } });
 
         // ===== Моя церковь =====
         const CH_KEY = 'lifehub_church';
@@ -4089,7 +4171,7 @@
                 renderHomeToday();
                 renderWeekReport();
                 refreshHomeRead();
-                renderBibleLink();
+                renderToday();
             } else if (node.id === 'calendar') {
                 document.getElementById('calendarView').classList.add('active');
                 if (typeof render === 'function') render();
@@ -6291,7 +6373,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         // Выбор пункта меню закрывает шторку
         (function () {
             const sb = document.getElementById('gcSidebar');
-            if (sb) sb.addEventListener('click', e => { if (!navSorting && !e.target.closest('#navSortBtn, .nav-move')) toggleMobileMenu(false); });
+            if (sb) sb.addEventListener('click', e => { if (!navSorting && !e.target.closest('#navSortBtn, .nav-move, .nav-head')) toggleMobileMenu(false); });
         })();
 
         let lifehubInstallEvent = null;
@@ -6884,6 +6966,20 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 }
             }
             const isRepeat = r => r.repeat && r.repeat !== 'none';
+            // Для блока «Сегодня» на главной: просроченные, сегодняшние и сделанные сегодня
+            window.lhToday = () => {
+                const t = todayISO(), now = new Date();
+                return list.filter(r => r.date && (isRepeat(r) ? occursOn(r, now) : (r.date <= t && !r.done) || (r.done && r.doneAt === t))).map(r => ({
+                    title: r.title, time: r.time || '', done: doneOn(r, t),
+                    late: !isRepeat(r) && !r.done && r.date < t ? 'с ' + r.date.split('-').reverse().slice(0, 2).join('.') : '',
+                    toggle: () => {
+                        if (isRepeat(r)) { const l = r.doneDates || []; r.doneDates = l.includes(t) ? l.filter(x => x !== t) : l.concat(t); }
+                        else { r.done = !r.done; r.doneAt = r.done ? t : ''; }
+                        saveR(); refreshOutside();
+                    },
+                    open: () => window.openRemindApp()
+                }));
+            };
             window.lhUndatedDone = ds => list.filter(r => !r.date && !isRepeat(r) && r.done && r.doneAt === ds).map(r => r.title);
             const doneOn = (r, ds) => isRepeat(r) ? (r.doneDates || []).includes(ds) : !!r.done;
             function eff(r) {
@@ -6939,7 +7035,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             const sheet = root.firstChild;
             const st = { screen: 'home', smart: null, listId: null, editId: null, editList: null, ret: null, color: COLORS[5], select: false, sel: new Set(), flash: '' };
             const SORTS = { manual: 'Вручную', title: 'По названию', date: 'По дате', urgent: 'Срочные сверху' };
-            const close = () => root.classList.remove('open');
+            const close = () => { root.classList.remove('open'); try { renderToday(); } catch (e) { } };
             function refreshOutside() { try { window.render(); renderDetails(); renderHomeToday(); } catch (e) { } }
             const glyph = '<span class="ri-glyph">≡</span>';
 
