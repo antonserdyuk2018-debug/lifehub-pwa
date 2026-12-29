@@ -1571,6 +1571,9 @@
     .lk-form input, .lk-time select { display: block; width: 100%; margin-top: 5px; }
     .lk-time { margin-top: 18px; }
     #lkNote { margin: 14px 0 0; }
+    .lit-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lit-row #litToday { min-width: 0; justify-content: flex-start; text-align: left; }
+    #homeCalBtn { flex: none; margin-left: auto; }
     /* ===== Ночной режим: остальные разделы ===== */
     body.night[data-page] #todayCard { background: #1c1f24; border-color: #3a3f47 !important; }
     body.night[data-page] #todayCard .td-late { color: #ff9a94 !important; }
@@ -1779,7 +1782,10 @@
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 0; justify-content: flex-start; gap: 16px;">
                     <button type="button" id="bkWarn" onclick="openBackup()" hidden></button>
                     <div id="weekReport" hidden></div>
-                    <div id="litToday"><i aria-hidden="true"></i><span></span></div>
+                    <div class="lit-row">
+                        <div id="litToday"><i aria-hidden="true"></i><span></span></div>
+                        <button type="button" class="btn" id="homeCalBtn" onclick="openModule(hubNodes.find(n => n.id === 'calendar')); window.scrollTo(0, 0);">Календарь</button>
+                    </div>
                     <!-- Молитва текущего часа: одна из семи, сменяется сама -->
                     <div id="homePrayerBlock">
                         <div class="hp-row">
