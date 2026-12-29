@@ -1071,8 +1071,6 @@
     .bm-line.bm-head:first-child { margin-top: 0; }
     .bm-line:last-child { margin-bottom: 0; }
     .bm-par { scroll-margin-top: 76px; }
-    .bm-par.bm-on { background: #fff0b3; border-radius: 4px; }
-    .bm-par.bm-on::before { content: '🔖 '; }
     body.bm-picking .bm-par { cursor: pointer; }
     body.bm-picking .bm-par:hover { background: #e3eefb; }
     #bmHint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 700; width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #1a1a1a; color: #ffffff; font-size: var(--f15, 15px); line-height: 1.35; }
@@ -1102,7 +1100,6 @@
     body.night[data-page] .cal-kebab:hover, body.night[data-page] .cal-kebab[aria-expanded="true"] { background: #2a2e35; }
     body.night[data-page] #homeSettingsMenu { background: #22262c; }
     body.night[data-page] #homePrayerBlock, body.night[data-page] #commPrepPanel { background: #1c1f24; border-color: #33373e !important; }
-    body.night[data-page] .bm-par.bm-on { background: #574814; }
     body.night[data-page].bm-picking .bm-par:hover { background: #263a52; }
     body.night[data-page] #bmHint { background: #33373e; }
     /* Простой блокнот */
@@ -1659,6 +1656,47 @@
     body.night[data-page] .ri-menu hr { background: #3a3f47; }
     body.night[data-page] { --bg-main: #2a2e35; --bg-card: #1c1f24; --border: #3a3f47; }
     body.night[data-page] #churchList .btn[aria-pressed] { color: #d9d5cb !important; }
+    /* Пометки в тексте: выделения, заметки, закладки */
+    .bm-par.bm-on::before { content: '🔖 '; }
+    mark.tm { color: inherit; border-radius: 3px; cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .tm-1 { background: #ffe98a; } .tm-2 { background: #c4ebb9; } .tm-3 { background: #bfdcfa; } .tm-4 { background: #ffcbd9; }
+    mark.tm-n::after { content: '\00a0✎'; font-size: 0.86em; opacity: 0.75; }
+    .tm-flash { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+    #tmBar, #tmToast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 700; width: min(380px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 12px; background: #1a1a1a; color: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); -webkit-user-select: none; user-select: none; }
+    #tmBar[hidden], #tmToast[hidden], #tmSheet[hidden], .tm-hint[hidden], #marksView [hidden] { display: none !important; }
+    #tmToast { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--f16, 16px); z-index: 710; }
+    body.as-on :is(#tmBar, #tmToast) { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    .tm-colors { display: flex; justify-content: space-around; gap: 8px; }
+    .tm-colors button { width: 52px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px; cursor: pointer; color: #1a1a1a; font-size: 20px; font-weight: 700; }
+    .tm-colors button[aria-pressed="true"] { border-color: #1a1a1a; }
+    .tm-colors button[aria-pressed="true"]::before { content: '✓'; }
+    .tm-two { display: flex; gap: 8px; margin-top: 8px; }
+    .tm-two button, #tmToast button { flex: 1 1 0; min-height: 44px; border: 0; border-radius: 8px; background: #3a3d42; color: #ffffff; font-size: var(--f16, 16px); font-weight: 700; cursor: pointer; }
+    #tmToast button { flex: none; padding: 0 14px; }
+    #tmSheet { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+    #tmSheet > div { width: min(560px, 100%); max-height: 88vh; max-height: 88dvh; overflow: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0; background: #ffffff; color: #1a1a1a; }
+    @media (min-width: 769px) { #tmSheet { align-items: center; } #tmSheet > div { border-radius: 14px; } }
+    #tmSheet h3 { margin: 0 0 8px; font-size: var(--f18, 18px); }
+    .tm-quote { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; font-size: var(--f16, 16px); line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+    #tmSheet .tm-quote { max-height: 26vh; overflow: auto; }
+    .tm-quote.tm-0 { background: #f1f1f1; }
+    #tmSheet .note-input { margin: 12px 0 0; }
+    .tm-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    body[data-page] .tm-row .btn, body[data-page] .tm-row .garmin-btn-today { flex: 1 1 0; width: auto !important; min-width: 0; margin: 0 !important; padding-left: 6px !important; padding-right: 6px !important; }
+    .tm-hint { margin: 0 0 14px; }
+    #marksView { max-width: 720px; margin: 0 auto; }
+    #marksView .card { margin-bottom: 12px; }
+    #marksView .tm-src { margin: 0 0 8px; font-weight: 700; }
+    #marksView .tm-note { margin: 0; white-space: pre-line; line-height: 1.5; font-size: var(--f16, 16px); overflow-wrap: anywhere; }
+    body.night[data-page] .tm-1 { background: #66550f; } body.night[data-page] .tm-2 { background: #2b5a2e; } body.night[data-page] .tm-3 { background: #234d74; } body.night[data-page] .tm-4 { background: #702f49; }
+    body.night[data-page] :is(mark.tm, .tm-quote) { color: #f3efe6; }
+    body.night[data-page] .tm-colors button { color: #ffffff; }
+    body.night[data-page] .tm-colors button[aria-pressed="true"] { border-color: #ffffff; }
+    body.night[data-page] :is(#tmBar, #tmToast) { background: #33373e; }
+    body.night[data-page] :is(.tm-two button, #tmToast button) { background: #4a4f58; }
+    body.night[data-page] #tmSheet > div { background: #1c1f24; color: #e6e2d8; }
+    body.night[data-page] .tm-quote.tm-0 { background: #2a2e35; }
+    @media (max-width: 768px) { body[data-page] :is(#marksList, #tmSheet) .note-acts > button { flex: 1 1 auto; padding-left: 6px !important; padding-right: 6px !important; font-size: 17px !important; } }
     /* Крупный текст на телефоне: растут только буквы, отступы прежние. Размеры меняются здесь. */
     @media (max-width: 768px) { :root { --f10: 14px; --f11: 15px; --f12: 16px; --f13: 17px; --f14: 18px; --f15: 19px; --f16: 20px; --f17: 21.5px; --f18: 22px; --f19: 23px; --f20: 24px; --f21: 25px; --f22: 26px; --f24: 28px; --f26: 30px; --f27: 31px; } }
     @media (max-width: 768px) {
@@ -1667,7 +1705,7 @@
         .cdl-head > div { flex: 1 1 100%; }
         body[data-page] .cdl-head .cdl-add { width: 100%; }
         body[data-page] #catalogHabitsList button { padding-left: 10px !important; padding-right: 10px !important; }
-        body[data-page] :is(#bookTabs .btn, .tabs-bar .btn, .tabs-bar button) { padding-left: 4px !important; padding-right: 4px !important; line-height: 1.25; }
+        body[data-page] :is(#bookTabs .btn, #marksTabs .btn, .tabs-bar .btn, .tabs-bar button) { padding-left: 4px !important; padding-right: 4px !important; line-height: 1.25; }
         body[data-page] #catalogHabitsList details > div { gap: 8px !important; }
         #catalogHabitsList details > div > div { min-width: 0; overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; }
         .ri-tile { padding: 10px 12px; }
@@ -1675,7 +1713,7 @@
     }
     @media (max-width: 400px) {
         #homeTodayDateTitle { font-size: 17px; }
-        body[data-page] #bookTabs .btn, body[data-page] :is(#tvBtn1, #tvBtn2, #tvBtn3) { font-size: 16px !important; }
+        body[data-page] :is(#bookTabs, #marksTabs) .btn, body[data-page] :is(#tvBtn1, #tvBtn2, #tvBtn3) { font-size: 16px !important; }
         body[data-page] #catalogHabitsList button { font-size: 17px !important; padding-left: 8px !important; padding-right: 8px !important; }
         #monthLabel { font-size: 18px !important; letter-spacing: -0.02em; line-height: 1.2; }
         body[data-page] #todayBtn { padding-left: 8px !important; padding-right: 8px !important; }
@@ -1783,11 +1821,10 @@
                                 <button type="button" class="home-add-btn" id="asFaster" aria-label="Прокручивать быстрее">+</button>
                             </div>
                             <button type="button" class="home-add-btn" id="asStart">▶ Начать прокрутку</button>
-                            <div class="cal-settings-title">Закладка</div>
+                            <div class="cal-settings-title">Закладки и пометки</div>
                             <div id="bmInfo"></div>
-                            <button type="button" class="home-add-btn" id="bmSet"></button>
-                            <button type="button" class="home-add-btn" id="bmGo">Перейти к закладке</button>
-                            <button type="button" class="garmin-btn-today garmin-btn-ghost" id="bmClear">Снять закладку</button>
+                            <button type="button" class="home-add-btn" id="bmSet">Поставить закладку</button>
+                            <button type="button" class="home-add-btn" id="bmGo">Мои пометки</button>
                                 </div>
                             </details>
                             <details class="hs-group" name="hs">
@@ -2171,6 +2208,16 @@
         </div>
     </section>
 
+    <!-- РАЗДЕЛ: МОИ ПОМЕТКИ -->
+    <section id="marksView" class="module-view">
+        <div class="ui-tabs" id="marksTabs">
+            <button type="button" class="btn" data-tab="book">Закладки</button>
+            <button type="button" class="btn" data-tab="color">Выделения</button>
+            <button type="button" class="btn" data-tab="note">Заметки</button>
+        </div>
+        <div id="marksList"></div>
+    </section>
+
     <!-- РАЗДЕЛ: БИБЛИЯ -->
     <section id="bibleView" class="module-view">
         <div class="ui-tabs" id="bibleTabs">
@@ -2181,7 +2228,8 @@
             <select class="sin-select" id="bibleBook" aria-label="Книга"></select>
             <select class="sin-select" id="bibleCh" aria-label="Глава"></select>
         </div>
-        <button type="button" class="garmin-btn-today" id="asStartBible">▶ Автопрокрутка</button>
+        <div class="tm-row"><button type="button" class="garmin-btn-today" id="asStartBible">▶ Автопрокрутка</button><button type="button" class="btn" onclick="openMarks()">Мои пометки</button></div>
+        <p class="sin-meta tm-hint" hidden>Удерживайте палец на слове, чтобы выделить место, добавить заметку или закладку.</p>
         <div class="card">
             <p id="bibleState" role="status"></p>
             <div id="bibleText"></div>
@@ -2253,7 +2301,8 @@
             <button type="button" class="btn" data-tab="akathist">Акафисты</button>
         </div>
         <div id="prayerBtns" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:14px;"></div>
-        <button type="button" class="garmin-btn-today" id="asStartPrayers" style="margin-bottom:14px;">▶ Автопрокрутка</button>
+        <div class="tm-row"><button type="button" class="garmin-btn-today" id="asStartPrayers">▶ Автопрокрутка</button><button type="button" class="btn" onclick="openMarks()">Мои пометки</button></div>
+        <p class="sin-meta tm-hint" hidden>Удерживайте палец на слове, чтобы выделить место, добавить заметку или закладку.</p>
         <div class="card" id="prayerCard"><div id="prayerText" style="white-space:pre-line; line-height:1.65; font-size:calc(var(--f17, 17px) * var(--home-fs, 1));"></div>
             <button type="button" class="btn read-btn" id="prayerReadBtn"></button></div>
     </section>
@@ -2918,11 +2967,196 @@
             R.forEach(r => { if (text.includes(r[0])) text = text.replace(r[0], r[1]); });
             return text;
         }
-        function refreshPrayerNames() { document.querySelectorAll('.bm-par').forEach(el => { if (el.rawText) el.textContent = withNames(el.rawText); }); }
-        function getBookmark() { try { return localStorage.getItem(BM_KEY) || ''; } catch (e) { return ''; } }
-        function paintBookmark() {
-            const cur = getBookmark();
-            document.querySelectorAll('.bm-par').forEach(el => el.classList.toggle('bm-on', el.dataset.bm === cur));
+        function refreshPrayerNames() { document.querySelectorAll('.bm-par').forEach(el => { if (el.rawText) el.textContent = withNames(el.rawText); }); paintMarks(); }
+        // ===== Пометки в тексте: выделения цветом, заметки и закладки =====
+        // Пометка: { id, c: цвет 1–4 (0 — без цвета), b: 1 — закладка, n: заметка, t: время, p: [{ k: место, s, e: границы, q: слова }] }
+        // Слова хранятся вместе с границами: если текст или имена в скобках изменятся, место находится по словам.
+        const TM_KEY = 'lifehub_marks';
+        let tmCache = null;
+        function tmLoad() {
+            if (!tmCache) {
+                try { const l = JSON.parse(localStorage.getItem(TM_KEY) || '[]'); tmCache = Array.isArray(l) ? l.filter(m => m && m.id && Array.isArray(m.p) && m.p.length) : []; } catch (e) { tmCache = []; }
+                let old = ''; try { old = localStorage.getItem(BM_KEY) || ''; } catch (e) { } // прежняя единственная закладка
+                if (old) { if (!tmCache.some(m => m.b && m.p[0].k === old)) tmCache.push({ id: 'old' + Date.now(), c: 0, b: 1, n: '', t: Date.now(), p: [{ k: old, s: 0, e: 0, q: '' }] }); if (tmSave()) localStorage.removeItem(BM_KEY); }
+            }
+            return tmCache;
+        }
+        function tmSave() { try { localStorage.setItem(TM_KEY, JSON.stringify(tmCache)); return true; } catch (e) { tmToast('Не сохранилось: память браузера заполнена.'); return false; } }
+        const tmText = k => k.slice(0, k.lastIndexOf('#'));
+        // Нарисовать пометки во всех текстах внутри box
+        function paintMarks(box) {
+            const groups = new Map(); let filled = false;
+            (box || document).querySelectorAll('.bm-par').forEach(el => {
+                if (el.firstElementChild) el.textContent = el.textContent; // снять прежнюю раскраску
+                el.classList.remove('bm-on'); delete el.dataset.bmark;
+                const id = tmText(el.dataset.bm); if (!groups.has(id)) groups.set(id, []); groups.get(id).push(el);
+            });
+            const paint = new Map(); // место → отрезки
+            tmLoad().forEach(m => m.p.forEach((p, i) => {
+                const all = groups.get(tmText(p.k)); if (!all) return;
+                const same = all.filter(el => el.dataset.bm === p.k), others = p.q && p.q.length > 11 ? all.filter(el => el.dataset.bm !== p.k) : [];
+                if (m.b) {
+                    let hit = same; if (p.q && !same.some(el => el.textContent.startsWith(p.q))) { const o = others.filter(el => el.textContent.startsWith(p.q)); if (o.length) hit = o; }
+                    hit.forEach(el => { el.classList.add('bm-on'); el.dataset.bmark = m.id; });
+                    if (!p.q && same[0]) { p.q = same[0].textContent.slice(0, 120); filled = true; }
+                    return;
+                }
+                const find = el => { const t = el.textContent; if (t.slice(p.s, p.e) === p.q) return p.s; let best = -1; for (let j = t.indexOf(p.q); j >= 0; j = t.indexOf(p.q, j + 1)) if (best < 0 || Math.abs(j - p.s) < Math.abs(best - p.s)) best = j; return best; };
+                let hits = same.map(el => [el, find(el)]).filter(x => x[1] >= 0);
+                if (!hits.length) hits = others.map(el => [el, find(el)]).filter(x => x[1] >= 0);
+                hits.forEach(([el, s]) => { if (!paint.has(el)) paint.set(el, []); paint.get(el).push({ s: s, e: s + p.q.length, m: m, last: i === m.p.length - 1 }); });
+            }));
+            paint.forEach((segs, el) => {
+                const t = el.textContent, cuts = [...new Set([0, t.length].concat(...segs.map(x => [x.s, x.e])))].sort((a, b) => a - b), out = [];
+                for (let i = 0; i < cuts.length - 1; i++) {
+                    const a = cuts[i], b = cuts[i + 1], on = segs.filter(x => x.s <= a && x.e >= b), top = on[on.length - 1], s = t.slice(a, b);
+                    if (!top) { out.push(s); continue; }
+                    const e = document.createElement('mark'); e.className = 'tm tm-' + top.m.c + (on.some(x => x.m.n && x.last && x.e === b) ? ' tm-n' : ''); e.dataset.m = top.m.id; e.textContent = s; out.push(e);
+                }
+                el.replaceChildren(...out);
+            });
+            if (filled) tmSave();
+            document.querySelectorAll('.tm-hint').forEach(h => { h.hidden = tmLoad().length > 0; });
+        }
+        // Откуда пометка: «06:00 — Утренние молитвы», «Мф 5:3–8»
+        function tmPlace(m) {
+            const k = m.p[0].k, id = tmText(k);
+            if (id[0] === 'b') { const x = id.split(':'), v = Number(k.split('#')[1]) + 1, w = Number(m.p[m.p.length - 1].k.split('#')[1]) + 1; return x[1] + ' ' + (Number(x[2]) + 1) + ':' + v + (w > v ? '–' + w : ''); }
+            if (id[0] === 'p') return 'Подготовка к исповеди и причастию';
+            if (id[0] === 'k') { const it = prayerLib.find(x => x.id === id); return it ? it.h : 'Молитва'; }
+            const p = prayerHours.find(x => 'h' + x.t === id); return p ? p.t + ' — ' + p.n : 'Молитва';
+        }
+        const tmQuote = m => m.p.map(p => p.q.trim()).join('\n') + (m.b && m.p[0].q.length > 119 ? '…' : '');
+        function tmRemove(id) {
+            const l = tmLoad(), i = l.findIndex(m => m.id === id); if (i < 0) return;
+            const m = l.splice(i, 1)[0]; tmSave(); tmRefresh();
+            tmToast(m.b ? 'Закладка снята' : 'Пометка удалена', () => { tmLoad().splice(i, 0, m); tmSave(); tmRefresh(); });
+        }
+        function tmRefresh() { paintMarks(); if (activeModuleId === 'marks') renderMarks(); }
+        function tmBookmark(el) { // закладка на абзац или стих
+            const old = el.dataset.bmark; if (old && tmLoad().some(m => m.id === old)) { tmToast('Закладка здесь уже стоит'); return; }
+            const m = { id: 'm' + Date.now(), c: 0, b: 1, n: '', t: Date.now(), p: [{ k: el.dataset.bm, s: 0, e: 0, q: el.textContent.slice(0, 120) }] };
+            tmLoad().push(m); if (tmSave()) tmToast('Закладка поставлена', () => tmRemove(m.id), 'Убрать'); paintMarks();
+        }
+        let tmToastT = 0;
+        function tmToast(text, act, label) {
+            const t = document.getElementById('tmToast'); if (!t) return;
+            t.replaceChildren(text); t.hidden = false; clearTimeout(tmToastT); tmToastT = setTimeout(() => { t.hidden = true; }, act ? 6000 : 3000);
+            if (act) { const b = document.createElement('button'); b.type = 'button'; b.textContent = label || 'Вернуть'; b.onclick = () => { t.hidden = true; act(); }; t.appendChild(b); }
+        }
+        const TM_COLORS = ['', 'Жёлтый', 'Зелёный', 'Голубой', 'Розовый'];
+        (function () {
+            const mk = (id, html) => { const d = document.createElement('div'); d.id = id; d.hidden = true; d.innerHTML = html; document.body.appendChild(d); return d; };
+            const colors = '<div class="tm-colors">' + [1, 2, 3, 4].map(c => '<button type="button" class="tm-' + c + '" data-c="' + c + '" aria-label="' + TM_COLORS[c] + '"></button>').join('') + '</div>';
+            const bar = mk('tmBar', colors + '<div class="tm-two"><button type="button" data-a="note">✎ Заметка</button><button type="button" data-a="book">🔖 Закладка</button></div>');
+            bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Выделенный текст');
+            mk('tmToast', '').setAttribute('role', 'status');
+            const sheet = mk('tmSheet', '<div role="dialog" aria-modal="true" aria-labelledby="tmPlace"><h3 id="tmPlace"></h3><div class="tm-quote"></div>' + colors + '<textarea class="note-input" rows="3" placeholder="Ваша заметка" aria-label="Заметка"></textarea><div class="note-acts"><button type="button" class="home-add-btn" data-a="ok">Готово</button><button type="button" class="btn" data-a="share">Поделиться</button><button type="button" class="btn" data-a="del">Удалить</button></div></div>');
+            const sel = window.getSelection.bind(window); let parts = [], cur = null, back = null, timer = 0;
+            window.tmBusy = () => !bar.hidden || !sheet.hidden; // пока выбирают, автопрокрутка ждёт
+
+            // Что выделено: отрезки по местам текста
+            function read() {
+                const s = sel(); if (!s.rangeCount || s.isCollapsed) return [];
+                const r = s.getRangeAt(0), root = r.commonAncestorContainer, up = root.nodeType === 1 ? root : root.parentElement, own = up.closest('.bm-par');
+                return (own ? [own] : [...up.querySelectorAll('.bm-par')].filter(el => r.intersectsNode(el))).map(el => {
+                    const t = el.textContent, a = document.createRange(); a.selectNodeContents(el);
+                    let from = 0, to = t.length;
+                    if (el.contains(r.startContainer)) { a.setEnd(r.startContainer, r.startOffset); from = a.toString().length; a.selectNodeContents(el); }
+                    if (el.contains(r.endContainer)) { a.setEnd(r.endContainer, r.endOffset); to = a.toString().length; }
+                    while (from < to && /\s/.test(t[from])) from++;
+                    while (to > from && /\s/.test(t[to - 1])) to--;
+                    const L = /[\p{L}\p{M}\d]/u; // слова берём целиком
+                    if (from < to) { while (from > 0 && L.test(t[from]) && L.test(t[from - 1])) from--; while (to < t.length && L.test(t[to - 1]) && L.test(t[to])) to++; }
+                    return { el: el, k: el.dataset.bm, s: from, e: to, q: t.slice(from, to) };
+                }).filter(p => p.e > p.s);
+            }
+            document.addEventListener('selectionchange', () => {
+                if (!sheet.hidden || document.body.classList.contains('bm-picking')) return;
+                clearTimeout(timer);
+                timer = setTimeout(() => { const p = read(); if (p.length) { parts = p; document.getElementById('tmToast').hidden = true; bar.hidden = false; } else bar.hidden = true; }, 180);
+            });
+            const done = () => { clearTimeout(timer); bar.hidden = true; sel().removeAllRanges(); };
+            const add = c => {
+                const p = parts.map(x => ({ k: x.k, s: x.s, e: x.e, q: x.q })), l = tmLoad(), key = q => JSON.stringify(q);
+                let m = l.find(x => !x.b && key(x.p) === key(p));
+                if (m) { if (c) m.c = c; } else {
+                    m = { id: 'm' + Date.now(), c: c || 1, b: 0, n: '', t: Date.now(), p: p };
+                    // выделение, целиком закрытое новым, заменяется, а его заметка остаётся
+                    const under = l.filter(x => !x.b && x.p.every(a => p.some(z => z.k === a.k && z.s <= a.s && z.e >= a.e)));
+                    m.n = under.map(x => x.n).filter(Boolean).join('\n'); under.forEach(x => l.splice(l.indexOf(x), 1)); l.push(m);
+                }
+                tmSave(); done(); paintMarks(); return m;
+            };
+            bar.addEventListener('pointerdown', e => { e.preventDefault(); clearTimeout(timer); });
+            bar.addEventListener('mousedown', e => e.preventDefault());
+            bar.addEventListener('click', e => {
+                const b = e.target.closest('button'); if (!b || !parts.length) return;
+                clearTimeout(timer);
+                if (b.dataset.c) add(Number(b.dataset.c));
+                else if (b.dataset.a === 'note') { const m = add(0); open(m, true); }
+                else { const el = parts[0].el; done(); if (el.isConnected) tmBookmark(el); }
+            });
+
+            const area = sheet.querySelector('textarea'), quote = sheet.querySelector('.tm-quote'), cols = sheet.querySelector('.tm-colors');
+            function show() {
+                document.getElementById('tmPlace').textContent = tmPlace(cur); quote.textContent = tmQuote(cur); quote.className = 'tm-quote tm-' + cur.c; cols.hidden = !!cur.b; cols.style.display = cur.b ? 'none' : '';
+                cols.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.c) === cur.c)));
+                sheet.querySelector('[data-a=del]').textContent = cur.b ? 'Снять закладку' : 'Удалить';
+            }
+            function open(m, focus) { if (!m) return; cur = m; back = document.activeElement; area.value = m.n || ''; sheet.hidden = false; show(); if (focus) area.focus(); else sheet.querySelector('[data-a=ok]').focus(); }
+            function close() { if (sheet.hidden) return; sheet.hidden = true; cur = null; tmRefresh(); if (back && back.isConnected && back !== document.body) back.focus({ preventScroll: true }); }
+            window.tmOpen = open;
+            area.oninput = () => { if (!cur) return; cur.n = area.value.trim(); tmSave(); }; // сохраняется сразу
+            sheet.addEventListener('click', async e => {
+                if (e.target === sheet) { close(); return; }
+                const b = e.target.closest('button'); if (!b || !cur) return;
+                if (b.dataset.c) { cur.c = Number(b.dataset.c); tmSave(); show(); }
+                else if (b.dataset.a === 'ok') close();
+                else if (b.dataset.a === 'del') { const id = cur.id; close(); tmRemove(id); }
+                else { const r = await tmShare(cur); if (r) tmToast(r); }
+            });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape' && !sheet.hidden) close(); });
+            // Нажатие на выделение или на значок закладки открывает пометку
+            document.addEventListener('click', e => {
+                if (!e.target.closest || document.body.classList.contains('bm-picking') || !sel().isCollapsed) return;
+                const hit = e.target.closest('mark.tm'); let id = hit && hit.dataset.m;
+                const par = e.target.closest('.bm-par.bm-on'), r = par && par.getClientRects()[0];
+                if (r && e.clientX < r.left + 34 && e.clientY < r.top + 34) id = par.dataset.bmark;
+                if (id) open(tmLoad().find(m => m.id === id));
+            });
+        })();
+        function tmShare(m) { return shareText('«' + tmQuote(m) + '»\n' + tmPlace(m) + (m.n ? '\n\n' + m.n : '')); }
+        // Открыть место в тексте
+        async function tmGo(m) {
+            const id = tmText(m.p[0].k), page = n => openModule(hubNodes.find(x => x.id === n));
+            if (id[0] === 'b') {
+                const x = id.split(':'); let B; try { B = await bbGet(); } catch (e) { tmToast('Нет связи. Текст Библии ещё не загружен.'); return; }
+                const v = bbLoad(); v.b = Math.max(0, B.findIndex(b => b.s === x[1])); v.c = Number(x[2]); bbSave(v); bbTab = 'all'; page('bible'); await renderBible();
+            } else if (id[0] === 'k') openLibPrayer(id);
+            else { prayerTab = 'hours'; const i = prayerHours.findIndex(p => 'h' + p.t === id); prayerSel = i < 0 ? prayerHours.length : i; page('prayers'); }
+            const root = document.getElementById(id[0] === 'b' ? 'bibleText' : 'prayerText');
+            const el = root.querySelector(m.b ? '[data-bmark="' + m.id + '"]' : 'mark[data-m="' + m.id + '"]') || [...root.querySelectorAll('.bm-par')].find(e => e.dataset.bm === m.p[0].k);
+            if (!el) { window.scrollTo(0, 0); return; }
+            el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.classList.add('tm-flash'); setTimeout(() => el.classList.remove('tm-flash'), 1800);
+        }
+        let marksTab = '';
+        function openMarks() { marksTab = ''; openModule({ id: 'marks', label: 'Мои пометки', icon: '' }); window.scrollTo(0, 0); }
+        function renderMarks() {
+            const box = document.getElementById('marksList'), F = { book: m => m.b, color: m => !m.b, note: m => m.n }, all = tmLoad();
+            const E = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            if (!marksTab) marksTab = ['book', 'color', 'note'].find(t => all.some(F[t])) || 'book';
+            document.querySelectorAll('#marksTabs .btn').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.tab === marksTab)); b.onclick = () => { marksTab = b.dataset.tab; renderMarks(); }; });
+            const list = all.filter(F[marksTab]).sort((a, b) => b.t - a.t); box.replaceChildren();
+            if (!list.length) {
+                const c = E('div', 'card'); c.append(E('p', 'tm-note', { book: 'Закладок нет.', color: 'Выделений нет.', note: 'Заметок нет.' }[marksTab] + ' Откройте молитву или Библию и удерживайте палец на слове. Растяните выделение и выберите внизу цвет, «Заметка» или «Закладка».')); box.appendChild(c); return;
+            }
+            list.forEach(m => {
+                const c = E('div', 'card'), q = tmQuote(m), a = E('div', 'note-acts');
+                c.append(E('p', 'tm-src', tmPlace(m)), E('div', 'tm-quote tm-' + m.c, q.length > 260 ? q.slice(0, 260) + '…' : q)); if (m.n) c.append(E('p', 'tm-note', m.n));
+                [['Открыть', 'home-add-btn', () => tmGo(m)], ['Изменить', 'btn', () => tmOpen(m, true)], ['Удалить', 'btn', () => tmRemove(m.id)]].forEach(x => { const b = E('button', x[1], x[0]); b.type = 'button'; b.onclick = x[2]; a.appendChild(b); });
+                c.append(a); box.appendChild(c);
+            });
         }
         // Абзацы — отдельные места; длинные абзацы (псалом, Символ веры) делятся по предложениям
         function fillPrayerText(box, text, key) {
@@ -2941,7 +3175,7 @@
                 });
                 box.appendChild(line);
             });
-            paintBookmark();
+            paintMarks(box);
         }
 
         // Молитва текущего часа: последняя, время которой уже наступило (действует до начала следующей)
@@ -3009,7 +3243,6 @@
             note.className = 'conf-note';
             note.textContent = 'Это молитвы для домашней подготовки. Правило перед исповедью и Причастием согласуйте со своим священником.';
             panel.append(conf, text, note);
-            paintBookmark(); // подсветить закладку, когда текст уже на странице
             document.getElementById('commPrepBtn').onclick = () => openPrep(panel.hidden);
         })();
 
@@ -3043,17 +3276,9 @@
             $('themeNight').onclick = () => { applyTheme(true); put('lifehub_home_theme', 'night'); };
             applyTheme(document.body.classList.contains('night'));
 
-            function place(key) { // название молитвы, где стоит закладка
-                const id = key.split('#')[0];
-                if (id[0] === 'p') return { n: 'Подготовка к исповеди и причастию' };
-                if (id[0] === 'k') { const it = prayerLib.find(x => x.id === id); return it && { n: it.h }; }
-                return prayerHours.find(p => 'h' + p.t === id);
-            }
             function refresh() {
-                const key = getBookmark(), p = key && place(key);
-                $('bmInfo').textContent = p ? 'Стоит здесь: ' + p.n : 'Закладки нет.';
-                $('bmSet').textContent = p ? 'Переставить закладку' : 'Поставить закладку';
-                $('bmGo').style.display = $('bmClear').style.display = p ? '' : 'none';
+                const l = tmLoad(), n = l.filter(m => m.b).length;
+                $('bmInfo').textContent = l.length ? 'Закладок: ' + n + ', других пометок: ' + (l.length - n) + '.' : 'Пометок пока нет.';
             }
             function setOpen(o) { if (o) refresh(); menu.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }
             btn.onclick = () => setOpen(!menu.classList.contains('open'));
@@ -3071,26 +3296,10 @@
                 if (!document.body.classList.contains('bm-picking')) return;
                 const el = e.target.closest('.bm-par');
                 if (!el) return;
-                put(BM_KEY, el.dataset.bm); paintBookmark(); picking(false);
-            });
+                e.preventDefault(); e.stopPropagation(); picking(false); tmBookmark(el);
+            }, true);
             $('bmSet').onclick = () => { setOpen(false); picking(true); };
-            $('bmClear').onclick = () => { put(BM_KEY, ''); paintBookmark(); refresh(); };
-            $('bmGo').onclick = () => {
-                const key = getBookmark(), p = place(key);
-                setOpen(false);
-                if (!p) return;
-                const root = $('homeView');
-                if (key[0] === 'k') {
-                    openLibPrayer(key.split('#')[0]);
-                    const el = document.querySelector('#prayerText .bm-par.bm-on');
-                    if (el) el.scrollIntoView({ block: 'start' });
-                    return;
-                }
-                if (key[0] === 'p') openPrep(true);
-                else { showHomePrayer(prayerHours.indexOf(p)); $('homePrayerDetails').open = true; }
-                const el = root.querySelector('.bm-par.bm-on');
-                if (el) el.scrollIntoView({ block: 'start' });
-            };
+            $('bmGo').onclick = () => { setOpen(false); openMarks(); };
         })();
         // ===== Автопрокрутка молитв: текст медленно движется сам =====
         (function () {
@@ -3162,7 +3371,7 @@
                 last = now;
                 const y = window.scrollY;
                 if (Math.abs(y - pos) > 2) { pos = y; holdUntil = now + 700; } // читающий сам сдвинул текст
-                if (touching || now < holdUntil) pos = y;
+                if (touching || now < holdUntil || tmBusy()) pos = y;
                 else {
                     // крупнее шрифт — строки выше и слов в них меньше, поэтому темп чтения сохраняем квадратом
                     const k = (parseFloat(getComputedStyle(box).fontSize) || 16) / 16;
@@ -3924,11 +4133,11 @@
             })().finally(() => { bbLoading = null; });
             return bbLoading;
         }
-        function bbChapter(box, book, c, title) {
+        function bbChapter(box, book, c, title) { // у каждого стиха своё место для пометок
             const h = document.createElement('div'); h.className = 'prayer-title'; h.textContent = title; box.appendChild(h);
             const d = document.createElement('div'); d.className = 'bible-ch';
-            book.c[c].forEach((t, i) => { const p = document.createElement('p'), n = document.createElement('sup'); n.textContent = i + 1; p.append(n, ' ' + t); d.appendChild(p); });
-            box.appendChild(d);
+            book.c[c].forEach((t, i) => { const p = document.createElement('p'), n = document.createElement('sup'); n.textContent = i + 1; const w = document.createElement('span'); w.className = 'bm-par'; w.dataset.bm = 'b:' + book.s + ':' + c + '#' + i; w.textContent = t; p.append(n, ' ', w); d.appendChild(p); });
+            box.appendChild(d); paintMarks(d);
         }
         const bbHead = (b, c) => b.s === 'Пс' ? 'Псалом ' + (c + 1) : b.c.length === 1 ? b.n : b.n + ', глава ' + (c + 1);
         async function renderBible() {
@@ -4417,6 +4626,9 @@
             } else if (node.id === 'backup') {
                 document.getElementById('backupView').classList.add('active');
                 renderBackup();
+            } else if (node.id === 'marks') {
+                document.getElementById('marksView').classList.add('active');
+                renderMarks();
             } else if (node.id === 'notify') {
                 document.getElementById('notifyView').classList.add('active');
                 renderNotify();
