@@ -1,6 +1,6 @@
 // Работа без интернета. Страница: сначала свежая из сети, без связи — сохранённая копия.
 // Данные человека здесь не хранятся: они лежат в памяти браузера (localStorage).
-const CACHE = 'lifehub-app-v2';
+const CACHE = 'lifehub-app-v3';
 const FILES = ['./', './manifest.webmanifest', './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -48,7 +48,7 @@ async function showDue() {
     try { await idb('readwrite', s => s.put(shown, 'shown')); } catch (e) { }
     const opt = { icon: './icons/icon-192.png', lang: 'ru', data: './' };
     // телефон требует показать хоть что-то на каждый сигнал
-    if (!list.length) return self.registration.showNotification('LifeHub', { ...opt, body: 'Откройте приложение, чтобы посмотреть напоминания.', tag: 'lifehub' });
+    if (!list.length) return self.registration.showNotification('Православный', { ...opt, body: 'Откройте приложение, чтобы посмотреть напоминания.', tag: 'lifehub' });
     return Promise.all(list.map(x => self.registration.showNotification(x.title, { ...opt, body: x.body, tag: x.id + '@' + x.t })));
 }
 self.addEventListener('push', e => e.waitUntil(showDue()));
