@@ -1422,7 +1422,7 @@
     @media (max-width: 768px) { #navSortBtn { display: none; } }
 
     /* Время, Литература, Кому помочь, Кухня */
-    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView, #bibleView { max-width: 720px; margin: 0 auto; }
+    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView, #bibleView, #lockView { max-width: 720px; margin: 0 auto; }
     .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
     .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
     body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
@@ -1544,6 +1544,33 @@
     .nav-items .gc-nav-item { padding-left: 32px; }
     .nav-items[hidden] { display: none; }
     @media (max-width: 768px) { .nav-head { min-height: 52px; padding: 10px 20px 10px 23px; font-size: 18px; } body[data-page="home"] #todayCard { padding: 14px 14px 8px; } }
+    /* Код на вход */
+    #lockScreen { display: none; position: fixed; inset: 0; z-index: 2147483647; overflow-y: auto; background: #1d2b4a; color: #ffffff; outline: none; }
+    html.locked #lockScreen, html.covered #lockScreen { display: flex; }
+    html.covered:not(.locked) #lockBox { visibility: hidden; }
+    html.locked { overflow: hidden; }
+    #lockBox { width: min(300px, 86vw); margin: auto; padding: 24px 0; text-align: center; }
+    #lockTitle { font-size: 22px; font-weight: 700; }
+    #lockDots { display: flex; justify-content: center; gap: 16px; margin: 22px 0 10px; }
+    #lockDots i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px #ffffff; }
+    #lockDots i.on { background: #ffffff; }
+    #lockMsg { min-height: 44px; font-size: 16px; line-height: 1.35; color: #ffd9a8; }
+    #lockKeys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    #lockKeys button { justify-self: center; width: 72px; height: 72px; border-radius: 50%; background: #34456b; color: #ffffff; font-size: 27px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+    #lockKeys button:active { background: #5a6d99; }
+    #lockKeys button:disabled { opacity: 0.4; }
+    #lockForgot { margin-top: 22px; min-height: 44px; padding: 8px 14px; background: transparent; color: #ffffff; font-size: 16px; text-decoration: underline; cursor: pointer; }
+    #lockRescue { margin-top: 20px; font-size: 16px; line-height: 1.4; }
+    #lockRescue p { margin: 0 0 12px; }
+    #lockRescue input, #lockRescue button { width: 100%; min-height: 46px; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; font-size: 16px; }
+    #lockRescue input { background: #ffffff; color: #1a1a1a; }
+    #lockRescue button { background: #ffffff; color: #1d2b4a; font-weight: 700; cursor: pointer; }
+    #lockScreen [hidden], #lockView [hidden] { display: none !important; }
+    #lkState { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
+    .lk-form label, .lk-time { display: block; margin-bottom: 12px; font-size: 15px; }
+    .lk-form input, .lk-time select { display: block; width: 100%; margin-top: 5px; }
+    .lk-time { margin-top: 18px; }
+    #lkNote { margin: 14px 0 0; }
     /* ===== Ночной режим: остальные разделы ===== */
     body.night[data-page] #todayCard { background: #1c1f24; border-color: #3a3f47 !important; }
     body.night[data-page] #todayCard .td-late { color: #ff9a94 !important; }
@@ -1623,6 +1650,22 @@
 </head>
 
 <body data-page="home">
+    <!-- Экран кода на вход: стоит первым, чтобы закрыть страницу до её появления -->
+    <div id="lockScreen" role="dialog" aria-modal="true" aria-labelledby="lockTitle" tabindex="-1">
+        <div id="lockBox">
+            <div id="lockTitle">Введите код</div>
+            <div id="lockDots" aria-hidden="true"></div>
+            <div id="lockMsg" role="alert"></div>
+            <div id="lockKeys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="Стереть">⌫</button></div>
+            <button type="button" id="lockForgot">Не помню код</button>
+            <form id="lockRescue" hidden>
+                <p id="lockHelp"></p>
+                <input type="text" id="lockCode" placeholder="Код восстановления копии" aria-label="Код восстановления копии" autocapitalize="characters" autocomplete="off" spellcheck="false">
+                <button>Снять код на вход</button>
+            </form>
+        </div>
+    </div>
+    <script>try { if (localStorage.getItem('lhlock')) document.documentElement.classList.add('locked'); } catch (e) { }</script>
     <script>try { if (localStorage.getItem('lifehub_home_theme') === 'night') document.body.classList.add('night'); document.documentElement.dataset.lit = localStorage.getItem('lifehub_lit_last') || 'gold'; } catch (e) { }</script>
     <div class="gc-backdrop" id="gcBackdrop" onclick="toggleMobileMenu(false)"></div>
     <!-- ТЁМНЫЙ ЛЕВЫЙ САЙДБАР (GARMIN CONNECT STYLE) -->
@@ -1716,8 +1759,9 @@
                                 </div>
                             </details>
                             <details class="hs-group" name="hs">
-                                <summary>Резервная копия</summary>
+                                <summary>Защита и копия</summary>
                                 <div class="hs-body">
+                            <button type="button" class="home-add-btn" onclick="openLock()">Код на вход</button>
                             <button type="button" class="home-add-btn" onclick="openBackup()">Автоматическая копия</button>
                             <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="lifehubExportData()">Сохранить в файл</button>
                             <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="document.getElementById('lifehubImportFile').click()">Загрузить из файла</button>
@@ -2009,6 +2053,22 @@
 
     <!-- РАЗДЕЛ: КОМУ ПОМОЧЬ -->
     <section id="helpView" class="module-view"><div class="card" id="helpBox"></div><div class="card" id="helpShare"></div></section>
+
+    <!-- КОД НА ВХОД -->
+    <section id="lockView" class="module-view">
+        <div class="card">
+            <div class="orthodox-label">Код на вход</div>
+            <p id="lkState" role="status"></p>
+            <form id="lkForm" class="lk-form" autocomplete="off">
+                <label id="lkOldBox">Нынешний код<input type="password" class="sin-input" id="lkOld" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+                <label>Новый код, от 4 до 6 цифр<input type="password" class="sin-input" id="lkNew" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+                <label>Новый код ещё раз<input type="password" class="sin-input" id="lkNew2" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+                <div class="note-acts"><button class="home-add-btn" id="lkSet"></button><button type="button" class="garmin-btn-today garmin-btn-ghost" id="lkOff">Выключить код</button></div>
+            </form>
+            <label class="lk-time" id="lkTimeBox">Спрашивать код<select class="sin-select" id="lkTime"><option value="0">Сразу, как вышли из приложения</option><option value="1">Через 1 минуту</option><option value="5">Через 5 минут</option><option value="15">Через 15 минут</option></select></label>
+            <p class="sin-meta" id="lkNote"></p>
+        </div>
+    </section>
 
     <!-- РЕЗЕРВНАЯ КОПИЯ -->
     <section id="backupView" class="module-view">
@@ -3359,6 +3419,115 @@
         window.addEventListener('online', ntQuiet);
         setInterval(ntQuiet, 15000);
 
+        // ===== Код на вход =====
+        // Хранится не сам код, а его отпечаток (PBKDF2). Ключ lhlock относится к устройству и в резервную копию не входит.
+        // Это защита от чужих глаз и рук: записи в памяти браузера кодом не шифруются.
+        const LK = 'lhlock', LK_FAIL = 'lhlock_fail';
+        const lkLoad = () => { try { const v = JSON.parse(localStorage.getItem(LK) || 'null'); return v && v.h ? v : null; } catch (e) { return null; } };
+        const lkSave = v => localStorage.setItem(LK, JSON.stringify(v));
+        const lkFail = () => { try { return JSON.parse(localStorage.getItem(LK_FAIL) || 'null') || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
+        async function lkHash(pin, salt) {
+            const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+            return bkB64(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bkUn64(salt), iterations: 200000 }, k, 256)));
+        }
+        const lkWait = () => Math.max(0, Math.ceil((lkFail().until - Date.now()) / 1000));
+        async function lkCheck(pin) { // верный ли код; после пяти ошибок подряд — пауза, каждый раз дольше
+            const v = lkLoad(); if (!v || lkWait()) return false;
+            const ok = await lkHash(pin, v.s) === v.h;
+            if (ok) localStorage.removeItem(LK_FAIL);
+            else { const n = lkFail().n + 1; localStorage.setItem(LK_FAIL, JSON.stringify({ n: n, until: n >= 5 ? Date.now() + Math.min(3600, 30 * 2 ** (n - 5)) * 1000 : 0 })); }
+            return ok;
+        }
+        const lkWaitText = () => { const w = lkWait(); return w ? 'Слишком много попыток. Подождите ' + (w >= 60 ? Math.ceil(w / 60) + ' мин' : w + ' с') + '.' : ''; };
+        function openLock() { openModule({ id: 'lock', label: 'Код на вход', icon: '' }); window.scrollTo(0, 0); }
+        (function () {
+            const $ = id => document.getElementById(id), root = document.documentElement, scr = $('lockScreen');
+            let typed = '', busy = false, hiddenAt = 0, lastTouch = Date.now(), tick = 0;
+            const locked = () => root.classList.contains('locked');
+            // пока закрыто, до остальной страницы нельзя добраться и с клавиатуры
+            const guard = () => { const on = locked(); Array.from(document.body.children).forEach(e => { if (e !== scr && !/SCRIPT|STYLE/.test(e.tagName)) e.inert = on; }); };
+            new MutationObserver(() => { if (locked()) guard(); }).observe(document.body, { childList: true });
+            function paint(msg) {
+                const v = lkLoad(), len = v ? v.len : 4, wait = lkWaitText();
+                $('lockDots').innerHTML = Array.from({ length: len }, (x, i) => '<i' + (i < typed.length ? ' class="on"' : '') + '></i>').join('');
+                $('lockMsg').textContent = wait || msg || '';
+                $('lockKeys').querySelectorAll('button').forEach(b => { b.disabled = !!wait || busy; });
+                clearTimeout(tick); if (wait && locked()) tick = setTimeout(() => paint(), 1000);
+            }
+            window.lkLock = function () {
+                if (!lkLoad()) return;
+                typed = ''; root.classList.remove('covered'); root.classList.add('locked'); $('lockRescue').hidden = true; $('lockForgot').hidden = false; guard(); paint(); scr.focus();
+            };
+            window.lkOpen = function () { typed = ''; root.classList.remove('locked', 'covered'); guard(); lastTouch = Date.now(); window.dispatchEvent(new Event('lhunlock')); };
+            async function key(k) {
+                if (busy || lkWait()) return;
+                if (k === 'del') { typed = typed.slice(0, -1); paint(); return; }
+                const v = lkLoad(); if (!v) { lkOpen(); return; }
+                typed += k; paint(); if (typed.length < v.len) return;
+                busy = true; paint(); let ok = false;
+                try { ok = await lkCheck(typed); } catch (e) { }
+                busy = false; typed = '';
+                if (ok) lkOpen(); else { paint('Код неверный.'); if (navigator.vibrate) navigator.vibrate(80); }
+            }
+            $('lockKeys').onclick = e => { const b = e.target.closest('button'); if (b) key(b.dataset.k); };
+            document.addEventListener('keydown', e => {
+                if (!locked() || e.target === $('lockCode')) return;
+                if (/^[0-9]$/.test(e.key)) { e.preventDefault(); key(e.key); } else if (e.key === 'Backspace') { e.preventDefault(); key('del'); }
+            });
+            $('lockForgot').onclick = () => {
+                const has = !!bkGet('lifehub_bk_code'); $('lockForgot').hidden = true; $('lockRescue').hidden = false;
+                $('lockCode').hidden = $('lockRescue').querySelector('button').hidden = !has;
+                $('lockHelp').textContent = has ? 'Введите код восстановления резервной копии, 24 знака. Код на вход снимется, записи останутся.'
+                    : 'Автоматическая копия на этом устройстве не включена, поэтому снять код нельзя. Остаётся вспомнить его или очистить данные сайта в браузере, но тогда записи пропадут.';
+                if (has) $('lockCode').focus();
+            };
+            $('lockRescue').onsubmit = e => {
+                e.preventDefault(); if (lkWait()) { paint(); return; }
+                const c = bkClean($('lockCode').value);
+                if (c && c === bkClean(bkGet('lifehub_bk_code'))) { $('lockCode').value = ''; localStorage.removeItem(LK); localStorage.removeItem(LK_FAIL); lkOpen(); openLock(); }
+                else { $('lockMsg').textContent = 'Код восстановления не подходит.'; }
+            };
+            // свернули приложение: сразу закрываем содержимое, а код спрашиваем, если прошло выбранное время
+            document.addEventListener('visibilitychange', () => {
+                const v = lkLoad(); if (!v) return;
+                if (document.hidden) { hiddenAt = Date.now(); if (!locked()) root.classList.add('covered'); if (!v.min) lkLock(); return; }
+                if (locked()) { paint(); return; }
+                if (hiddenAt && Date.now() - hiddenAt >= v.min * 60000) lkLock(); else root.classList.remove('covered');
+            });
+            ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(t => window.addEventListener(t, () => { lastTouch = Date.now(); }, { passive: true }));
+            setInterval(() => { // приложение открыто, но им не пользуются (на компьютере экран сам не гаснет)
+                const v = lkLoad(); if (!v || locked() || document.hidden) return;
+                if (document.body.classList.contains('as-on')) { lastTouch = Date.now(); return; } // идёт автопрокрутка молитвы
+                if (Date.now() - lastTouch >= Math.max(15, v.min) * 60000) lkLock();
+            }, 20000);
+            window.addEventListener('storage', e => { if (e.key === LK && !lkLoad() && locked()) lkOpen(); });
+            if (locked()) { if (lkLoad()) lkLock(); else lkOpen(); }
+        })();
+        function renderLock(msg) {
+            const v = lkLoad(), $ = id => document.getElementById(id), can = !!(window.crypto && crypto.subtle), copy = !!bkGet('lifehub_bk_code');
+            $('lkState').textContent = msg || (!can ? 'Код работает, только если сайт открыт по https.' : v ? '✓ Включён.' : 'Выключен. Приложение может открыть любой, у кого в руках ваше устройство.');
+            $('lkForm').hidden = !can; $('lkOldBox').hidden = $('lkOff').hidden = $('lkTimeBox').hidden = !v; $('lkSet').textContent = v ? 'Сменить код' : 'Включить код';
+            if (v) $('lkTime').value = String(v.min);
+            ['lkOld', 'lkNew', 'lkNew2'].forEach(i => { $(i).value = ''; });
+            $('lkNote').innerHTML = (copy ? 'Если забудете код, его можно снять кодом восстановления резервной копии. ' : '<b>Сначала включите автоматическую копию.</b> Без неё забытый код снять нельзя, и записи придётся удалить. ') +
+                'Код защищает от чужих глаз, но не шифрует записи. Тексты напоминаний по-прежнему видны в уведомлениях на экране телефона.';
+        }
+        document.getElementById('lkForm').onsubmit = async e => {
+            e.preventDefault();
+            const $ = id => document.getElementById(id), v = lkLoad(), a = $('lkNew').value.trim(), b = $('lkNew2').value.trim(), say = t => { $('lkState').textContent = t; };
+            if (!/^\d{4,6}$/.test(a)) { say('Код должен состоять из 4–6 цифр.'); return; }
+            if (a !== b) { say('Новый код введён по-разному. Повторите.'); return; }
+            if (!v && !bkGet('lifehub_bk_code') && !confirm('Автоматическая копия не включена. Если забудете код, записи вернуть не получится. Всё равно включить?')) return;
+            if (v && !await lkCheck($('lkOld').value.trim())) { say(lkWaitText() || 'Нынешний код неверный.'); return; }
+            const s = bkB64(crypto.getRandomValues(new Uint8Array(16)));
+            lkSave({ s: s, h: await lkHash(a, s), len: a.length, min: v ? v.min : 5 }); renderLock(v ? '✓ Код изменён.' : '✓ Код включён. Запомните его.');
+        };
+        document.getElementById('lkOff').onclick = async () => {
+            if (!await lkCheck(document.getElementById('lkOld').value.trim())) { document.getElementById('lkState').textContent = lkWaitText() || 'Чтобы выключить, впишите нынешний код.'; return; }
+            localStorage.removeItem(LK); renderLock('Код выключен.');
+        };
+        document.getElementById('lkTime').onchange = function () { const v = lkLoad(); if (v) { v.min = Number(this.value); lkSave(v); } };
+
         // ===== Автоматическая резервная копия =====
         // Из кода восстановления получаются номер копии и ключ шифра; сам код на сервер не отправляется.
         // Ключи с приставкой lhbk_ относятся к самому устройству и в копию не входят.
@@ -3649,8 +3818,10 @@
             }
             if (confirm('Подключить общий список «' + cfg.name + '»?')) shareJoin(j);
         }
-        window.addEventListener('load', () => { shareFromLink(); shareSync(); });
-        window.addEventListener('hashchange', shareFromLink);
+        const shStart = () => { if (!document.documentElement.classList.contains('locked')) shareFromLink(); };
+        window.addEventListener('load', () => { shStart(); shareSync(); });
+        window.addEventListener('lhunlock', shStart);
+        window.addEventListener('hashchange', shStart);
         window.addEventListener('online', shareSync);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) shareSync(); });
         setInterval(() => { if (!document.hidden && activeModuleId === cfg.mod) shareSync(); }, 5000);
@@ -4196,6 +4367,9 @@
             } else if (node.id === 'prayfor') {
                 document.getElementById('prayforView').classList.add('active');
                 renderPrayFor();
+            } else if (node.id === 'lock') {
+                document.getElementById('lockView').classList.add('active');
+                renderLock();
             } else if (node.id === 'backup') {
                 document.getElementById('backupView').classList.add('active');
                 renderBackup();
