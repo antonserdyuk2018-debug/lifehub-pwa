@@ -1417,13 +1417,12 @@
     .ri-menuwrap .ri-pill button { white-space: nowrap; }
     @media (max-width: 400px) { .ri-menuwrap .ri-pill button { padding: 8px 7px; } }
     .note-acts + .note-date:empty { display: none; }
-    .nav-hint { display: none; }
     .gc-nav-item { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     body[data-page] .gc-nav-item.lifted { position: relative; z-index: 2; background: color-mix(in srgb, var(--side), var(--side-ink) 28%) !important; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4); transition: none; }
-    @media (max-width: 768px) { #navSortBtn { display: none; } .gc-side-foot .nav-hint { display: block; line-height: 1.35; } }
+    @media (max-width: 768px) { #navSortBtn { display: none; } }
 
     /* Время, Литература, Кому помочь, Кухня */
-    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView { max-width: 720px; margin: 0 auto; }
+    #calcView, #booksView, #helpView, #kitchenView, #churchView, #notifyView, #backupView { max-width: 720px; margin: 0 auto; }
     .tc-label { margin: 0 0 8px; font-size: 15px; color: var(--ink-2); }
     .tc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
     body[data-page] .tc-days .btn { min-width: 0; padding: 8px 0 !important; }
@@ -1474,9 +1473,31 @@
     #notifyView p.sin-meta { margin: 14px 0 0; }
     .nt-pray { display: flex; align-items: center; gap: 12px; min-height: 46px; font-size: 17px; cursor: pointer; }
     .nt-pray input { flex: none; width: 24px; height: 24px; accent-color: var(--blue); }
-    #buyShare [hidden] { display: none !important; }
-    #shState { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
-    #shJoin { margin: 12px 0 0; }
+    .share-card [hidden] { display: none !important; }
+    .shState { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+    .shJoin { margin: 12px 0 0; }
+    /* Настройки по темам */
+    #homeSettingsMenu { width: min(300px, calc(100vw - 24px)); gap: 6px; max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; }
+    .hs-group summary { display: flex; align-items: center; justify-content: space-between; min-height: 46px; padding: 0 12px; border-radius: 8px; background: #f1f1f1; font-size: 16px; font-weight: 700; cursor: pointer; list-style: none; }
+    .hs-group summary::-webkit-details-marker { display: none; }
+    .hs-group summary::after { content: '›'; font-size: 22px; line-height: 1; transform: rotate(90deg); }
+    .hs-group[open] summary { background: var(--blue-soft); }
+    .hs-group[open] summary::after { transform: rotate(-90deg); }
+    .hs-body { display: flex; flex-direction: column; gap: 10px; padding: 12px 4px 14px; }
+    #homeSettingsMenu .cal-settings-title { letter-spacing: 0; text-transform: none; font-size: 14px; }
+    body.night:is([data-page="home"], [data-page="prayers"]) .hs-group summary { background: #2a2e35; }
+    #noteTabs, #noteShared { max-width: 720px; margin-left: auto; margin-right: auto; }
+    /* Резервная копия */
+    #backupView [hidden], #bkWarn[hidden] { display: none !important; }
+    #bkState, #bkFound { margin: 0 0 14px; font-size: 17px; line-height: 1.4; }
+    #bkFound:empty { display: none; }
+    #bkCode { margin: 6px 0 10px; padding: 12px; border-radius: 8px; background: var(--blue-soft); color: var(--blue-ink); font: 700 19px/1.5 ui-monospace, Consolas, Menlo, monospace; text-align: center; user-select: all; -webkit-user-select: all; }
+    .bk-note { margin: 0 0 12px; font-size: 16px; line-height: 1.45; }
+    #bkCodeBox { margin-bottom: 18px; }
+    #backupView .card > p.sin-meta { margin: 14px 0 0; }
+    #bkInput::placeholder { font-size: 14px; }
+    #bkWarn { padding: 12px 14px; border-radius: 10px; background: #fde8e8; color: #8a1520; font-size: 16px; line-height: 1.4; text-align: left; cursor: pointer; }
+    .gc-side-foot .side-auto { flex: 1 1 100%; }
 </style>
 </head>
 
@@ -1491,9 +1512,8 @@
         </div>
         <nav class="gc-nav-list" id="gcSidebarNav"></nav>
         <div class="gc-side-foot">
-            <div class="nav-hint">Чтобы изменить порядок, зажмите раздел и перетащите.</div>
             <button type="button" id="navSortBtn" onclick="toggleNavSort(!navSorting)">Изменить порядок</button>
-            <div class="side-copy">Резервная копия</div>
+            <button type="button" class="side-copy side-auto" onclick="openBackup()">Резервная копия</button>
             <button type="button" class="side-copy" onclick="lifehubExportData()">Сохранить</button>
             <button type="button" class="side-copy" onclick="document.getElementById('lifehubImportFile').click()">Загрузить</button>
         </div>
@@ -1522,6 +1542,9 @@
                             <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.5" r="1.7" fill="currentColor"/><circle cx="11" cy="11" r="1.7" fill="currentColor"/><circle cx="11" cy="17.5" r="1.7" fill="currentColor"/></svg>
                         </button>
                         <div id="homeSettingsMenu" class="cal-settings-menu">
+                            <details class="hs-group" name="hs" open>
+                                <summary>Внешний вид</summary>
+                                <div class="hs-body">
                             <div class="cal-settings-title">Размер шрифта</div>
                             <div class="fs-row">
                                 <button type="button" class="home-add-btn" id="fsMinus" aria-label="Уменьшить шрифт">А−</button>
@@ -1545,9 +1568,12 @@
                                 <option value="black">Чёрный</option>
                             </select>
                             <div id="litInfo"></div>
-                            <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
-                            <button type="button" class="garmin-btn-today garmin-btn-ghost" id="weekReportBtn">Отчёт за неделю</button>
-                            <div class="cal-settings-title">Автопрокрутка молитв</div>
+                                </div>
+                            </details>
+                            <details class="hs-group" name="hs">
+                                <summary>Чтение молитв</summary>
+                                <div class="hs-body">
+                            <div class="cal-settings-title">Автопрокрутка</div>
                             <div class="fs-row">
                                 <button type="button" class="home-add-btn" id="asSlower" aria-label="Прокручивать медленнее">−</button>
                                 <span id="asSpeed" role="status"></span>
@@ -1559,6 +1585,23 @@
                             <button type="button" class="home-add-btn" id="bmSet"></button>
                             <button type="button" class="home-add-btn" id="bmGo">Перейти к закладке</button>
                             <button type="button" class="garmin-btn-today garmin-btn-ghost" id="bmClear">Снять закладку</button>
+                                </div>
+                            </details>
+                            <details class="hs-group" name="hs">
+                                <summary>Напоминания и отчёт</summary>
+                                <div class="hs-body">
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" id="weekReportBtn">Отчёт за неделю</button>
+                                </div>
+                            </details>
+                            <details class="hs-group" name="hs">
+                                <summary>Резервная копия</summary>
+                                <div class="hs-body">
+                            <button type="button" class="home-add-btn" onclick="openBackup()">Автоматическая копия</button>
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="lifehubExportData()">Сохранить в файл</button>
+                            <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="document.getElementById('lifehubImportFile').click()">Загрузить из файла</button>
+                                </div>
+                            </details>
                         </div>
                     </div>
                 </div>
@@ -1569,6 +1612,7 @@
            <!-- ГЛАВНЫЙ ЭКРАН: СЕГОДНЯШНИЙ ДЕНЬ В КВАДРАТНОЙ РАМКЕ ПОСЕРЕДИНЕ -->
             <section id="homeView" class="module-view active">
                 <div class="gc-home-square-frame" style="max-width: 720px; min-height: 0; justify-content: flex-start; gap: 16px;">
+                    <button type="button" id="bkWarn" onclick="openBackup()" hidden></button>
                     <div id="weekReport" hidden></div>
                     <div id="litToday"><i aria-hidden="true"></i><span></span></div>
                     <!-- Молитва текущего часа: одна из семи, сменяется сама -->
@@ -1842,7 +1886,41 @@
     </section>
 
     <!-- РАЗДЕЛ: КОМУ ПОМОЧЬ -->
-    <section id="helpView" class="module-view"><div class="card" id="helpBox"></div></section>
+    <section id="helpView" class="module-view"><div class="card" id="helpBox"></div><div class="card" id="helpShare"></div></section>
+
+    <!-- РЕЗЕРВНАЯ КОПИЯ -->
+    <section id="backupView" class="module-view">
+        <div class="card">
+            <div class="orthodox-label">Автоматическая копия</div>
+            <p id="bkState" role="status"></p>
+            <div id="bkCodeBox" hidden>
+                <div class="sin-meta">Ваш код восстановления</div>
+                <div id="bkCode"></div>
+                <p class="bk-note"><b>Сохраните код не только на этом телефоне:</b> запишите на бумаге или отправьте себе. Без него копию не откроет никто, даже вы. Чужим не показывайте.</p>
+                <div class="note-acts"><button type="button" class="home-add-btn" id="bkShare">Отправить себе</button><button type="button" class="garmin-btn-today garmin-btn-ghost" id="bkHide">Я сохранил(а) код</button></div>
+            </div>
+            <div class="note-acts" id="bkOffBox"><button type="button" class="home-add-btn" id="bkOn">Включить</button></div>
+            <div class="note-acts" id="bkOnBox">
+                <button type="button" class="home-add-btn" id="bkNow">Сохранить сейчас</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="bkShow">Показать код</button>
+                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="bkStop">Выключить</button>
+            </div>
+            <p class="sin-meta">Копия шифруется на устройстве и хранится на вашем сервере. Сохраняются последние 7 дней, в которые что-то менялось.</p>
+        </div>
+        <div class="card">
+            <div class="orthodox-label">Восстановить записи</div>
+            <form class="sin-form" id="bkFind">
+                <input type="text" class="sin-input" id="bkInput" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" aria-label="Код восстановления" autocapitalize="characters" autocomplete="off" spellcheck="false">
+                <button class="garmin-btn-today">Найти копии</button>
+            </form>
+            <p id="bkFound" role="status"></p>
+            <div id="bkList"></div>
+        </div>
+        <div class="card">
+            <div class="orthodox-label">Копия в файле</div>
+            <div class="note-acts"><button type="button" class="garmin-btn-today" onclick="lifehubExportData()">Сохранить в файл</button><button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="document.getElementById('lifehubImportFile').click()">Загрузить из файла</button></div>
+        </div>
+    </section>
 
     <!-- УВЕДОМЛЕНИЯ -->
     <section id="notifyView" class="module-view">
@@ -1899,22 +1977,7 @@
     <!-- РАЗДЕЛ: КУХНЯ -->
     <section id="kitchenView" class="module-view">
         <div class="card" id="kitchenBuy"></div>
-        <div class="card" id="buyShare">
-            <div class="orthodox-label">Общий список с близкими</div>
-            <p id="shState" role="status"></p>
-            <div class="note-acts" id="shOff">
-                <button type="button" class="home-add-btn" id="shMake">Сделать список общим</button>
-                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="shPaste">У меня есть ссылка</button>
-            </div>
-            <form class="sin-form" id="shJoin" hidden>
-                <input type="text" class="sin-input" id="shLink" placeholder="Вставьте ссылку-приглашение" aria-label="Ссылка-приглашение" autocapitalize="off" autocomplete="off" spellcheck="false">
-                <button class="garmin-btn-today">Подключиться</button>
-            </form>
-            <div class="note-acts" id="shOn">
-                <button type="button" class="home-add-btn" id="shInvite">Пригласить близких</button>
-                <button type="button" class="garmin-btn-today garmin-btn-ghost" id="shLeave">Отключиться</button>
-            </div>
-        </div>
+        <div class="card" id="buyShare"></div>
         <div class="card"><div class="orthodox-label">Что можно есть</div><div id="kitchenFast"></div></div>
     </section>
 
@@ -2039,6 +2102,11 @@
 
 <!-- РАЗДЕЛ: РАСЧЁТ ВРЕМЕНИ -->
     <section id="notebookView" class="module-view">
+        <div class="ui-tabs" id="noteTabs">
+            <button type="button" class="btn" data-tab="mine">Мои заметки</button>
+            <button type="button" class="btn" data-tab="shared">Общий список</button>
+        </div>
+        <div id="noteShared"><div class="card" id="noteSharedBox"></div><div class="card" id="noteShare"></div></div>
         <div id="notebookFrame" style="max-width:720px; margin:0 auto; padding:16px 18px;">
             <h2 style="margin:0 0 10px; font-size:22px;">Блокнот</h2>
             <textarea id="noteNew" class="note-input" rows="4" placeholder="Напишите заметку..." aria-label="Новая заметка"></textarea>
@@ -2921,6 +2989,7 @@
 
         // ===== Простой список с отметками: «Кому помочь», «Прочитать», «Мои книги», «Купить» =====
         // cfg: key — где хранится, box — куда рисовать, ph/ph2 — подсказки полей, done — заголовок выполненных, empty — текст пустого списка
+        const DEVICE = (() => { try { let d = localStorage.getItem('lifehub_device'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('lifehub_device', d); } return d; } catch (e) { return ''; } })();
         function makeList(cfg) {
             const load = () => { try { const l = JSON.parse(localStorage.getItem(cfg.key) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
             const save = l => { localStorage.setItem(cfg.key, JSON.stringify(l)); render(); if (cfg.onSave) cfg.onSave(); };
@@ -2935,7 +3004,7 @@
             function row(x) {
                 const r = el('div', 'sin-row ck-row' + (x.done ? ' is-done' : '')), body = el('div', 'ck-body'), acts = el('div', 'sin-actions');
                 if (cfg.done) {
-                    const c = btn('ck', x.done ? '✓' : '', (x.done ? 'Вернуть: ' : cfg.mark + ': ') + x.t, () => patch(x.id, { done: x.done ? '' : fmtISO(new Date()) }));
+                    const c = btn('ck', x.done ? '✓' : '', (x.done ? 'Вернуть: ' : cfg.mark + ': ') + x.t, () => patch(x.id, { done: x.done ? '' : fmtISO(new Date()), b: x.done ? '' : DEVICE }));
                     c.setAttribute('aria-pressed', String(!!x.done)); r.appendChild(c);
                 }
                 body.appendChild(el('div', 'pf-name', x.t));
@@ -2969,8 +3038,8 @@
             return { load, add, render, has: t => load().some(x => x.t === t) };
         }
 
-        const helpList = makeList({ key: 'lifehub_help', box: 'helpBox', title: 'Кому хочу помочь', ph: 'Кому помочь', ph2: 'Чем помочь', mark: 'Помог(ла)', done: 'Уже помог(ла)', empty: 'Впишите, кому хотите помочь. Когда сделаете, отметьте кружком.' });
-        const buyList = makeList({ key: 'lifehub_kitchen_buy', box: 'kitchenBuy', title: 'Купить продукты', ph: 'Что купить', mark: 'Куплено', done: 'Куплено', empty: 'Список покупок пуст.', onSave: () => shareChanged() });
+        const helpList = makeList({ key: 'lifehub_help', box: 'helpBox', title: 'Кому хочу помочь', ph: 'Кому помочь', ph2: 'Чем помочь', mark: 'Помог(ла)', done: 'Уже помог(ла)', empty: 'Впишите, кому хотите помочь. Когда сделаете, отметьте кружком.', onSave: () => helpShare.changed() });
+        const buyList = makeList({ key: 'lifehub_kitchen_buy', box: 'kitchenBuy', title: 'Купить продукты', ph: 'Что купить', mark: 'Куплено', done: 'Куплено', empty: 'Список покупок пуст.', onSave: () => buyShare.changed() });
         function renderKitchen() {
             const box = document.getElementById('kitchenFast'); box.innerHTML = '';
             for (let i = 0; i < 7; i++) {
@@ -2980,7 +3049,7 @@
                 box.appendChild(r);
             }
             buyList.render();
-            shareRender(); shareSync();
+            buyShare.open();
         }
 
         // ===== Уведомления телефона =====
@@ -3109,10 +3178,156 @@
         window.addEventListener('online', ntQuiet);
         setInterval(ntQuiet, 15000);
 
-        // ===== Общий список покупок =====
+        // ===== Автоматическая резервная копия =====
+        // Из кода восстановления получаются номер копии и ключ шифра; сам код на сервер не отправляется.
+        // Ключи с приставкой lhbk_ относятся к самому устройству и в копию не входят.
+        const BK_CODE = 'lifehub_bk_code', BK_STATE = 'lhbk_state', BK_DEV = 'lhbk_dev', BK_ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+        const bkGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+        const bkStateLoad = () => { try { return JSON.parse(bkGet(BK_STATE) || '{}') || {}; } catch (e) { return {}; } };
+        const bkStateSave = o => { try { localStorage.setItem(BK_STATE, JSON.stringify(Object.assign(bkStateLoad(), o))); } catch (e) { } };
+        let bkBusy = false, bkKeys = null, bkShown = false;
+        const bkB64 = a => { let t = ''; for (let i = 0; i < a.length; i += 32768) t += String.fromCharCode.apply(null, a.subarray(i, i + 32768)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+        const bkUn64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        function openBackup() { openModule({ id: 'backup', label: 'Резервная копия', icon: '' }); window.scrollTo(0, 0); }
+        function bkDevice() { let d = bkGet(BK_DEV); if (!d) { d = bkB64(crypto.getRandomValues(new Uint8Array(9))); localStorage.setItem(BK_DEV, d); } return d; }
+        function bkName() { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'Устройство'; }
+        function bkNewCode() { // 24 знака по 5 бит
+            return Array.from(crypto.getRandomValues(new Uint8Array(24)), b => BK_ABC[b & 31]).join('').replace(/(.{4})(?!$)/g, '$1-');
+        }
+        function bkClean(t) { // прощаем строчные буквы, пробелы и русские буквы, похожие на латинские
+            const ru = { 'А': 'A', 'В': 'B', 'Е': 'E', 'К': 'K', 'М': 'M', 'Н': 'H', 'О': '0', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X', 'У': 'Y', 'O': '0', 'I': '1', 'L': '1' };
+            const c = Array.from(String(t).toUpperCase(), x => ru[x] || x).filter(x => BK_ABC.includes(x)).join('');
+            return c.length === 24 ? c : '';
+        }
+        async function bkDerive(code) {
+            const c = bkClean(code); if (!c) throw new Error('код введён не полностью');
+            if (bkKeys && bkKeys.c === c) return bkKeys;
+            const enc = t => new TextEncoder().encode(t), base = await crypto.subtle.importKey('raw', enc(c), 'HKDF', false, ['deriveBits', 'deriveKey']);
+            const par = info => ({ name: 'HKDF', hash: 'SHA-256', salt: enc('LifeHub backup'), info: enc(info) });
+            const id = bkB64(new Uint8Array(await crypto.subtle.deriveBits(par('id'), base, 128)));
+            const key = await crypto.subtle.deriveKey(par('key'), base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+            return bkKeys = { c: c, id: id, key: key };
+        }
+        async function bkCall(path, body) {
+            let r; try { r = await fetch(ntServer() + '/backup/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw new Error('нет связи'); }
+            const o = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error({ 'bad endpoint': 'на сервере старый код, его нужно обновить', 'not found': 'на сервере старый код, его нужно обновить', 'too big': 'записей слишком много для сервера, сохраните копию в файл', 'full': 'на сервере закончилось место' }[o.error] || o.error || 'сервер не отвечает');
+            return o;
+        }
+        function bkData() {
+            const d = {};
+            Object.keys(localStorage).filter(k => k.startsWith('lifehub_') && k !== BK_CODE).sort().forEach(k => { d[k] = localStorage.getItem(k); });
+            return d;
+        }
+        async function bkHash(d) { // служебные отметки, которые меняются сами, не считаем изменением
+            const t = JSON.stringify(Object.keys(d).filter(k => !/^lifehub_(share_|lit_last)/.test(k)).map(k => [k, d[k]]));
+            return bkB64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))));
+        }
+        const bkPipe = async (u8, s) => new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(s)).arrayBuffer());
+        async function bkPack(k, d) {
+            let a = new TextEncoder().encode(JSON.stringify({ app: 'LifeHub', version: 1, data: d })), zip = 0;
+            if (window.CompressionStream) { a = await bkPipe(a, new CompressionStream('gzip')); zip = 1; }
+            const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k.key, a)), out = new Uint8Array(13 + c.length);
+            out[0] = zip; out.set(iv, 1); out.set(c, 13); return bkB64(out);
+        }
+        async function bkUnpack(k, x) {
+            const a = bkUn64(x); let d = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: a.slice(1, 13) }, k.key, a.slice(13)));
+            if (a[0]) d = await bkPipe(d, new DecompressionStream('gzip'));
+            const o = JSON.parse(new TextDecoder().decode(d));
+            if (!o || o.app !== 'LifeHub' || !o.data) throw new Error('копия повреждена');
+            return o.data;
+        }
+        async function bkSave(force) {
+            const code = bkGet(BK_CODE); if (!code || !ntServer() || bkBusy) return;
+            const st = bkStateLoad(), today = fmtISO(new Date());
+            // не чаще раза в час, но первая копия нового дня — сразу
+            if (!force && st.at && Date.now() - st.at < 3600000 && fmtISO(new Date(st.at)) === today) return;
+            bkBusy = true;
+            try {
+                const d = bkData(), h = await bkHash(d);
+                if (!force && h === st.hash) { bkStateSave({ need: 0, err: '' }); return; }
+                if (!st.need) bkStateSave({ need: Date.now() });
+                const k = await bkDerive(code);
+                await bkCall('save', { id: k.id, dev: bkDevice(), day: today, name: bkName(), x: await bkPack(k, d) });
+                bkStateSave({ at: Date.now(), hash: h, need: 0, err: '' });
+            } catch (e) { bkStateSave({ err: e.message || 'ошибка' }); if (force) throw e; }
+            finally { bkBusy = false; bkPaint(); }
+        }
+        const bkWhen = t => { const d = new Date(t), n = fmtISO(d), hm = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); return (n === fmtISO(new Date()) ? 'сегодня' : n === fmtISO(addD(new Date(), -1)) ? 'вчера' : d.getDate() + ' ' + mGen[d.getMonth()]) + ' в ' + hm; };
+        function bkPaint(text) {
+            const on = !!bkGet(BK_CODE), st = bkStateLoad(), $ = id => document.getElementById(id);
+            $('bkOffBox').hidden = on; $('bkOnBox').hidden = !on; $('bkCodeBox').hidden = !on || !bkShown; $('bkCode').textContent = on ? bkGet(BK_CODE) : '';
+            const last = st.at ? 'Последняя: ' + bkWhen(st.at) + '.' : '';
+            $('bkState').textContent = text || (!on ? 'Выключена. Если телефон потеряется или очистится память браузера, записи пропадут.'
+                : st.err ? 'Не удалось сохранить: ' + st.err + '. ' + last : '✓ Включена. ' + last);
+            const late = on && st.need && Date.now() - st.need > 3 * 864e5; // молча ломаться копия не должна
+            $('bkWarn').hidden = !late; $('bkWarn').textContent = 'Резервная копия не сохраняется уже несколько дней. Проверить';
+        }
+        function renderBackup() { document.getElementById('bkFound').textContent = ''; document.getElementById('bkList').innerHTML = ''; document.getElementById('bkInput').value = bkGet(BK_CODE); bkPaint(); }
+        document.getElementById('bkOn').onclick = async () => {
+            const code = bkNewCode(), st = bkGet(BK_STATE);
+            localStorage.setItem(BK_CODE, code); localStorage.removeItem(BK_STATE); bkPaint('Сохраняю первую копию…');
+            try { await bkSave(true); bkShown = true; document.getElementById('bkInput').value = code; bkPaint(); }
+            catch (e) { localStorage.removeItem(BK_CODE); if (st) localStorage.setItem(BK_STATE, st); bkPaint('Не получилось включить: ' + e.message + '.'); }
+        };
+        document.getElementById('bkNow').onclick = async () => { bkPaint('Сохраняю…'); try { await bkSave(true); } catch (e) { } bkPaint(); };
+        document.getElementById('bkShow').onclick = () => { bkShown = !bkShown; bkPaint(); };
+        document.getElementById('bkHide').onclick = () => { bkShown = false; bkPaint(); };
+        document.getElementById('bkShare').onclick = async () => { const m = await shareText('LifeHub, код восстановления: ' + bkGet(BK_CODE)); if (m) bkPaint(m); };
+        document.getElementById('bkStop').onclick = () => {
+            if (!confirm('Выключить автоматическую копию? Уже сохранённые копии останутся на сервере, и открыть их можно будет только по коду. Код сохранён у вас отдельно?')) return;
+            localStorage.removeItem(BK_CODE); localStorage.removeItem(BK_STATE); bkShown = false; bkPaint();
+        };
+        document.getElementById('bkFind').onsubmit = async e => {
+            e.preventDefault();
+            const say = t => { document.getElementById('bkFound').textContent = t; }, box = document.getElementById('bkList'); box.innerHTML = ''; say('Ищу…');
+            try {
+                const k = await bkDerive(document.getElementById('bkInput').value), l = (await bkCall('list', { id: k.id })).copies;
+                if (!l.length) { say('По этому коду копий нет. Проверьте, что код введён верно.'); return; }
+                say('Найдено копий: ' + l.length + '. Выберите, какую вернуть.');
+                l.forEach(c => {
+                    const row = document.createElement('div'), t = document.createElement('div'), n = document.createElement('div'), m = document.createElement('div'), b = document.createElement('button');
+                    row.className = 'sin-row'; n.className = 'pf-name'; m.className = 'sin-meta'; b.type = 'button'; b.className = 'garmin-btn-today';
+                    const w = bkWhen(c.at); n.textContent = w[0].toUpperCase() + w.slice(1); m.textContent = c.name + (c.dev === bkDevice() ? ' (это устройство)' : '') + (c.day === 'before' ? ' • перед восстановлением' : '') + ' • ' + Math.max(1, Math.round(c.size * 0.75 / 1024)) + ' КБ';
+                    b.textContent = 'Вернуть'; b.onclick = () => bkRestore(k, c, say);
+                    t.append(n, m); row.append(t, b); box.appendChild(row);
+                });
+            } catch (x) { say('Не получилось: ' + x.message + '.'); }
+        };
+        async function bkRestore(k, c, say) {
+            if (bkBusy) return; bkBusy = true;
+            try {
+                say('Загружаю…');
+                const data = await bkUnpack(k, (await bkCall('get', { id: k.id, dev: c.dev, day: c.day })).x);
+                const keys = Object.keys(data).filter(x => x.startsWith('lifehub_') && typeof data[x] === 'string'); if (!keys.length) throw new Error('копия пустая');
+                if (!confirm('Вернуть записи из копии (' + bkWhen(c.at) + ')? Нынешние записи на этом устройстве будут заменены.')) { say('Отменено, ничего не изменилось.'); return; }
+                const old = bkData();
+                await bkCall('save', { id: k.id, dev: bkDevice(), day: 'before', name: bkName(), x: await bkPack(k, old) }); // чтобы можно было вернуться
+                const put = d => { Object.keys(localStorage).filter(x => x.startsWith('lifehub_') && x !== BK_CODE).forEach(x => localStorage.removeItem(x)); Object.keys(d).filter(x => x.startsWith('lifehub_') && x !== BK_CODE).forEach(x => localStorage.setItem(x, d[x])); };
+                try { put(data); localStorage.setItem(BK_CODE, k.c.replace(/(.{4})(?!$)/g, '$1-')); } catch (x) { put(old); throw new Error('на устройстве не хватило места'); }
+                localStorage.removeItem(BK_STATE);
+                alert('Записи восстановлены. Приложение перезагрузится. Автоматическая копия включена с этим же кодом.');
+                location.reload();
+            } catch (x) { say('Не получилось: ' + (x.name === 'OperationError' ? 'копия повреждена' : x.message) + '.'); }
+            finally { bkBusy = false; }
+        }
+        const bkQuiet = () => { bkSave().catch(() => { }); };
+        window.addEventListener('load', () => { bkPaint(); setTimeout(bkQuiet, 4000); });
+        document.addEventListener('visibilitychange', bkQuiet);
+        window.addEventListener('online', bkQuiet);
+        setInterval(bkQuiet, 300000);
+
+        // ===== Общие списки: покупки и «Кому помочь» =====
         // Записи шифруются здесь (AES-GCM); ключ живёт только в ссылке-приглашении и на устройствах семьи.
         // sh.items — что известно о каждой записи: u — время изменения, s — её вид, p — ещё не отправлена, d — удалена
-        const SH_KEY = 'lifehub_share_buy', SH_LIST = 'lifehub_kitchen_buy';
+        // cfg: list — сам список, key/listKey — где хранится, mod — раздел, hash — метка в ссылке, остальное — слова на экране
+        function makeShare(cfg) {
+        const SH_KEY = cfg.key, SH_LIST = cfg.listKey, root = document.getElementById(cfg.box), E = c => root.querySelector('.' + c);
+        root.classList.add('share-card');
+        root.innerHTML = '<div class="orthodox-label">Общий список с близкими</div><p class="shState" role="status"></p>' +
+            '<div class="note-acts shOff"><button type="button" class="home-add-btn shMake">Сделать список общим</button><button type="button" class="garmin-btn-today garmin-btn-ghost shPaste">У меня есть ссылка</button></div>' +
+            '<form class="sin-form shJoin" hidden><input type="text" class="sin-input shLink" placeholder="Вставьте ссылку-приглашение" aria-label="Ссылка-приглашение" autocapitalize="off" autocomplete="off" spellcheck="false"><button class="garmin-btn-today">Подключиться</button></form>' +
+            '<div class="note-acts shOn"><button type="button" class="home-add-btn shInvite">Пригласить близких</button><button type="button" class="garmin-btn-today garmin-btn-ghost shLeave">Отключиться</button></div>';
         let shBusy = false, shAgain = false, shTimer = 0, shMsg = '', shCache = null;
         const shLoad = () => { try { const v = JSON.parse(localStorage.getItem(SH_KEY) || 'null'); return v && v.list && v.key ? v : null; } catch (e) { return null; } };
         const shSave = v => { if (v) localStorage.setItem(SH_KEY, JSON.stringify(v)); else localStorage.removeItem(SH_KEY); };
@@ -3134,7 +3349,7 @@
         // Отметить, что изменилось на этом устройстве (время ставится сразу, даже без интернета)
         function shareMark(sh) {
             const now = Date.now(), seen = new Set();
-            buyList.load().forEach(x => {
+            cfg.list.load().forEach(x => {
                 const id = String(x.id), s = JSON.stringify(x), k = sh.items[id]; seen.add(id);
                 if (!k || k.s !== s || k.d) sh.items[id] = { u: Math.max(now, k ? k.u + 1 : 0), s: s, p: 1 };
             });
@@ -3168,12 +3383,14 @@
                     const cur = shLoad(); if (!cur || cur.list !== sh.list) return;
                     shareMark(cur); delete cur.fresh; cur.seq = o.seq; cur.at = Date.now();
                     out.forEach(id => { const k = cur.items[id]; if (k && k.u === sent[id]) delete k.p; });
-                    let l = buyList.load(), touched = false;
+                    let l = cfg.list.load(), touched = false;
                     got.forEach(g => {
                         const it = g[0], k = cur.items[it.id];
                         if (k && (k.u > it.u || (k.u === it.u && !k.p))) return;
                         if (it.d) { cur.items[it.id] = { u: it.u, s: '', d: 1 }; const n = l.filter(x => String(x.id) !== it.id); touched = touched || n.length !== l.length; l = n; return; }
-                        const v = g[1], x = { id: v.id, t: String(v.t || ''), n: String(v.n || ''), done: String(v.done || '') }, s = JSON.stringify(x);
+                        const v = g[1], x = { id: v.id, t: String(v.t || ''), n: String(v.n || ''), done: String(v.done || '') };
+                        if (v.b) x.b = String(v.b);
+                        const s = JSON.stringify(x);
                         if (String(x.id) !== it.id) return;
                         const at = l.findIndex(y => String(y.id) === it.id);
                         if (at < 0) { l.push(x); touched = true; } else if (JSON.stringify(l[at]) !== s) { l[at] = x; touched = true; }
@@ -3182,27 +3399,27 @@
                     Object.keys(cur.items).forEach(id => { const k = cur.items[id]; if (k.d && !k.p && Date.now() - k.u > 90 * 864e5) delete cur.items[id]; });
                     if (touched) localStorage.setItem(SH_LIST, JSON.stringify(l));
                     shSave(cur); shMsg = '';
-                    if (touched && activeModuleId === 'kitchen') buyList.render();
+                    if (touched && activeModuleId === cfg.mod) cfg.list.render();
                     if (!Object.values(cur.items).some(k => k.p)) break;
                 }
             } catch (e) { shMsg = navigator.onLine === false || e instanceof TypeError ? 'Нет связи. Изменения сохранены и отправятся позже.' : 'Не удалось обновить: ' + e.message + '.'; }
             finally { shBusy = false; shareRender(); if (shAgain) { shAgain = false; shareSync(); } }
         }
         function shareRender(text) {
-            const sh = shLoad(), $ = id => document.getElementById(id);
-            $('shOff').hidden = !!sh; $('shOn').hidden = !sh; if (sh) $('shJoin').hidden = true;
+            const sh = shLoad();
+            E('shOff').hidden = !!sh; E('shOn').hidden = !sh; if (sh) E('shJoin').hidden = true;
             const t = text || shMsg || (sh ? (sh.at ? '✓ Список общий. Обновлён в ' + new Date(sh.at).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) + '.' : 'Подключаюсь…')
-                : 'Сейчас список виден только вам. Сделайте его общим, и покупки с галочками будут видны всем, кого вы пригласите.');
-            if ($('shState').textContent !== t) $('shState').textContent = t;
+                : cfg.about);
+            if (E('shState').textContent !== t) E('shState').textContent = t;
         }
-        const shLinkText = sh => location.origin + location.pathname + '#buy=' + sh.list + '.' + sh.key;
+        const shLinkText = sh => location.origin + location.pathname + '#' + cfg.hash + '=' + sh.list + '.' + sh.key;
         const shParse = t => { const m = String(t).match(/([\w-]{22})\.([\w-]{43})(?![\w-])/); return m && { list: m[1], key: m[2] }; };
-        document.getElementById('shMake').onclick = () => {
+        E('shMake').onclick = () => {
             const rnd = n => b64(crypto.getRandomValues(new Uint8Array(n)));
             const sh = { list: rnd(16), key: rnd(32), seq: 0, fresh: 1, items: {} };
             shareMark(sh); shSave(sh); shareRender(); shareSync();
         };
-        document.getElementById('shPaste').onclick = () => { const f = document.getElementById('shJoin'); f.hidden = !f.hidden; if (!f.hidden) document.getElementById('shLink').focus(); };
+        E('shPaste').onclick = () => { const f = E('shJoin'); f.hidden = !f.hidden; if (!f.hidden) E('shLink').focus(); };
         async function shareJoin(j) {
             const now = shLoad();
             if (now && now.list === j.list) { shareSync(); return; }
@@ -3215,46 +3432,70 @@
                 if (!r.ok) throw new Error(o.error || 'сервер не отвечает');
                 const it = o.items.find(x => !x.d); if (it) { try { await shDec(j, it.id, it.x); } catch (e) { throw new Error('ссылка повреждена'); } }
             } catch (e) { shareRender('Не удалось подключиться: ' + (e instanceof TypeError ? 'нет связи' : e.message) + '.'); return; }
-            const mine = buyList.load().filter(x => !x.done);
-            const keep = mine.length && confirm('В вашем списке покупок: ' + mine.length + '. Добавить их в общий список?\n\n«Отмена» — оставить только покупки из общего списка.');
+            const mine = cfg.list.load().filter(x => !x.done);
+            const keep = mine.length && confirm('В вашем списке «' + cfg.name + '» записей: ' + mine.length + '. Добавить их в общий список?\n\n«Отмена» — оставить только записи из общего списка.');
             localStorage.setItem(SH_LIST, JSON.stringify(keep ? mine : []));
             const sh = { list: j.list, key: j.key, seq: 0, items: {} };
-            shareMark(sh); shSave(sh); shMsg = ''; buyList.render(); shareRender(); await shareSync();
+            shareMark(sh); shSave(sh); shMsg = ''; cfg.list.render(); shareRender(); await shareSync();
         }
-        document.getElementById('shJoin').onsubmit = e => {
+        E('shJoin').onsubmit = e => {
             e.preventDefault();
-            const i = document.getElementById('shLink'), j = shParse(i.value);
+            const i = E('shLink'), j = shParse(i.value);
             if (!j) { shareRender('Это не похоже на приглашение. Скопируйте ссылку целиком.'); return; }
             i.value = ''; shareJoin(j);
         };
-        document.getElementById('shInvite').onclick = async () => {
-            const m = await shareText('Общий список покупок в LifeHub. Откройте ссылку:\n' + shLinkText(shLoad()) + '\n\nНа iPhone: скопируйте её и вставьте в приложении: Кухня → «У меня есть ссылка».');
+        E('shInvite').onclick = async () => {
+            const m = await shareText('Общий список «' + cfg.name + '» в LifeHub. Откройте ссылку:\n' + shLinkText(shLoad()) + '\n\nНа iPhone: скопируйте её и вставьте в приложении: ' + cfg.path + ' → «У меня есть ссылка».');
             if (m) { shareRender(m); }
         };
-        document.getElementById('shLeave').onclick = () => {
-            if (!confirm('Отключиться от общего списка? Покупки останутся у вас, но обновляться больше не будут.')) return;
+        E('shLeave').onclick = () => {
+            if (!confirm('Отключиться от общего списка? Записи останутся у вас, но обновляться больше не будут.')) return;
             shSave(null); shMsg = ''; shareRender();
         };
         // Открыли ссылку-приглашение
         function shareFromLink() {
-            if (!/^#buy=/.test(location.hash)) return;
+            if (!location.hash.startsWith('#' + cfg.hash + '=')) return;
             const j = shParse(location.hash), raw = location.href;
             history.replaceState(null, '', location.pathname + location.search); // ключ не оставляем в адресной строке
-            openModule(hubNodes.find(n => n.id === 'kitchen'));
-            document.getElementById('buyShare').scrollIntoView({ block: 'center' });
+            if (cfg.show) cfg.show();
+            openModule(hubNodes.find(n => n.id === cfg.mod));
+            root.scrollIntoView({ block: 'center' });
             if (!j) { shareRender('Ссылка неполная. Попросите прислать её ещё раз.'); return; }
             const phone = /iPhone|iPad/.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
             if (phone) { // в Safari и в приложении на iPhone раздельная память
-                document.getElementById('shJoin').hidden = false; document.getElementById('shLink').value = raw;
-                shareRender('На iPhone скопируйте эту ссылку, откройте LifeHub со значка и вставьте её: Кухня → «У меня есть ссылка».'); return;
+                E('shJoin').hidden = false; E('shLink').value = raw;
+                shareRender('На iPhone скопируйте эту ссылку, откройте LifeHub со значка и вставьте её: ' + cfg.path + ' → «У меня есть ссылка».'); return;
             }
-            if (confirm('Подключить общий список покупок?')) shareJoin(j);
+            if (confirm('Подключить общий список «' + cfg.name + '»?')) shareJoin(j);
         }
         window.addEventListener('load', () => { shareFromLink(); shareSync(); });
         window.addEventListener('hashchange', shareFromLink);
         window.addEventListener('online', shareSync);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) shareSync(); });
-        setInterval(() => { if (!document.hidden && activeModuleId === 'kitchen') shareSync(); }, 5000);
+        setInterval(() => { if (!document.hidden && activeModuleId === cfg.mod) shareSync(); }, 5000);
+        return { changed: shareChanged, open: () => { shareRender(); shareSync(); }, load: shLoad, link: () => shLinkText(shLoad()) };
+        }
+        const noteShared = makeList({ key: 'lifehub_note_shared', box: 'noteSharedBox', title: 'Общий список', ph: 'Новая запись', ph2: 'Примечание', mark: 'Сделано', done: 'Сделано', empty: 'Записей пока нет. Впишите дела, покупки или планы для всей семьи.', onSave: () => noteShare.changed() });
+        const noteShare = makeShare({
+            list: noteShared, key: 'lifehub_share_note', listKey: 'lifehub_note_shared', box: 'noteShare', mod: 'notebook', hash: 'note', name: 'Общий список', path: 'Блокнот → Общий список',
+            about: 'Сейчас список виден только вам. Сделайте его общим и пригласите близких. Ваши личные заметки и напоминания они не увидят.', show: () => { noteTab = 'shared'; }
+        });
+        let noteTab = 'mine';
+        document.querySelectorAll('#noteTabs .btn').forEach(b => { b.onclick = () => { noteTab = b.dataset.tab; renderNoteTabs(); }; });
+        function renderNoteTabs() {
+            document.querySelectorAll('#noteTabs .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === noteTab)));
+            document.getElementById('notebookFrame').style.display = noteTab === 'mine' ? '' : 'none';
+            document.getElementById('noteShared').style.display = noteTab === 'shared' ? '' : 'none';
+            if (noteTab === 'shared') { noteShared.render(); noteShare.open(); }
+        }
+        const buyShare = makeShare({
+            list: buyList, key: 'lifehub_share_buy', listKey: 'lifehub_kitchen_buy', box: 'buyShare', mod: 'kitchen', hash: 'buy', name: 'Купить продукты', path: 'Кухня',
+            about: 'Сейчас список виден только вам. Сделайте его общим, и покупки с галочками будут видны всем, кого вы пригласите.'
+        });
+        const helpShare = makeShare({
+            list: helpList, key: 'lifehub_share_help', listKey: 'lifehub_help', box: 'helpShare', mod: 'help', hash: 'help', name: 'Кому помочь', path: 'Кому помочь',
+            about: 'Сейчас список виден только вам. Сделайте его общим, и близкие увидят, кому нужна помощь и что уже сделано.'
+        });
 
         // ===== Моя церковь =====
         const CH_KEY = 'lifehub_church';
@@ -3481,7 +3722,7 @@
             if (r.prayerCount) rows.push(['Молитвы', r.prayerCount, [count(r.prayers)]]);
             if (r.reads.length) rows.push(['Каноны, акафисты, правило', r.reads.length, [count(r.reads.reduce((o, n) => { o[n] = (o[n] || 0) + 1; return o; }, {}))]]);
             if (r.deeds.length) rows.push(['Сделанные дела', r.deeds.length, r.deeds.map(x => wFull[x[0].getDay()] + ': ' + x[1])]);
-            const inWeek = l => l.load().filter(x => x.done && x.done >= fmtISO(start) && x.done <= fmtISO(end));
+            const inWeek = l => l.load().filter(x => x.done && (!x.b || x.b === DEVICE) && x.done >= fmtISO(start) && x.done <= fmtISO(end));
             const helped = inWeek(helpList), books = inWeek(planBooks);
             if (helped.length) rows.push(['Помощь ближним', helped.length, helped.map(x => x.t + (x.n ? ' — ' + x.n : ''))]);
             if (books.length) rows.push(['Прочитанные книги', books.length, books.map(x => x.t)]);
@@ -3597,6 +3838,9 @@
             } else if (node.id === 'prayfor') {
                 document.getElementById('prayforView').classList.add('active');
                 renderPrayFor();
+            } else if (node.id === 'backup') {
+                document.getElementById('backupView').classList.add('active');
+                renderBackup();
             } else if (node.id === 'notify') {
                 document.getElementById('notifyView').classList.add('active');
                 renderNotify();
@@ -3609,6 +3853,7 @@
             } else if (node.id === 'help') {
                 document.getElementById('helpView').classList.add('active');
                 helpList.render();
+                helpShare.open();
             } else if (node.id === 'church') {
                 document.getElementById('churchView').classList.add('active');
                 renderChurch();
@@ -3617,6 +3862,7 @@
                 renderKitchen();
             } else if (node.id === 'notebook') {
                 document.getElementById('notebookView').classList.add('active');
+                renderNoteTabs();
             } else if (node.id === 'work') {
                 document.getElementById('timeView').classList.add('active');
                 if (typeof renderTimeModule === 'function') renderTimeModule();
