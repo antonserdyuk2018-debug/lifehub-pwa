@@ -1,7 +1,7 @@
 // Работа без интернета. Страница: сначала свежая из сети, без связи — сохранённая копия.
 // Данные человека здесь не хранятся: они лежат в памяти браузера (localStorage).
-const CACHE = 'lifehub-app-v3';
-const FILES = ['./', './manifest.webmanifest', './icons/favicon-32.png', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'lifehub-app-v4';
+const FILES = ['./', './manifest.webmanifest', './icons/kniga-32.png', './icons/kniga-apple-180.png', './icons/kniga-192.png', './icons/kniga-512.png'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -46,7 +46,7 @@ async function showDue() {
     for (const x of list) shown[x.id + '@' + x.t] = now;
     for (const k in shown) if (now - shown[k] > 3 * 864e5) delete shown[k];
     try { await idb('readwrite', s => s.put(shown, 'shown')); } catch (e) { }
-    const opt = { icon: './icons/icon-192.png', lang: 'ru', data: './' };
+    const opt = { icon: './icons/kniga-192.png', lang: 'ru', data: './' };
     // телефон требует показать хоть что-то на каждый сигнал
     if (!list.length) return self.registration.showNotification('Православный', { ...opt, body: 'Откройте приложение, чтобы посмотреть напоминания.', tag: 'lifehub' });
     return Promise.all(list.map(x => self.registration.showNotification(x.title, { ...opt, body: x.body, tag: x.id + '@' + x.t })));
