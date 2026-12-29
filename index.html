@@ -1498,6 +1498,13 @@
     #bkInput::placeholder { font-size: 14px; }
     #bkWarn { padding: 12px 14px; border-radius: 10px; background: #fde8e8; color: #8a1520; font-size: 16px; line-height: 1.4; text-align: left; cursor: pointer; }
     .gc-side-foot .side-auto { flex: 1 1 100%; }
+    #chDate { flex: 1 1 100%; }
+    #churchList .sin-actions { flex-wrap: nowrap; }
+    .ch-remind { margin-top: 16px; }
+    .ch-remind label { display: block; margin-bottom: 6px; font-size: 16px; font-weight: 700; }
+    .ch-remind select { width: 100%; }
+    #chLeadNote { margin: 10px 0 0; }
+    #chLeadNote .btn { display: block; margin-top: 8px; }
 </style>
 </head>
 
@@ -1965,12 +1972,18 @@
             <div class="orthodox-label">Расписание служб</div>
             <div id="churchNext"></div>
             <form class="sin-form" id="churchAdd">
-                <select class="sin-select" id="chDow" aria-label="День недели"><option value="0">Воскресенье</option><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option></select>
+                <select class="sin-select" id="chDow" aria-label="Когда"><option value="0">Воскресенье</option><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option><option value="date">Праздник или другая дата</option></select>
+                <input type="date" class="sin-input" id="chDate" aria-label="Дата службы" hidden>
                 <input type="time" class="sin-input" id="chTime" value="08:00" required aria-label="Время службы">
                 <input type="text" class="sin-input" id="chName" placeholder="Служба, например: Литургия" aria-label="Служба">
                 <button class="garmin-btn-today">+ Добавить</button>
             </form>
             <div id="churchList"></div>
+            <div class="ch-remind">
+                <label for="chLead">Напоминать о службах</label>
+                <select class="sin-select" id="chLead"><option value="">Не напоминать</option><option value="30">За 30 минут</option><option value="60">За 1 час</option><option value="120">За 2 часа</option><option value="eve">Накануне в 20:00</option></select>
+                <p class="sin-meta" id="chLeadNote"></p>
+            </div>
         </div>
     </section>
 
@@ -3088,6 +3101,7 @@
                 const a = n.startDate.split('-').map(Number), q = n.remind.time.split(':').map(Number), t = new Date(a[0], a[1] - 1, a[2], q[0], q[1]).getTime() - (Number(n.remind.lead) || 0) * 60000;
                 if (t > now) out.push({ id: 'n' + n.id, t: t, title: String(n.text).replace(/^\d{1,2}:\d{2}\s*•\s*/, ''), body: 'Напоминание на ' + n.remind.time });
             });
+            churchEvents().forEach(x => out.push(x));
             return out.sort((a, b) => a.t - b.t).slice(0, 500);
         }
         // Отправить серверу новые времена, если что-то изменилось
@@ -3503,9 +3517,31 @@
             let c = null; try { c = JSON.parse(localStorage.getItem(CH_KEY) || 'null'); } catch (e) { }
             c = c && typeof c === 'object' ? c : {};
             if (!Array.isArray(c.services)) c.services = [];
+            if (c.lead === undefined) c.lead = 60;
             return c;
         }
-        function churchSave(c) { localStorage.setItem(CH_KEY, JSON.stringify(c)); }
+        function churchSave(c) { localStorage.setItem(CH_KEY, JSON.stringify(c)); try { render(); renderDetails(); } catch (e) { } }
+        // Службы на день: x.date — праздничная или разовая, иначе каждую неделю в день x.dow
+        function churchOn(d, c) {
+            const ds = fmtISO(d);
+            return (c || churchLoad()).services.filter(x => x.date ? x.date === ds : x.dow === d.getDay()).sort((a, b) => a.time.localeCompare(b.time));
+        }
+        function churchNotes(d) { // записи для календаря
+            return churchOn(d).map(x => ({ id: 'ch_' + x.id, text: '⏰ ' + x.time + ' • ⛪ ' + String(x.name).replace(/[<>&]/g, ''), repeat: x.date ? 'once' : 'weekly', doneDates: [], isTimeSlot: true, isSoul: true, church: true, dotColor: '#af52de' }));
+        }
+        const churchHasSunday = () => { try { return churchLoad().services.some(x => !x.date && x.dow === 0); } catch (e) { return false; } };
+        function churchEvents() { // напоминания на 60 дней
+            const c = churchLoad(), out = [], now = Date.now(); if (!c.lead) return out;
+            for (let i = 0; i <= 61; i++) {
+                const d = addD(strip(new Date()), i);
+                churchOn(d, c).forEach(x => {
+                    if (x.mute) return;
+                    const q = x.time.split(':').map(Number), at = c.lead === 'eve' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 20, 0).getTime() : new Date(d.getFullYear(), d.getMonth(), d.getDate(), q[0], q[1]).getTime() - Number(c.lead) * 60000;
+                    if (at > now) out.push({ id: 'c' + x.id, t: at, title: x.name, body: (x.time < '05:00' ? 'В ночь на ' + d.getDate() + ' ' + mGen[d.getMonth()] + ', в ' : c.lead === 'eve' ? 'Завтра в ' : 'Сегодня в ') + x.time + (c.name ? '. ' + c.name : '') });
+                });
+            }
+            return out;
+        }
         function churchEdit(on) {
             const c = churchLoad(), form = document.getElementById('churchForm');
             form.hidden = !on; document.getElementById('churchCard').hidden = on;
@@ -3520,10 +3556,20 @@
         };
         document.getElementById('churchAdd').onsubmit = e => {
             e.preventDefault();
-            const t = document.getElementById('chTime').value, n = document.getElementById('chName'); if (!t) return;
-            const c = churchLoad();
-            c.services.push({ id: Date.now(), dow: Number(document.getElementById('chDow').value), time: t, name: n.value.trim() || 'Богослужение' });
+            const t = document.getElementById('chTime').value, n = document.getElementById('chName'), w = document.getElementById('chDow').value, dt = document.getElementById('chDate').value;
+            if (!t || (w === 'date' && !dt)) return;
+            const c = churchLoad(), x = { id: Date.now(), time: t, name: n.value.trim() || 'Богослужение' };
+            if (w === 'date') x.date = dt; else x.dow = Number(w);
+            c.services.push(x);
             churchSave(c); n.value = ''; renderChurch();
+        };
+        document.getElementById('chDow').onchange = function () {
+            const i = document.getElementById('chDate'), on = this.value === 'date';
+            i.hidden = !on; i.required = on;
+            if (on && !i.value) { const h = findNearestHolidayISO(); if (h) i.value = h.iso; } // сразу ближайший великий праздник
+        };
+        document.getElementById('chLead').onchange = function () {
+            const c = churchLoad(); c.lead = this.value === 'eve' ? 'eve' : this.value ? Number(this.value) : ''; churchSave(c); renderChurch();
         };
         function renderChurch() {
             const c = churchLoad(), card = document.getElementById('churchCard');
@@ -3547,22 +3593,35 @@
 
             const list = document.getElementById('churchList'), next = document.getElementById('churchNext'), now = new Date();
             list.innerHTML = ''; next.innerHTML = '';
-            const S = c.services.slice().sort((a, b) => (a.dow + 6) % 7 - (b.dow + 6) % 7 || a.time.localeCompare(b.time));
-            if (!S.length) { list.appendChild(el('p', 'ck-empty', 'Впишите службы, которые бывают каждую неделю.')); return; }
-            const when = S.map(x => { // ближайшее время каждой службы
-                const q = x.time.split(':'), d = addD(strip(now), (x.dow - now.getDay() + 7) % 7); d.setHours(Number(q[0]), Number(q[1]));
-                if (d <= now) d.setDate(d.getDate() + 7);
-                return [d, x];
-            }).sort((a, b) => a[0] - b[0])[0];
-            const days = Math.round((strip(when[0]) - strip(now)) / 86400000);
-            const day = days === 0 ? 'сегодня' : days === 1 ? 'завтра' : wFull[when[0].getDay()].toLowerCase() + ', ' + when[0].getDate() + ' ' + mGen[when[0].getMonth()];
-            next.append(el('div', 'kf-row kf-today', 'Ближайшая служба: ' + when[1].name + ' — ' + day + ' в ' + when[1].time));
+            document.getElementById('chLead').value = String(c.lead);
+            const push = c.lead && !ntSub, note = document.getElementById('chLeadNote'); note.innerHTML = '';
+            if (push) { const g = el('button', 'btn', 'Включить уведомления'); g.type = 'button'; g.onclick = openNotify; note.append('На этом устройстве уведомления выключены, напоминания не придут. ', g); }
+            else note.textContent = 'Службы видны и в календаре.';
+            const today = fmtISO(now), S = c.services.filter(x => !x.date || x.date >= today)
+                .sort((a, b) => (a.date ? 0 : 1) - (b.date ? 0 : 1) || (a.date || '').localeCompare(b.date || '') || (a.dow + 6) % 7 - (b.dow + 6) % 7 || a.time.localeCompare(b.time));
+            if (!S.length) { list.appendChild(el('p', 'ck-empty', 'Впишите еженедельные службы, а для праздников выберите «Праздник или другая дата».')); return; }
+            let near = null;
+            for (let i = 0; i <= 400 && !near; i++) {
+                const d = addD(strip(now), i);
+                churchOn(d, c).some(x => { const q = x.time.split(':'), at = new Date(d); at.setHours(Number(q[0]), Number(q[1])); if (at > now) near = [d, x, i]; return !!near; });
+            }
+            if (near) {
+                const d = near[0], day = near[2] === 0 ? 'сегодня' : near[2] === 1 ? 'завтра' : wFull[d.getDay()].toLowerCase() + ', ' + d.getDate() + ' ' + mGen[d.getMonth()];
+                next.append(el('div', 'kf-row kf-today', 'Ближайшая служба: ' + near[1].name + ' — ' + day + ' в ' + near[1].time));
+            }
             S.forEach(x => {
-                const r = el('div', 'sin-row'), t = el('div', ''), b = el('button', 'btn', '✕');
-                t.append(el('div', 'pf-name', wFull[x.dow] + ', ' + x.time), el('div', 'sin-meta', x.name));
-                b.type = 'button'; b.setAttribute('aria-label', 'Удалить: ' + x.name + ', ' + wFull[x.dow] + ' ' + x.time);
-                b.onclick = () => { if (!confirm('Удалить службу «' + x.name + '»?')) return; const k = churchLoad(); k.services = k.services.filter(y => y.id !== x.id); churchSave(k); renderChurch(); };
-                r.append(t, b); list.appendChild(r);
+                const r = el('div', 'sin-row'), t = el('div', ''), acts = el('div', 'sin-actions'), b = el('button', 'btn', '✕'), a = x.date && x.date.split('-').map(Number);
+                const title = (a ? a[2] + ' ' + mGen[a[1] - 1] + ', ' + wFull[new Date(a[0], a[1] - 1, a[2]).getDay()].toLowerCase() : wFull[x.dow]) + ', ' + x.time;
+                t.append(el('div', 'pf-name', title), el('div', 'sin-meta', x.name + (c.lead && x.mute ? ' • без напоминания' : '')));
+                const upd = f => { const k = churchLoad(); f(k); churchSave(k); renderChurch(); };
+                if (c.lead) {
+                    const m = el('button', 'btn', x.mute ? '🔕' : '🔔'); m.type = 'button';
+                    m.setAttribute('aria-label', 'Напоминать: ' + title); m.setAttribute('aria-pressed', String(!x.mute));
+                    m.onclick = () => upd(k => { k.services.forEach(y => { if (y.id === x.id) y.mute = !x.mute; }); }); acts.append(m);
+                }
+                b.type = 'button'; b.setAttribute('aria-label', 'Удалить: ' + x.name + ', ' + title);
+                b.onclick = () => { if (confirm('Удалить службу «' + x.name + '»?')) upd(k => { k.services = k.services.filter(y => y.id !== x.id); }); };
+                acts.append(b); r.append(t, acts); list.appendChild(r);
             });
         }
 
@@ -4269,7 +4328,8 @@
             } else {
                 let endMins = 12 * 60;
                 try {
-                    const svc = timeLogs.find(isSundayServiceLog);
+                    const own = churchLoad().services.filter(x => !x.date && x.dow === 0 && x.time < '13:00').map(x => x.time).sort().pop();
+                    const svc = own ? { to: String(Number(own.slice(0, 2)) + 2).padStart(2, '0') + own.slice(2) } : timeLogs.find(isSundayServiceLog);
                     if (svc && /^\d{1,2}:\d{2}$/.test(svc.to || '')) { const p = svc.to.split(':'); endMins = Number(p[0]) * 60 + Number(p[1]); }
                 } catch (e) { }
                 if (now.getHours() * 60 + now.getMinutes() > endMins) d.setDate(d.getDate() + 7);
@@ -4319,7 +4379,9 @@
                 return false;
             });
 
+            const ownSunday = churchHasSunday();
             const timeNotes = (typeof timeLogs !== 'undefined' ? timeLogs : []).filter(t => {
+                if (t.id === 1001 && ownSunday) return false; // есть настоящее расписание храма: готовая запись не нужна
                 if (t.startDate && ds < t.startDate) return false;
                 if (t.repeat === 'once') return t.startDate === ds;
                 if (t.repeat === 'daily') return true;
@@ -4340,10 +4402,15 @@
                 };
             });
 
+            let church = []; try { church = churchNotes(date); } catch (e) { }
+            timeNotes.push(...church);
+
             // Выбранные грехи отмечаются значком на ближайшей воскресной службе
             const confSins = getSinsForConfession();
             if (confSins.length && ds === getConfessionSundayISO()) {
                 let marked = false;
+                const am = church.filter(x => eventTime(x) < 13 * 60), svc = am.find(x => /литург/i.test(x.text)) || am[0];
+                if (svc) { svc.text += ' ⚖️ Исповедь: ' + confSins.length; svc.confessionSins = confSins; marked = true; }
                 (typeof timeLogs !== 'undefined' ? timeLogs : []).forEach((t, i) => {
                     if (!marked && isConfessionServiceLog(t, ds)) {
                         const tn = timeNotes.find(x => x.id === 'tm_' + t.id);
