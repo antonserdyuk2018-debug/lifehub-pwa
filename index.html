@@ -1084,22 +1084,38 @@
     #asToggle i { display: grid; place-items: center; width: 48px; height: 34px; border-radius: 17px; background: var(--blue); color: #ffffff; }
     #asToggle i svg { width: 22px; height: 22px; stroke-width: 2.6; } #asToggle i.as-play svg { fill: currentColor; stroke-width: 1.5; }
     #asBar button:disabled, #homeSettingsMenu .fs-row button:disabled { opacity: 0.4; cursor: default; }
-    @media (max-width: 768px) { #asBar { left: 0; bottom: 0; transform: none; width: 100%; max-width: none; padding: 6px 4px calc(5px + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 0; box-shadow: none; } }
+    :root { --dock-b: 16px; --dock-top: 84px; }
+    @media (max-width: 768px) {
+        :root { --dock-b: max(14px, calc(env(safe-area-inset-bottom, 0px) - 8px)); --dock-top: calc(var(--dock-b) + 96px); --tile: 62px; }
+        body.as-read { --tile: min(48px, calc((100vw - 62px) / 6)); --dock-top: calc(var(--dock-b) + 76px); }
+        #asBar { left: 12px; right: 12px; bottom: var(--dock-b); transform: none; width: auto; max-width: 460px; margin: 0 auto; padding: 12px 8px; align-items: center; justify-content: space-evenly; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 34px; background: rgba(226, 226, 234, 0.55); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
+        body.as-read #asBar { padding: 9px 6px; border-radius: 26px; }
+        body[data-page] #asBar button { position: relative; flex: none; width: var(--tile); height: var(--tile); min-width: 0; min-height: 0; padding: 0; justify-content: center; border-radius: calc(var(--tile) * 0.235); background: linear-gradient(#a3a7b0, #666b75); color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.12s ease, filter 0.12s ease; }
+        body[data-page] #asBar button:active { transform: scale(0.92); filter: brightness(0.85); }
+        #asBar button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        #asBar svg { width: calc(var(--tile) * 0.58); height: calc(var(--tile) * 0.58); }
+        body[data-page] #asBar #asMenu { background: linear-gradient(#8f7df6, #6549dc); }
+        body[data-page] #asBar #asHome { background: linear-gradient(#45bd55, #16832f); }
+        body[data-page] #asBar :is(#asVoice, #asBarSlower, #asBarFaster) { background: linear-gradient(#ffffff, #ececf1); color: #33363d; }
+        body[data-page] #asBar #asVoice { color: #d70015; }
+        body[data-page].vc-on #asBar #asVoice { background: linear-gradient(#ff5a50, #d70015); color: #ffffff; }
+        body[data-page] #asBar #asToggle { background: var(--blue); color: #ffffff; }
+        #asBar #asToggle i { width: auto; height: auto; background: none; } #asBar #asToggle i svg { width: calc(var(--tile) * 0.56); height: calc(var(--tile) * 0.56); }
+        body.night[data-page] #asBar :is(#asMenu, #asHome, #asSet) { color: #ffffff; }
+        body.night[data-page] #asBar { background: rgba(70, 74, 86, 0.5); border-color: rgba(255, 255, 255, 0.16); }
+    }
+    @media (max-width: 768px) and (display-mode: standalone) { :root { --dock-b: max(20px, calc(env(safe-area-inset-bottom, 0px) - 8px)); } }
     #asSpeed { font-size: var(--f16, 16px); }
-    body.as-on .gc-content { padding-bottom: 110px; }
-    body.as-on #bmHint { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    body.as-on .gc-content { padding-bottom: calc(var(--dock-top) + 24px); }
+    body.as-on #bmHint { bottom: var(--dock-top); }
     body .gc-topbar { transition: transform 0.22s ease, visibility 0.22s; }
     body.hd-off .gc-topbar { transform: translateY(-105%); visibility: hidden; }
     @media (min-width: 769px) { body.as-on #toTop, #asBar .as-m { display: none; } }
     @media (max-width: 768px) {
         #asBar .as-d, body:not(.as-read) #asBar .as-r, body.as-read #asHome, body.kb #asBar { display: none; }
-        #asBar button { font-size: 11.5px; }
-        body.as-on #toTop { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+        body.as-on #toTop { bottom: calc(var(--dock-top) + 4px); }
         body[data-page] .gc-topbar :is(.gc-menu-btn, #homeSettingsBtn, button[onclick="openHomeCalendar()"]) { display: none; }
-        body #homeSettingsMenu { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); width: auto; max-height: calc(100vh - 130px); max-height: calc(100dvh - 130px); }
-        body[data-page="home"] #asHome { color: var(--blue-ink); font-weight: 700; }
-        body.night[data-page="home"] #asBar #asHome { color: #ffffff; }
-        @media (max-width: 350px) { #asBar button { font-size: 10px; } }
+        body #homeSettingsMenu { position: fixed; left: 12px; right: 12px; top: auto; bottom: var(--dock-top); width: auto; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); }
         body #gcPageTitle { max-width: 88vw; }
     }
     .fam-f > [hidden], .fam-f[hidden] { display: none !important; }
@@ -1677,7 +1693,7 @@
     #tmBar, #tmToast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 700; width: min(380px, calc(100vw - 24px)); padding: 10px 12px; border-radius: 12px; background: #1a1a1a; color: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); -webkit-user-select: none; user-select: none; }
     #tmBar[hidden], #tmToast[hidden], #tmSheet[hidden], #famSheet[hidden], .tm-hint[hidden], #marksView [hidden] { display: none !important; }
     #tmToast { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: var(--f16, 16px); z-index: 710; }
-    body.as-on :is(#tmBar, #tmToast) { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    body.as-on :is(#tmBar, #tmToast) { bottom: var(--dock-top); }
     .tm-colors { display: flex; justify-content: space-around; gap: 8px; }
     .tm-colors button { width: 52px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 10px; cursor: pointer; color: #1a1a1a; font-size: 20px; font-weight: 700; }
     .tm-colors button[aria-pressed="true"] { border-color: #1a1a1a; }
@@ -1722,7 +1738,7 @@
     body.night[data-page] .fam-f select { background-color: #15171b; color: #e6e2d8; border-color: #4a4f58 !important; }
     body.night[data-page] .dish-how summary { color: #ffffff; }
     /* Управление голосом */
-    #vcBox { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 720; width: min(420px, calc(100vw - 24px)); padding: 12px; border-radius: 14px; background: #1a1a1a; color: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
+    #vcBox { position: fixed; left: 50%; bottom: var(--dock-top); transform: translateX(-50%); z-index: 720; width: min(420px, calc(100vw - 24px)); padding: 12px; border-radius: 14px; background: #1a1a1a; color: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
     #vcBox[hidden], #vcBox [hidden], #vcHelp[hidden] { display: none !important; }
     #vcBox.typed { top: calc(12px + env(safe-area-inset-top, 0px)); bottom: auto; }
     .vc-top { display: flex; align-items: center; gap: 10px; }
@@ -1739,7 +1755,6 @@
     #vcHelp p { margin: 0 0 4px; }
     body.as-run #vcHelpBtn { display: none; }
     #vcForm { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-    body.vc-on #asBar #asVoice { color: #d70015; } body.night[data-page].vc-on #asBar #asVoice { color: #ff6961; }
     .vc-list { margin: 0 0 12px; font-size: var(--f16, 16px); line-height: 1.45; } .vc-list dt { margin-top: 10px; font-weight: 700; } .vc-list dd { margin: 0; }
     body.night[data-page] #vcBox { background: #33373e; } body.night[data-page] .vc-acts button { background: #4a4f58; }
     /* Крупный текст на телефоне: растут только буквы, отступы прежние. Размеры меняются здесь. */
@@ -3394,7 +3409,7 @@
                 $('asSlower').disabled = $('asBarSlower').disabled = speed <= 1;
                 $('asFaster').disabled = $('asBarFaster').disabled = speed >= PX.length;
             }
-            function changeSpeed(d) { setSpeed(speed + d); clearTimeout(sayT); $('asToggle').lastChild.textContent = 'Скорость ' + speed; sayT = setTimeout(label, 1600); try { localStorage.setItem(KEY, String(speed)); } catch (e) { } }
+            function changeSpeed(d) { setSpeed(speed + d); clearTimeout(sayT); $('asToggle').lastChild.textContent = 'Скорость ' + speed; sayT = setTimeout(label, 1600); if (window.matchMedia('(max-width: 768px)').matches) tmToast('Скорость ' + speed + ' из ' + PX.length); try { localStorage.setItem(KEY, String(speed)); } catch (e) { } }
             $('asSlower').onclick = $('asBarSlower').onclick = () => changeSpeed(-1);
             $('asFaster').onclick = $('asBarFaster').onclick = () => changeSpeed(1);
             setSpeed(speed);
@@ -8465,6 +8480,56 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             let rec = null, hideT = 0, dogT = 0, typeT = 0, misses = 0, undo = null, typed = false, busy = null; const log = []; // log — что телефон услышал, для разбора неполадок
             const note = x => { log.push(new Date().toTimeString().slice(0, 8) + ' ' + x); if (log.length > 12) log.shift(); };
             const KEY = 'lhvc_ok'; // только для этого телефона
+            // Айфон: встроенное распознавание после первого раза глохнет (ошибка iOS), поэтому голос записываем сами, а в слова его превращает наш сервер
+            const SRV = 'lhvc_srv'; let cap = null, old = false; // old — сервер без распознавания
+            const own = () => { try { return (ios || !SR) && !!PUSH_SERVER && localStorage.getItem(SRV) === '1'; } catch (e) { return false; } };
+            const ask = async () => { if (!(ios || !SR) || !PUSH_SERVER) return; try { const r = await (await fetch(PUSH_SERVER + '/')).json(); old = !r.voice; localStorage.setItem(SRV, r.voice ? '1' : '0'); } catch (e) { } };
+            ask();
+            function release() { if (!cap) return; const c = cap; cap = null; try { c.node.onaudioprocess = null; c.node.disconnect(); c.src.disconnect(); } catch (e) { } c.stream.getTracks().forEach(t => t.stop()); try { c.ctx.close(); } catch (e) { } }
+            function wav(list, rate) { // звук → WAV 16 кГц, моно
+                const n = list.reduce((a, x) => a + x.length, 0), all = new Float32Array(n); let o = 0; list.forEach(x => { all.set(x, o); o += x.length; });
+                const k = rate / 16000, m = Math.floor(n / k), v = new DataView(new ArrayBuffer(44 + m * 2)), str = (at, t) => [...t].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)));
+                str(0, 'RIFF'); v.setUint32(4, 36 + m * 2, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, m * 2, true);
+                for (let i = 0; i < m; i++) { const a = Math.floor(i * k), b = Math.max(a + 1, Math.min(n, Math.floor((i + 1) * k))); let t = 0; for (let j = a; j < b; j++) t += all[j]; v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, t / (b - a))) * 32767, true); }
+                return v.buffer;
+            }
+            async function record(more) { // слушаем до паузы в речи и отправляем одну фразу
+                off(); const r = rec = { auto: !!more, own: true, abort() { }, stop() { } }; let frames = 0;
+                if (!more) state('Включаю микрофон…', true);
+                try {
+                    if (!cap) {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+                        if (rec !== r) { stream.getTracks().forEach(t => t.stop()); return; }
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain();
+                        mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination); cap = { stream: stream, ctx: ctx, src: src, node: node };
+                    }
+                    if (cap.ctx.state !== 'running') await cap.ctx.resume();
+                } catch (e) { if (rec !== r) return; note('ошибка ' + (e && e.name)); typeMode(e && e.name === 'NotAllowedError' ? 'Нет доступа к микрофону. Разрешите его и попробуйте снова.' : 'Микрофон не включился.'); return; }
+                if (rec !== r || !cap) return;
+                const rate = cap.ctx.sampleRate, sec = 4096 / rate; let buf = [], noise = 0.01, loud = 0, quiet = 0, time = 0, peak = 0;
+                state('Слушаю…', true); clearTimeout(hideT);
+                dogT = setTimeout(() => { if (rec === r && !frames) { release(); typeMode('Микрофон не отвечает.'); } }, 4000);
+                cap.node.onaudioprocess = e => {
+                    if (rec !== r) { if (cap) cap.node.onaudioprocess = null; return; }
+                    frames++; time += sec; const x = new Float32Array(e.inputBuffer.getChannelData(0)); let p = 0; for (let i = 0; i < x.length; i++) p += x[i] * x[i]; const v = Math.sqrt(p / x.length);
+                    peak = Math.max(peak, v); const talk = v > Math.max(0.008, noise * 2.5); if (!talk) noise = noise * 0.9 + v * 0.1;
+                    buf.push(x); if (talk) { loud += sec; quiet = 0; } else { quiet += sec; if (loud < 0.15) { if (quiet > 0.5) loud = 0; while (buf.length * sec > 0.6) buf.shift(); } }
+                    if (loud >= 0.15 && (quiet > 0.9 || buf.length * sec > 11)) { cap.node.onaudioprocess = null; send(r, wav(buf, rate), more); }
+                    else if (loud < 0.15 && time > (more ? 6 : 8)) { note('тишина, громкость ' + peak.toFixed(3)); off(); release(); if (more) later(1500); else { state('Ничего не услышал. Нажмите «Голос» и скажите ещё раз.'); later(5000); } }
+                };
+            }
+            async function send(r, body, more) {
+                state('Распознаю…'); let text = '', err = '';
+                const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
+                try {
+                    const q = await fetch(PUSH_SERVER + '/voice', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: body, signal: stop.signal }), j = await q.json();
+                    if (q.ok) text = (j.text || '').trim(); else { err = j.error || String(q.status); if (q.status === 501 || q.status === 400 && err === 'bad endpoint') localStorage.setItem(SRV, '0'); }
+                } catch (e) { err = 'network'; }
+                clearTimeout(t); if (rec !== r) return; note('сервер: ' + (err || text || 'пусто'));
+                if (err) { off(); release(); if (err === 'network') { state('Нет связи с сервером. Проверьте интернет.'); later(6000); } else typeMode(err === 'limit' ? 'На сегодня распознавание на сервере закончилось.' : 'Сервер не распознал запись.'); return; }
+                if (!text) { off(); if (!more) { state('Не расслышал. Повторите, пожалуйста.'); setTimeout(() => { if (!rec && !box.hidden) listen(true); }, 900); } else { release(); later(1500); } return; }
+                heard([text]);
+            }
             function state(text, on) { box.hidden = false; box.classList.toggle('on', !!on); document.body.classList.toggle('vc-on', !!on); $('vcText').textContent = text; }
             function later(ms) { clearTimeout(hideT); hideT = setTimeout(close, ms); }
             // Ошибка iOS (WebKit 321436): после первой записи микрофон «глохнет» до перезапуска приложения, особенно если запись оборвать.
@@ -8476,7 +8541,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 clearTimeout(dogT); clearTimeout(sayT);
                 if (rec) {
                     const r = rec, free = () => { if (busy === r) busy = null; }; rec = null; r.onresult = r.onerror = r.onstart = r.onspeechstart = null; r.onend = free;
-                    if (ios && !now) setTimeout(() => { if (busy === r) { try { r.stop(); } catch (e) { } setTimeout(free, 1500); } }, 7000);
+                    if (ios && !now && !r.own) setTimeout(() => { if (busy === r) { try { r.stop(); } catch (e) { } setTimeout(free, 1500); } }, 7000);
                     else { setTimeout(free, 1500); try { r.abort(); } catch (e) { } }
                 }
                 box.classList.remove('on'); document.body.classList.remove('vc-on');
@@ -8492,8 +8557,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (more) { later(2500); return; }
                 state('Ничего не услышал. Нажмите «Голос» и скажите ещё раз.'); later(5000);
             }
-            function close(now) { off(now === true); try { if (ios && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } clearTimeout(hideT); clearTimeout(typeT); box.hidden = true; typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); if (document.activeElement === $('vcInput')) $('vcInput').blur(); }
-            function typeMode(why) { off(); clearTimeout(hideT); typed = true; box.classList.add('typed'); $('vcForm').hidden = false; state(why + ' Нажмите на поле, потом на микрофон клавиатуры и продиктуйте команду.'); $('vcInput').value = ''; $('vcInput').focus(); }
+            function close(now) { off(now === true); release(); try { if (ios && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } clearTimeout(hideT); clearTimeout(typeT); box.hidden = true; typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); if (document.activeElement === $('vcInput')) $('vcInput').blur(); }
+            function typeMode(why) { off(); release(); clearTimeout(hideT); typed = true; box.classList.add('typed'); $('vcForm').hidden = false; state(why + ' Нажмите на поле, потом на микрофон клавиатуры и продиктуйте команду.'); $('vcInput').value = ''; $('vcInput').focus(); }
             async function run(cmd) {
                 undo = null; $('vcUndo').hidden = true; let r = '';
                 try { r = await cmd.go(); } catch (e) { r = 'Не получилось выполнить команду.'; }
@@ -8503,8 +8568,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             }
             async function heard(list) {
                 off(); note('→ ' + list.join(' | ')); let cmd = null; for (const s of list) { cmd = parse(s); if (cmd) break; }
-                if (cmd) { misses = 0; await run(cmd); if (!cmd.stop && !undo && !box.hidden && !(ios && (running() || cmd.read))) { const said = $('vcText').textContent.slice(0, 90); setTimeout(() => { if (!rec && !box.hidden && !document.hidden) listen(true, false, said + '. Слушаю вас.'); }, 900); } return; }
-                misses++; state('Не понял: «' + list[0] + '»'); if (misses < 2) setTimeout(() => { if (!rec && !box.hidden) listen(true, false, 'Не понял. Повторите, пожалуйста.'); }, 1400); else later(6000);
+                if (cmd) { misses = 0; await run(cmd); if (cap && (cmd.stop || undo || box.hidden)) release(); if (!cmd.stop && !undo && !box.hidden && !(ios && !own() && (running() || cmd.read))) { const said = $('vcText').textContent.slice(0, 90); setTimeout(() => { if (!rec && !box.hidden && !document.hidden) listen(true, false, said + '. Слушаю вас.'); }, 900); } return; }
+                misses++; state('Не понял: «' + list[0] + '»'); if (misses < 2) setTimeout(() => { if (!rec && !box.hidden) listen(true, false, 'Не понял. Повторите, пожалуйста.'); }, 1400); else { release(); later(6000); }
             }
             // Телефон отдаёт фразу по частям, и Chrome на Android ошибочно помечает куски как законченные.
             // Поэтому собираем всё сказанное и ждём тишины, а не первого «готово».
@@ -8517,6 +8582,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (busy && !rec) { state(more ? $('vcText').textContent : 'Секунду, микрофон освобождается…'); clearTimeout(hideT); setTimeout(() => { if (!rec && !box.hidden) listen(more, again, phrase); }, 150); return; } // прежнее прослушивание ещё закрывается
                 if (document.documentElement.classList.contains('locked')) return;
                 clearTimeout(hideT); if (!more) { misses = 0; undo = null; $('vcUndo').hidden = true; }
+                if (own() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) { record(more); return; }
                 if (!SR) { typeMode('Этот браузер сам речь не распознаёт.'); return; }
                 off(); const r = rec = busy = new SR(); let last = '', alts = [], alive = false, settle = 0; r.auto = !!more; r.lang = 'ru-RU'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
                 const live = () => { alive = true; clearTimeout(dogT); };
@@ -8545,15 +8611,15 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             }
             function help(first) {
                 const G = [['Открыть', '«Открой календарь», «Кухня», «Домой», «Назад»'], ['Молитвы', '«Вечерние молитвы», «Девятый час», «Покаянный канон», «Акафист Николаю»'], ['Библия', '«Псалом 50», «Матфея глава 5», «Следующая глава»'], ['Чтение', '«Читай утренние молитвы», «Пауза», «Быстрее», «Медленнее», «Наверх», «Отметь прочитанным»'], ['Записать', '«Купить хлеб и молоко», «Запиши…», «Напомни завтра в 10 позвонить маме»'], ['Вид', '«Шрифт крупнее», «Ночной режим»'], ['Спросить', '«Какой сегодня праздник?», «Что приготовить?»']];
-                const tip = ios ? '<p class="sin-meta">Айфон будет говорить вслух «Слушаю вас»: без этого его микрофон перестаёт слышать. Говорите сразу после этих слов.</p>' : '';
-                sheet.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="vcH"><h3 id="vcH">Управление голосом</h3><p class="sin-meta">Речь распознаёт служба телефона, Google или Apple: звук уходит к ним, нужен интернет. Поэтому личное, например грехи, лучше вписывать руками.</p>' + tip + '<dl class="vc-list">' + G.map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl><details class="vc-log"><summary>Не понимает команды?</summary><p class="sin-meta">Здесь видно, что услышал телефон. Скажите команду, откройте это окно снова и пришлите снимок.</p><pre></pre></details><div class="note-acts vc-go"><button type="button" class="home-add-btn">' + (first ? 'Понятно, слушать' : 'Сказать команду') + '</button><button type="button" class="btn">Закрыть</button></div></div>';
+                const mine = own(), tip = ios && !mine ? '<p class="sin-meta"><b>Чтобы на айфоне команды работали каждый раз, обновите сервер</b> ' + (old ? '(сейчас на нём старая версия).' : '.') + ' Пока этого нет, микрофон слышит один раз после запуска.</p>' : '';
+                sheet.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="vcH"><h3 id="vcH">Управление голосом</h3><p class="sin-meta">' + (mine ? 'Речь распознаёт ваш сервер Cloudflare: запись команды уходит туда и не сохраняется, нужен интернет. Личное, например грехи, всё же лучше вписывать руками.' : 'Речь распознаёт служба телефона, Google или Apple: звук уходит к ним, нужен интернет. Поэтому личное, например грехи, лучше вписывать руками.') + '</p>' + tip + '<dl class="vc-list">' + G.map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl><details class="vc-log"><summary>Не понимает команды?</summary><p class="sin-meta">Здесь видно, что услышал телефон. Скажите команду, откройте это окно снова и пришлите снимок.</p><pre></pre></details><div class="note-acts vc-go"><button type="button" class="home-add-btn">' + (first ? 'Понятно, слушать' : 'Сказать команду') + '</button><button type="button" class="btn">Закрыть</button></div></div>';
                 sheet.hidden = false; sheet.querySelector('pre').textContent = (log.join('\n') || 'Пока ничего.') + '\n' + navigator.userAgent; const b = sheet.querySelectorAll('button'); close();
-                b[0].onclick = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { } sheet.hidden = true; listen(); }; b[1].onclick = () => { sheet.hidden = true; }; b[0].focus({ preventScroll: true });
+                b[0].onclick = () => { try { localStorage.setItem(KEY, own() ? '2' : '1'); } catch (e) { } sheet.hidden = true; listen(); }; b[1].onclick = () => { sheet.hidden = true; }; b[0].focus({ preventScroll: true });
             }
             sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
             $('asVoice').onclick = () => { if (!box.hidden && typed) { close(); return; }
                 if (!box.hidden && rec) { if (rec.auto) { rec.auto = false; state('Слушаю…', true); clearTimeout(hideT); } else close(); return; } // слушает сама после команды — просто слушаем дальше
-                if (isDeaf()) { typeMode('Микрофон не слышит, пока приложение не закрыть полностью.'); return; } let ok = ''; try { ok = localStorage.getItem(KEY); } catch (e) { } if (ok) listen(); else help(true); };
+                if (!own() && isDeaf()) { typeMode('Микрофон не слышит, пока приложение не закрыть полностью.'); return; } let ok = ''; try { ok = localStorage.getItem(KEY); } catch (e) { } if (ok === '2' || ok && !own()) listen(); else help(true); };
             $('vcClose').onclick = () => close(); $('vcHelpBtn').onclick = () => help();
             $('vcUndo').onclick = () => { if (undo) undo(); undo = null; $('vcUndo').hidden = true; state('Отменено'); later(2500); };
             $('vcForm').onsubmit = e => { e.preventDefault(); clearTimeout(typeT); const v = $('vcInput').value, cmd = parse(v); if (!v.trim()) return; if (!cmd) { $('vcText').textContent = 'Не понял: «' + v + '»'; return; } typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); $('vcInput').blur(); run(cmd); };
