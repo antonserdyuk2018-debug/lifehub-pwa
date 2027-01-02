@@ -8439,8 +8439,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (/^(?:назад|вернись|вернуться)$/.test(t)) return say('Назад', () => page(hubNodes.some(n => n.id === before) ? before : 'home'));
                 // тексты; «читай…» ещё и запускает прокрутку
                 const read = /(?:^| )(?:читай|читать|прочитай|начни|начинай|начать|пуск|старт|прокрут\S*|автопрокрут\S*|продолж\S*)(?= |$)/.test(t), text = prayer(t) || bible(t);
-                if (text) return { go: async () => { const s = await text.go(); if (read && !running()) setTimeout(() => press('asToggle'), 300); return s; } };
-                if (read) return { go: () => { if (!document.body.classList.contains('as-read')) hour(prayerHours[currentPrayerIndex(new Date())].t).go(); if (!running()) setTimeout(() => press('asToggle'), 200); return 'Читаем'; } };
+                if (text) return { read: read, go: async () => { const s = await text.go(); if (read && !running()) setTimeout(() => press('asToggle'), 300); return s; } };
+                if (read) return { read: true, go: () => { if (!document.body.classList.contains('as-read')) hour(prayerHours[currentPrayerIndex(new Date())].t).go(); if (!running()) setTimeout(() => press('asToggle'), 200); return 'Читаем'; } };
                 // вопросы и разделы
                 if (/как\S* (?:сегодня )?(?:праздник|день|пост)|что сегодня за/.test(t)) return { go: () => { const n = new Date(), o = getOrtho(n), f = getFastInfo(n); page('calendar'); return ((o.ev || []).map(e => stripIcons(e.m)).join('; ') || 'Большого праздника нет') + '. ' + (f ? cap(f.name) : 'Поста нет') + '.'; } };
                 if (/как\S* (?:сегодня )?блюдо|что (?:сегодня )?(?:приготовить|поесть|на обед|на ужин|можно есть)/.test(t)) return { go: () => { const d = dishFor(strip(new Date())); page('kitchen'); return d.name ? 'Сегодня: ' + d.name : d.msg; } };
@@ -8467,9 +8467,33 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             const KEY = 'lhvc_ok'; // только для этого телефона
             function state(text, on) { box.hidden = false; box.classList.toggle('on', !!on); document.body.classList.toggle('vc-on', !!on); $('vcText').textContent = text; }
             function later(ms) { clearTimeout(hideT); hideT = setTimeout(close, ms); }
-            function off() { clearTimeout(dogT); if (rec) { const r = rec; rec = null; r.onresult = r.onerror = r.onstart = null; r.onend = () => { if (busy === r) busy = null; }; setTimeout(() => { if (busy === r) busy = null; }, 1500); try { r.abort(); } catch (e) { } } box.classList.remove('on'); document.body.classList.remove('vc-on'); }
-            function close() { off(); clearTimeout(hideT); clearTimeout(typeT); box.hidden = true; typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); if (document.activeElement === $('vcInput')) $('vcInput').blur(); }
-            function typeMode(why) { off(); clearTimeout(hideT); typed = true; box.classList.add('typed'); $('vcForm').hidden = false; state(why + ' Нажмите микрофон на клавиатуре и продиктуйте команду.'); $('vcInput').value = ''; $('vcInput').focus(); }
+            // Ошибка iOS (WebKit 321436): после первой записи микрофон «глохнет» до перезапуска приложения, особенно если запись оборвать.
+            // Поэтому на айфоне запись не обрываем, даём ей закончиться самой, а перед каждой новой телефон коротко говорит вслух: так микрофон оживает.
+            const DEAF = 'lhvc_deaf'; let silent = 0, sayT = 0;
+            // через три минуты пробуем снова: иногда микрофон оживает сам
+            const isDeaf = () => { try { return Date.now() - Number(sessionStorage.getItem(DEAF) || 0) < 180000; } catch (e) { return false; } };
+            function off(now) {
+                clearTimeout(dogT); clearTimeout(sayT);
+                if (rec) {
+                    const r = rec, free = () => { if (busy === r) busy = null; }; rec = null; r.onresult = r.onerror = r.onstart = r.onspeechstart = null; r.onend = free;
+                    if (ios && !now) setTimeout(() => { if (busy === r) { try { r.stop(); } catch (e) { } setTimeout(free, 1500); } }, 7000);
+                    else { setTimeout(free, 1500); try { r.abort(); } catch (e) { } }
+                }
+                box.classList.remove('on'); document.body.classList.remove('vc-on');
+            }
+            function aloud(text, then) { // сказать вслух и сразу после этого слушать
+                const sy = window.speechSynthesis; let done = false; const go = () => { if (done) return; done = true; clearTimeout(sayT); then(); };
+                if (!ios || !sy || !window.SpeechSynthesisUtterance) { go(); return; }
+                try { sy.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'ru-RU'; u.onend = go; u.onerror = go; window.__lhUtter = u; sy.speak(u); sayT = setTimeout(go, 2500 + text.length * 90); } catch (e) { go(); }
+            }
+            function unheard(more) { // ничего не услышал: либо молчали, либо айфон оглох
+                off(); if (!more) silent++; note('тишина ' + silent);
+                if (ios && silent > 1) { try { sessionStorage.setItem(DEAF, String(Date.now())); } catch (e) { } typeMode('Айфон перестал слышать микрофон. Это ошибка iOS, её снимает только полное закрытие приложения.'); return; }
+                if (more) { later(2500); return; }
+                state('Ничего не услышал. Нажмите «Голос» и скажите ещё раз.'); later(5000);
+            }
+            function close(now) { off(now === true); try { if (ios && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } clearTimeout(hideT); clearTimeout(typeT); box.hidden = true; typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); if (document.activeElement === $('vcInput')) $('vcInput').blur(); }
+            function typeMode(why) { off(); clearTimeout(hideT); typed = true; box.classList.add('typed'); $('vcForm').hidden = false; state(why + ' Нажмите на поле, потом на микрофон клавиатуры и продиктуйте команду.'); $('vcInput').value = ''; $('vcInput').focus(); }
             async function run(cmd) {
                 undo = null; $('vcUndo').hidden = true; let r = '';
                 try { r = await cmd.go(); } catch (e) { r = 'Не получилось выполнить команду.'; }
@@ -8479,8 +8503,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             }
             async function heard(list) {
                 off(); note('→ ' + list.join(' | ')); let cmd = null; for (const s of list) { cmd = parse(s); if (cmd) break; }
-                if (cmd) { misses = 0; await run(cmd); if (!cmd.stop && !ios && !undo && !box.hidden) setTimeout(() => { if (!rec && !box.hidden && !document.hidden) listen(true); }, 900); return; }
-                misses++; state('Не понял: «' + list[0] + '»'); if (misses < 2 && !ios) setTimeout(() => { if (!rec && !box.hidden) listen(true); }, 1400); else later(6000);
+                if (cmd) { misses = 0; await run(cmd); if (!cmd.stop && !undo && !box.hidden && !(ios && (running() || cmd.read))) { const said = $('vcText').textContent.slice(0, 90); setTimeout(() => { if (!rec && !box.hidden && !document.hidden) listen(true, false, said + '. Слушаю вас.'); }, 900); } return; }
+                misses++; state('Не понял: «' + list[0] + '»'); if (misses < 2) setTimeout(() => { if (!rec && !box.hidden) listen(true, false, 'Не понял. Повторите, пожалуйста.'); }, 1400); else later(6000);
             }
             // Телефон отдаёт фразу по частям, и Chrome на Android ошибочно помечает куски как законченные.
             // Поэтому собираем всё сказанное и ждём тишины, а не первого «готово».
@@ -8489,17 +8513,17 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 [...results].forEach(r => { const t = (r[0] && r[0].transcript || '').trim(); if (!t) return; if (!s || k(t).startsWith(k(s))) s = t; else if (!k(s).endsWith(k(t)) && !k(s).startsWith(k(t))) s += ' ' + t; });
                 return s;
             }
-            function listen(more, again) {
-                if (busy && !rec) { state(more ? $('vcText').textContent : 'Включаю микрофон…'); clearTimeout(hideT); setTimeout(() => { if (!rec && !box.hidden) listen(more, again); }, 150); return; } // прежнее прослушивание ещё закрывается
+            function listen(more, again, phrase) {
+                if (busy && !rec) { state(more ? $('vcText').textContent : 'Секунду, микрофон освобождается…'); clearTimeout(hideT); setTimeout(() => { if (!rec && !box.hidden) listen(more, again, phrase); }, 150); return; } // прежнее прослушивание ещё закрывается
                 if (document.documentElement.classList.contains('locked')) return;
                 clearTimeout(hideT); if (!more) { misses = 0; undo = null; $('vcUndo').hidden = true; }
                 if (!SR) { typeMode('Этот браузер сам речь не распознаёт.'); return; }
-                off(); const r = rec = busy = new SR(); let last = '', alts = [], alive = false, settle = 0; r.lang = 'ru-RU'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+                off(); const r = rec = busy = new SR(); let last = '', alts = [], alive = false, settle = 0; r.auto = !!more; r.lang = 'ru-RU'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
                 const live = () => { alive = true; clearTimeout(dogT); };
-                r.onstart = () => { if (rec !== r) return; if (!ios) live(); box.classList.add('on'); document.body.classList.add('vc-on'); if (!more) $('vcText').textContent = 'Слушаю…'; };
+                r.onstart = () => { if (rec !== r) return; if (!ios) live(); box.classList.add('on'); document.body.classList.add('vc-on'); if (!more || ios) $('vcText').textContent = 'Слушаю…'; };
                 const finish = () => { clearTimeout(settle); if (rec === r && last) heard([last].concat(alts.filter(x => x !== last))); };
                 r.onresult = e => {
-                    if (rec !== r) return; live(); last = whole(e.results); const x = e.results[e.results.length - 1], sure = x.isFinal && x[0].confidence > 0;
+                    if (rec !== r) return; live(); silent = 0; last = whole(e.results); const x = e.results[e.results.length - 1], sure = x.isFinal && x[0].confidence > 0;
                     alts = e.results.length === 1 ? [...x].map(a => a.transcript.trim()).filter(Boolean) : []; note((x.isFinal ? 'F' : 'i') + (x[0].confidence || 0).toFixed(1) + ' ' + last);
                     if (!last) return; $('vcText').textContent = last; clearTimeout(settle);
                     if (running() && /(?:^|\s)(?:стоп|пауза)$/i.test(last)) heard(['стоп']); // остановка — сразу
@@ -8507,31 +8531,34 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 };
                 r.onerror = e => {
                     if (rec !== r) return; const k = e.error; note('ошибка ' + k); if (last) { finish(); return; }
-                    if (k === 'aborted' && !again) { off(); setTimeout(() => { if (!rec && !box.hidden) listen(more, true); }, 300); return; }
-                    if (k === 'no-speech' || k === 'aborted') { off(); if (more) later(2500); else { state('Ничего не услышал. Нажмите «Голос» и скажите ещё раз.'); later(4000); } }
+                    if (k === 'aborted' && !again && !ios) { off(); setTimeout(() => { if (!rec && !box.hidden) listen(more, true); }, 300); return; }
+                    if (k === 'no-speech' || k === 'aborted') unheard(more);
                     else if (k === 'network') { off(); state('Для распознавания речи нужен интернет.'); later(6000); }
                     else if (k === 'audio-capture') typeMode('Микрофон не найден.');
                     else typeMode(ios ? 'Микрофон здесь недоступен.' : 'Нет доступа к микрофону. Его можно разрешить в настройках сайта.');
                 };
-                r.onend = () => { if (busy === r) busy = null; if (rec !== r) return; if (last) finish(); else { note('конец без слов'); off(); if (more) later(2500); else { state('Ничего не услышал. Нажмите «Голос» и скажите ещё раз.'); later(4000); } } };
+                r.onend = () => { if (busy === r) busy = null; if (rec !== r) return; if (last) finish(); else { note('конец без слов'); unheard(more); } };
                 if (!more) state('Включаю микрофон…', true);
                 // разрешение на микрофон могут спрашивать долго, поэтому ждём с запасом
-                dogT = setTimeout(() => { if (rec === r && !alive) typeMode('Микрофон не отвечает.'); }, ios ? 9000 : 25000);
-                try { r.start(); } catch (e) { typeMode('Микрофон не включился.'); }
+                dogT = setTimeout(() => { if (rec === r && !alive) { if (ios) unheard(more); else typeMode('Микрофон не отвечает.'); } }, ios ? 14000 : 25000);
+                aloud(phrase || 'Слушаю вас, говорите.', () => { if (rec !== r) return; note('старт'); try { r.start(); } catch (e) { busy = null; typeMode('Микрофон не включился.'); } });
             }
             function help(first) {
                 const G = [['Открыть', '«Открой календарь», «Кухня», «Домой», «Назад»'], ['Молитвы', '«Вечерние молитвы», «Девятый час», «Покаянный канон», «Акафист Николаю»'], ['Библия', '«Псалом 50», «Матфея глава 5», «Следующая глава»'], ['Чтение', '«Читай утренние молитвы», «Пауза», «Быстрее», «Медленнее», «Наверх», «Отметь прочитанным»'], ['Записать', '«Купить хлеб и молоко», «Запиши…», «Напомни завтра в 10 позвонить маме»'], ['Вид', '«Шрифт крупнее», «Ночной режим»'], ['Спросить', '«Какой сегодня праздник?», «Что приготовить?»']];
-                sheet.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="vcH"><h3 id="vcH">Управление голосом</h3><p class="sin-meta">Речь распознаёт служба телефона, Google или Apple: звук уходит к ним, нужен интернет. Поэтому личное, например грехи, лучше вписывать руками.</p><dl class="vc-list">' + G.map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl><details class="vc-log"><summary>Не понимает команды?</summary><p class="sin-meta">Здесь видно, что услышал телефон. Скажите команду, откройте это окно снова и пришлите снимок.</p><pre></pre></details><div class="note-acts vc-go"><button type="button" class="home-add-btn">' + (first ? 'Понятно, слушать' : 'Сказать команду') + '</button><button type="button" class="btn">Закрыть</button></div></div>';
+                const tip = ios ? '<p class="sin-meta">Айфон будет говорить вслух «Слушаю вас»: без этого его микрофон перестаёт слышать. Говорите сразу после этих слов.</p>' : '';
+                sheet.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="vcH"><h3 id="vcH">Управление голосом</h3><p class="sin-meta">Речь распознаёт служба телефона, Google или Apple: звук уходит к ним, нужен интернет. Поэтому личное, например грехи, лучше вписывать руками.</p>' + tip + '<dl class="vc-list">' + G.map(x => '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>').join('') + '</dl><details class="vc-log"><summary>Не понимает команды?</summary><p class="sin-meta">Здесь видно, что услышал телефон. Скажите команду, откройте это окно снова и пришлите снимок.</p><pre></pre></details><div class="note-acts vc-go"><button type="button" class="home-add-btn">' + (first ? 'Понятно, слушать' : 'Сказать команду') + '</button><button type="button" class="btn">Закрыть</button></div></div>';
                 sheet.hidden = false; sheet.querySelector('pre').textContent = (log.join('\n') || 'Пока ничего.') + '\n' + navigator.userAgent; const b = sheet.querySelectorAll('button'); close();
                 b[0].onclick = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { } sheet.hidden = true; listen(); }; b[1].onclick = () => { sheet.hidden = true; }; b[0].focus({ preventScroll: true });
             }
             sheet.addEventListener('click', e => { if (e.target === sheet) sheet.hidden = true; });
-            $('asVoice').onclick = () => { if (!box.hidden && (rec || typed)) { close(); return; } let ok = ''; try { ok = localStorage.getItem(KEY); } catch (e) { } if (ok) listen(); else help(true); };
-            $('vcClose').onclick = close; $('vcHelpBtn').onclick = () => help();
+            $('asVoice').onclick = () => { if (!box.hidden && typed) { close(); return; }
+                if (!box.hidden && rec) { if (rec.auto) { rec.auto = false; state('Слушаю…', true); clearTimeout(hideT); } else close(); return; } // слушает сама после команды — просто слушаем дальше
+                if (isDeaf()) { typeMode('Микрофон не слышит, пока приложение не закрыть полностью.'); return; } let ok = ''; try { ok = localStorage.getItem(KEY); } catch (e) { } if (ok) listen(); else help(true); };
+            $('vcClose').onclick = () => close(); $('vcHelpBtn').onclick = () => help();
             $('vcUndo').onclick = () => { if (undo) undo(); undo = null; $('vcUndo').hidden = true; state('Отменено'); later(2500); };
             $('vcForm').onsubmit = e => { e.preventDefault(); clearTimeout(typeT); const v = $('vcInput').value, cmd = parse(v); if (!v.trim()) return; if (!cmd) { $('vcText').textContent = 'Не понял: «' + v + '»'; return; } typed = false; $('vcForm').hidden = true; box.classList.remove('typed'); $('vcInput').blur(); run(cmd); };
             $('vcInput').oninput = () => { clearTimeout(typeT); typeT = setTimeout(() => { const c = parse($('vcInput').value); if (c && !c.add) $('vcForm').requestSubmit(); }, 2000); };
-            document.addEventListener('visibilitychange', () => { if (document.hidden) close(); });
+            document.addEventListener('visibilitychange', () => { if (document.hidden && !box.hidden) close(true); });
             document.addEventListener('keydown', e => { if (e.key === 'Escape') { sheet.hidden = true; if (!box.hidden) close(); } });
         })();
     </script>
