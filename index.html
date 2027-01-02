@@ -1088,21 +1088,18 @@
     @media (max-width: 768px) {
         :root { --dock-b: max(14px, calc(env(safe-area-inset-bottom, 0px) - 8px)); --dock-top: calc(var(--dock-b) + 96px); --tile: 62px; }
         body.as-read { --tile: min(52px, calc((100vw - 62px) / 5)); --dock-top: calc(var(--dock-b) + 76px); }
-        #asBar { left: 12px; right: 12px; bottom: var(--dock-b); transform: none; width: auto; max-width: 460px; margin: 0 auto; padding: 12px 8px; align-items: center; justify-content: space-evenly; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 34px; background: rgba(226, 226, 234, 0.55); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
-        body.as-read #asBar { padding: 9px 6px; border-radius: 26px; }
-        body[data-page] #asBar button { position: relative; flex: none; width: var(--tile); height: var(--tile); min-width: 0; min-height: 0; padding: 0; justify-content: center; border-radius: calc(var(--tile) * 0.235); background: linear-gradient(#a3a7b0, #666b75); color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.12s ease, filter 0.12s ease; }
-        body[data-page] #asBar button:active { transform: scale(0.92); filter: brightness(0.85); }
+        #asBar { left: 12px; right: 12px; bottom: var(--dock-b); transform: none; width: auto; max-width: 460px; margin: 0 auto; padding: 12px 8px; align-items: center; justify-content: space-evenly; border: 1px solid var(--line) !important; border-radius: 16px; background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+        body.as-read #asBar { padding: 9px 6px; }
+        body[data-page] #asBar button { position: relative; flex: none; width: var(--tile); height: var(--tile); min-width: 0; min-height: 0; padding: 0; justify-content: center; border-radius: 10px; background: var(--blue-soft); color: var(--blue-ink); }
+        body[data-page] #asBar button:active { background: var(--blue-soft-2); }
         #asBar button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         #asBar svg { width: calc(var(--tile) * 0.58); height: calc(var(--tile) * 0.58); }
-        body[data-page] #asBar #asMenu { background: linear-gradient(#8f7df6, #6549dc); }
-        body[data-page] #asBar #asHome { background: linear-gradient(#45bd55, #16832f); }
-        body[data-page] #asBar :is(#asVoice, #asBarSlower, #asBarFaster) { background: linear-gradient(#ffffff, #ececf1); color: #33363d; }
-        body[data-page] #asBar #asVoice { color: #d70015; }
-        body[data-page].vc-on #asBar #asVoice { background: linear-gradient(#ff5a50, #d70015); color: #ffffff; }
+        body[data-page="home"] #asBar #asHome, body[data-page].vc-on #asBar #asVoice { background: var(--blue); color: #ffffff; }
         body[data-page] #asBar #asToggle { background: var(--blue); color: #ffffff; }
         #asBar #asToggle i { width: auto; height: auto; background: none; } #asBar #asToggle i svg { width: calc(var(--tile) * 0.56); height: calc(var(--tile) * 0.56); }
-        body.night[data-page] #asBar :is(#asMenu, #asHome) { color: #ffffff; }
-        body.night[data-page] #asBar { background: rgba(70, 74, 86, 0.5); border-color: rgba(255, 255, 255, 0.16); }
+        body.night[data-page] #asBar button { background: #2a2e35; color: #e6e2d8; }
+        body.night[data-page="home"] #asBar #asHome, body.night[data-page].vc-on #asBar #asVoice, body.night[data-page] #asBar #asToggle { background: var(--blue); color: #ffffff; }
+        body.night[data-page] #asBar { background: #1c1f24; border-color: #3a3f47; }
     }
     @media (max-width: 768px) and (display-mode: standalone) { :root { --dock-b: max(20px, calc(env(safe-area-inset-bottom, 0px) - 8px)); } }
     #asSpeed { font-size: var(--f16, 16px); }
@@ -1111,8 +1108,9 @@
     body .gc-topbar { transition: transform 0.22s ease, visibility 0.22s; }
     body.hd-off .gc-topbar { transform: translateY(-105%); visibility: hidden; }
     @media (min-width: 769px) { body.as-on #toTop, #asBar .as-m, #asSet { display: none; } }
-    #asSet { flex: none; width: 42px; height: 42px; margin-left: 4px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; background: linear-gradient(#a3a7b0, #666b75); color: #ffffff !important; }
-    #asSet svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #asSet { flex: none; width: 42px; height: 42px; margin-left: 4px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; background: var(--blue-soft); color: var(--blue-ink); }
+    #asSet:active { background: var(--blue-soft-2); } body.night[data-page] #asSet { background: #2a2e35; color: #e6e2d8; }
+    #asSet svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     #asSet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @media (max-width: 768px) {
         #asBar .as-d, body:not(.as-read) #asBar .as-r, body.as-read #asHome, body.kb #asBar { display: none; }
@@ -1123,7 +1121,7 @@
         body #gcPageTitle { max-width: 88vw; }
     }
     .fam-f > [hidden], .fam-f[hidden] { display: none !important; }
-    body.night[data-page] #asBar { background: rgba(28, 31, 36, 0.95); border-color: #3a3f48; }
+    body.night[data-page] #asBar { background: #1c1f24; border-color: #3a3f47 !important; }
     body.night[data-page] #asBar button { color: #c9c5bb; }
     body.night[data-page] #asBar #asToggle { color: #ffffff; }
     /* Главная: ночной режим */
@@ -4386,15 +4384,15 @@
             const now = new Date(), t0 = strip(now), ds = fmtISO(now), cap = x => x[0].toUpperCase() + x.slice(1);
             const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
             const go = id => () => { openModule(hubNodes.find(n => n.id === id)); window.scrollTo(0, 0); };
-            box.innerHTML = ''; box.appendChild(el('div', 'td-title', 'Сегодня'));
+            box.innerHTML = ''; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'Сегодня');
             const line = (label, text, fn, done) => {
                 const b = el('button', 'td-row' + (done ? ' td-done' : '')), m = el('span', 'td-main');
                 b.type = 'button'; m.append(el('span', 'td-label', label), el('span', 'td-text', text)); b.append(m, el('span', 'td-go', '›')); b.onclick = fn; box.appendChild(b);
             };
             const o = getOrtho(now);
             if ((o.ev || []).length) line('Праздник', o.ev.map(e => e.m).join('; '), go('calendar'));
-            const f = getFastInfo(now), dish = dishFor(t0); // по уставу этого дня и блюдо из «Кухни»
-            line('Сегодня можно есть', (f ? cap(f.text) : 'Поста нет, можно всё') + (dish.name ? '. Постное блюдо: ' + dish.name : ''), go('kitchen'));
+            const f = getFastInfo(now); // по уставу этого дня; блюдо с рецептом — только в «Кухне»
+            line('Сегодня можно есть', (f ? cap(f.text) : 'Поста нет, можно всё'), go('kitchen'));
             try { // оставшиеся службы сегодня, а если их нет — завтрашние
                 const c = churchLoad(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                 const a = churchOn(t0, c).filter(x => x.time > hm), z = a.length ? [] : churchOn(addD(t0, 1), c);
@@ -5149,9 +5147,6 @@
             }
             const f = FOODS[code];
             return { name, code, label: f[0], short: f[1], text: f[2] + (note ? ' (' + note + ')' : '') };
-        }
-        function fastFoodLine(fi) {
-            return '<div class="cdl-food"><b>' + (fastLevel === 'monk' ? 'Монашеский пост' : 'Для мирян') + ':</b> ' + fi.text + '</div>';
         }
         function setFastLevel(v) {
             fastLevel = v === 'monk' ? 'monk' : 'lay';
@@ -7414,8 +7409,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 if (filterVal === 'prayer') notes = notes.filter(e => e.isSoul);
                 if (filterVal === 'work') notes = notes.filter(e => !e.isSoul);
 
-                let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '</div>' +
-                    (fi ? fastFoodLine(fi) : '<div class="cdl-food">Поста нет</div>') + '</div>' +
+                let html = '<div class="cdl-head"><div><div class="cdl-date">' + wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '</div>' + '</div>' +
                     '<button type="button" class="cdl-add" onclick="openCalDayModal()">+ Добавить</button></div>';
                 const dc = getDayColor(d);
                 if (dc[1]) html += '<div class="cdl-lit"><i data-litday="' + dc[0] + '"></i>' + dc[1] + '</div>';
@@ -8308,7 +8302,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         $('cdvStrip').innerHTML = st;
         const cen = Math.floor(d.getFullYear() / 100), old = addD(d, -(cen - Math.floor(cen / 4) - 2));
         const fi = getFastInfo(d);
-        $('cdvTitle').innerHTML = wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '<small>ст. ст. ' + old.getDate() + ' ' + mGen[old.getMonth()] + '</small>' + (fi ? fastFoodLine(fi) : '');
+        $('cdvTitle').innerHTML = wFull[d.getDay()] + ', ' + d.getDate() + ' ' + mGen[d.getMonth()] + (fi ? ' <span class="cdl-fast">(' + fi.name + ')</span>' : '') + '<small>ст. ст. ' + old.getDate() + ' ' + mGen[old.getMonth()] + '</small>';
         const body = $('cdvBody'); let html = '', focus = null;
         if (mode === 'day') {
             const data = dayData(d);
