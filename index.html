@@ -1087,7 +1087,7 @@
     :root { --dock-b: 16px; --dock-top: 84px; }
     @media (max-width: 768px) {
         :root { --dock-b: max(14px, calc(env(safe-area-inset-bottom, 0px) - 8px)); --dock-top: calc(var(--dock-b) + 96px); --tile: 62px; }
-        body.as-read { --tile: min(48px, calc((100vw - 62px) / 6)); --dock-top: calc(var(--dock-b) + 76px); }
+        body.as-read { --tile: min(52px, calc((100vw - 62px) / 5)); --dock-top: calc(var(--dock-b) + 76px); }
         #asBar { left: 12px; right: 12px; bottom: var(--dock-b); transform: none; width: auto; max-width: 460px; margin: 0 auto; padding: 12px 8px; align-items: center; justify-content: space-evenly; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 34px; background: rgba(226, 226, 234, 0.55); -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22), inset 0 0 0 0.5px rgba(0, 0, 0, 0.08); }
         body.as-read #asBar { padding: 9px 6px; border-radius: 26px; }
         body[data-page] #asBar button { position: relative; flex: none; width: var(--tile); height: var(--tile); min-width: 0; min-height: 0; padding: 0; justify-content: center; border-radius: calc(var(--tile) * 0.235); background: linear-gradient(#a3a7b0, #666b75); color: #ffffff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.12s ease, filter 0.12s ease; }
@@ -1101,7 +1101,7 @@
         body[data-page].vc-on #asBar #asVoice { background: linear-gradient(#ff5a50, #d70015); color: #ffffff; }
         body[data-page] #asBar #asToggle { background: var(--blue); color: #ffffff; }
         #asBar #asToggle i { width: auto; height: auto; background: none; } #asBar #asToggle i svg { width: calc(var(--tile) * 0.56); height: calc(var(--tile) * 0.56); }
-        body.night[data-page] #asBar :is(#asMenu, #asHome, #asSet) { color: #ffffff; }
+        body.night[data-page] #asBar :is(#asMenu, #asHome) { color: #ffffff; }
         body.night[data-page] #asBar { background: rgba(70, 74, 86, 0.5); border-color: rgba(255, 255, 255, 0.16); }
     }
     @media (max-width: 768px) and (display-mode: standalone) { :root { --dock-b: max(20px, calc(env(safe-area-inset-bottom, 0px) - 8px)); } }
@@ -1110,12 +1110,16 @@
     body.as-on #bmHint { bottom: var(--dock-top); }
     body .gc-topbar { transition: transform 0.22s ease, visibility 0.22s; }
     body.hd-off .gc-topbar { transform: translateY(-105%); visibility: hidden; }
-    @media (min-width: 769px) { body.as-on #toTop, #asBar .as-m { display: none; } }
+    @media (min-width: 769px) { body.as-on #toTop, #asBar .as-m, #asSet { display: none; } }
+    #asSet { flex: none; width: 42px; height: 42px; margin-left: 4px; padding: 0; border: 0; border-radius: 10px; cursor: pointer; background: linear-gradient(#a3a7b0, #666b75); color: #ffffff !important; }
+    #asSet svg { display: block; width: 26px; height: 26px; margin: auto; fill: none; stroke: #ffffff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    #asSet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     @media (max-width: 768px) {
         #asBar .as-d, body:not(.as-read) #asBar .as-r, body.as-read #asHome, body.kb #asBar { display: none; }
         body.as-on #toTop { bottom: calc(var(--dock-top) + 4px); }
         body[data-page] .gc-topbar :is(.gc-menu-btn, #homeSettingsBtn, button[onclick="openHomeCalendar()"]) { display: none; }
-        body #homeSettingsMenu { position: fixed; left: 12px; right: 12px; top: auto; bottom: var(--dock-top); width: auto; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); }
+        body #homeSettingsMenu { position: fixed; left: 12px; right: 12px; top: 62px; bottom: auto; width: auto; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); }
+        body.hd-off #homeSettingsMenu { top: 12px; }
         body #gcPageTitle { max-width: 88vw; }
     }
     .fam-f > [hidden], .fam-f[hidden] { display: none !important; }
@@ -1737,6 +1741,14 @@
     .fam-f > div { display: flex; gap: 8px; } .fam-f select { flex: 1 1 0; width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #b9bcc2 !important; border-radius: 8px; font-size: var(--f16, 16px); background-color: #ffffff; color: #1a1a1a; } .fam-f select:first-child:not(:last-child) { flex: 0 0 34%; }
     body.night[data-page] .fam-f select { background-color: #15171b; color: #e6e2d8; border-color: #4a4f58 !important; }
     body.night[data-page] .dish-how summary { color: #ffffff; }
+    /* Блокнот и духовный дневник */
+    .note-top { margin: 0 0 14px; } body[data-page] .note-top > button { flex: 1 1 0; min-width: 0; padding-left: 8px !important; padding-right: 8px !important; }
+    #diaryView { max-width: 720px; margin: 0 auto; } #diaryView .card { margin-bottom: 12px; }
+    .diary-day { margin-bottom: 8px; font-size: var(--f16, 16px); font-weight: 700; } .diary-day::first-letter { text-transform: uppercase; }
+    .diary-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: var(--f16, 16px); line-height: 1.55; }
+    #diaryView input[type=date] { width: 100%; margin-bottom: 10px; } .diary-tips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+    body[data-page] .diary-tips .btn { padding: 8px 12px !important; font-size: var(--f14, 14px) !important; }
+
     /* Управление голосом */
     #vcBox { position: fixed; left: 50%; bottom: var(--dock-top); transform: translateX(-50%); z-index: 720; width: min(420px, calc(100vw - 24px)); padding: 12px; border-radius: 14px; background: #1a1a1a; color: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); }
     #vcBox[hidden], #vcBox [hidden], #vcHelp[hidden] { display: none !important; }
@@ -2268,6 +2280,15 @@
         </div>
     </section>
 
+    <!-- РАЗДЕЛ: ДУХОВНЫЙ ДНЕВНИК -->
+    <section id="diaryView" class="module-view">
+        <div class="note-acts note-top">
+            <button type="button" class="home-add-btn" id="diaryNew">+ Новая запись</button>
+            <button type="button" class="btn" onclick="openModule(hubNodes.find(n => n.id === 'notebook')); window.scrollTo(0, 0);">‹ Блокнот</button>
+        </div>
+        <div id="diaryList"></div>
+    </section>
+
     <!-- РАЗДЕЛ: МОИ ПОМЕТКИ -->
     <section id="marksView" class="module-view">
         <div class="ui-tabs" id="marksTabs">
@@ -2474,10 +2495,9 @@
         <div id="noteShared"><div class="card" id="noteSharedBox"></div><div class="card" id="noteShare"></div></div>
         <div id="notebookFrame" style="max-width:720px; margin:0 auto; padding:16px 18px;">
             <h2 style="margin:0 0 10px; font-size:var(--f22, 22px);">Блокнот</h2>
-            <textarea id="noteNew" class="note-input" rows="4" placeholder="Напишите заметку..." aria-label="Новая заметка"></textarea>
-            <div class="note-acts">
-                <button type="button" class="home-add-btn" id="noteAdd">Сохранить</button>
-                <button type="button" class="garmin-btn-today garmin-btn-ghost" onclick="openNotify()">Уведомления</button>
+            <div class="note-acts note-top">
+                <button type="button" class="home-add-btn" id="noteOpen">+ Новая заметка</button>
+                <button type="button" class="btn" onclick="openDiary()">Духовный дневник</button>
             </div>
             <div id="noteList"></div>
         </div>
@@ -3208,6 +3228,42 @@
             if (!el) { window.scrollTo(0, 0); return; }
             el.scrollIntoView({ block: 'center', behavior: 'instant' }); el.classList.add('tm-flash'); setTimeout(() => el.classList.remove('tm-flash'), 1800);
         }
+        // ===== Духовный дневник: записи по дням, видны только на этом устройстве =====
+        const DIARY = 'lifehub_diary', DIARY_DRAFT = 'lifehub_diary_draft';
+        let diaryEdit = null; // null, 'new' или номер записи
+        function diaryLoad() { try { const l = JSON.parse(localStorage.getItem(DIARY) || '[]'); return Array.isArray(l) ? l.filter(x => x && x.id) : []; } catch (e) { return []; } }
+        function diarySave(l) { try { localStorage.setItem(DIARY, JSON.stringify(l)); return true; } catch (e) { tmToast('Не сохранилось: память браузера заполнена.'); return false; } }
+        function openDiary() { diaryEdit = null; openModule({ id: 'diary', label: 'Духовный дневник', icon: '' }); window.scrollTo(0, 0); }
+        function renderDiary() {
+            const box = document.getElementById('diaryList'), plus = document.getElementById('diaryNew'), list = diaryLoad().sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
+            const E = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+            const B = (text, cls, fn) => { const b = E('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+            plus.disabled = diaryEdit === 'new'; plus.onclick = () => { diaryEdit = 'new'; renderDiary(); }; box.replaceChildren();
+            const editor = x => { // x — запись или null для новой
+                const c = E('div', 'card'), day = E('input', 'sin-input'), ta = E('textarea', 'note-input'), tips = E('div', 'diary-tips'), acts = E('div', 'note-acts');
+                let draft = {}; if (!x) try { draft = JSON.parse(localStorage.getItem(DIARY_DRAFT) || '{}') || {}; } catch (e) { }
+                day.type = 'date'; day.max = fmtISO(new Date()); day.value = x ? x.d : draft.t && draft.d || fmtISO(new Date()); day.setAttribute('aria-label', 'День');
+                ta.rows = 8; ta.value = x ? x.t : draft.t || ''; ta.placeholder = 'Что было на душе в этот день?'; ta.setAttribute('aria-label', 'Запись');
+                const keep = () => { if (!x) try { localStorage.setItem(DIARY_DRAFT, JSON.stringify({ d: day.value, t: ta.value })); } catch (e) { } };
+                ta.oninput = day.onchange = keep;
+                ['Благодарю Бога за', 'Прошу Господа', 'Из прочитанного', 'Над чем работать'].forEach(w => tips.append(B(w, 'btn', () => { ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + w + ': '; keep(); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); })));
+                acts.append(B('Сохранить', 'home-add-btn', () => {
+                    const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+                    const l = diaryLoad(), d = day.value || fmtISO(new Date()); if (x) l.forEach(y => { if (y.id === x.id) { y.d = d; y.t = t; } }); else l.push({ id: Date.now(), d: d, t: t });
+                    if (!diarySave(l)) return; if (!x) localStorage.removeItem(DIARY_DRAFT); diaryEdit = null; renderDiary();
+                }), B('Отмена', 'btn', () => { if (!x) localStorage.removeItem(DIARY_DRAFT); diaryEdit = null; renderDiary(); }));
+                c.append(day, ta, tips, acts); box.append(c); ta.focus({ preventScroll: true });
+            };
+            if (diaryEdit === 'new') editor(null);
+            if (!list.length && diaryEdit !== 'new') { const c = E('div', 'card'); c.append(E('p', 'diary-text', 'Здесь можно записывать, за что вы благодарны Богу, о чём молитесь и что поняли из прочитанного. Записи хранятся на этом устройстве и входят в резервную копию.')); box.append(c); }
+            list.forEach(x => {
+                if (x.id === diaryEdit) { editor(x); return; }
+                const c = E('div', 'card'), acts = E('div', 'note-acts'), p = x.d.split('-').map(Number);
+                c.append(E('div', 'diary-day', new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })), E('p', 'diary-text', x.t));
+                acts.append(B('Изменить', 'btn', () => { diaryEdit = x.id; renderDiary(); }), B('Удалить', 'btn', () => { diarySave(diaryLoad().filter(y => y.id !== x.id)); renderDiary(); tmToast('Запись удалена', () => { diarySave(diaryLoad().concat(x)); if (activeModuleId === 'diary') renderDiary(); }); }));
+                c.append(acts); box.append(c);
+            });
+        }
         let marksTab = '';
         function openMarks() { marksTab = ''; openModule({ id: 'marks', label: 'Мои пометки', icon: '' }); window.scrollTo(0, 0); }
         function renderMarks() {
@@ -3351,7 +3407,7 @@
             function setOpen(o) { if (o) refresh(); menu.classList.toggle('open', o); btn.setAttribute('aria-expanded', String(o)); }
             btn.onclick = () => setOpen(!menu.classList.contains('open'));
             document.addEventListener('click', e => { if (!e.target.closest('.home-head .cal-settings, #homeSettingsMenu, #asSet')) setOpen(false); });
-            // на телефоне настройки открываются над нижней панелью из любого раздела
+            // на телефоне настройки открываются под шапкой из любого раздела
             const spot = menu.parentElement, small = window.matchMedia('(max-width: 768px)'), put2 = () => { (small.matches ? document.body : spot).appendChild(menu); };
             put2(); small.addEventListener('change', put2);
             new MutationObserver(() => setOpen(false)).observe(document.body, { attributes: true, attributeFilter: ['data-page'] });
@@ -3492,6 +3548,7 @@
             mq.addEventListener('change', place);
             $('asMenu').onclick = () => toggleMobileMenu();
             $('asHome').onclick = () => { openModule(hubNodes.find(n => n.id === 'home')); window.scrollTo(0, 0); };
+            document.querySelector('.gc-topbar').appendChild($('asSet')); $('asSet').setAttribute('aria-label', 'Настройки'); // на телефоне — в правом верхнем углу любого раздела
             $('asSet').onclick = () => $('homeSettingsBtn').click();
             // пока открыта клавиатура, панель не занимает место
             const typing = el => !!el && el.matches && el.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]):not([type=color]):not([type=range]):not([type=date]):not([type=time])');
@@ -4336,6 +4393,8 @@
             };
             const o = getOrtho(now);
             if ((o.ev || []).length) line('Праздник', o.ev.map(e => e.m).join('; '), go('calendar'));
+            const f = getFastInfo(now), dish = dishFor(t0); // по уставу этого дня и блюдо из «Кухни»
+            line('Сегодня можно есть', (f ? cap(f.text) : 'Поста нет, можно всё') + (dish.name ? '. Постное блюдо: ' + dish.name : ''), go('kitchen'));
             try { // оставшиеся службы сегодня, а если их нет — завтрашние
                 const c = churchLoad(), hm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
                 const a = churchOn(t0, c).filter(x => x.time > hm), z = a.length ? [] : churchOn(addD(t0, 1), c);
@@ -4763,6 +4822,9 @@
             } else if (node.id === 'backup') {
                 document.getElementById('backupView').classList.add('active');
                 renderBackup();
+            } else if (node.id === 'diary') {
+                document.getElementById('diaryView').classList.add('active');
+                renderDiary();
             } else if (node.id === 'marks') {
                 document.getElementById('marksView').classList.add('active');
                 renderMarks();
@@ -7082,8 +7144,8 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
         // ===== Простой блокнот: поле, кнопка «Сохранить» и список заметок =====
         (function () {
             const KEY = 'lifehub_simple_notes_v1', DRAFT = 'lifehub_simple_notes_draft', OLD = 'lifehub_notebook_v1';
-            const inp = document.getElementById('noteNew'), box = document.getElementById('noteList');
-            if (!inp || !box) return;
+            const box = document.getElementById('noteList'), plus = document.getElementById('noteOpen');
+            if (!box || !plus) return;
             const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
             const put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { alert('Не удалось сохранить: память браузера недоступна или заполнена.'); return false; } };
             let notes = [], editId = null;
@@ -7102,7 +7164,19 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
             const GHOST = 'garmin-btn-today garmin-btn-ghost';
             function draw() {
                 box.innerHTML = '';
-                if (!notes.length) { box.innerHTML = '<p class="note-date">Заметок пока нет.</p>'; return; }
+                plus.disabled = editId === 'new';
+                if (editId === 'new') {
+                    const card = document.createElement('div'), acts = document.createElement('div'), ta = document.createElement('textarea');
+                    card.className = 'note-card'; acts.className = 'note-acts'; ta.className = 'note-input'; ta.id = 'noteNew'; ta.rows = 6; ta.placeholder = 'Напишите заметку...'; ta.setAttribute('aria-label', 'Новая заметка');
+                    ta.value = get(DRAFT) || ''; ta.oninput = () => { try { localStorage.setItem(DRAFT, ta.value); } catch (e) { } }; // недописанное не теряется
+                    const ok = button('Сохранить', 'home-add-btn', () => {
+                        const t = ta.value.trim(); if (!t) { ta.focus(); return; }
+                        editId = null; if (save([{ id: Date.now(), text: t, at: Date.now() }].concat(notes))) put(DRAFT, ''); else editId = 'new';
+                    }); ok.id = 'noteAdd';
+                    acts.append(ok, button('Отмена', GHOST, () => { put(DRAFT, ''); editId = null; draw(); plus.focus(); }));
+                    card.append(ta, acts); box.appendChild(card); ta.focus();
+                }
+                if (!notes.length) { if (editId !== 'new') box.innerHTML = '<p class="note-date">Заметок пока нет.</p>'; return; }
                 notes.forEach(n => {
                     const card = document.createElement('div'), acts = document.createElement('div');
                     card.className = 'note-card'; acts.className = 'note-acts';
@@ -7127,12 +7201,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                     card.append(text, date, acts, said); box.appendChild(card);
                 });
             }
-            inp.value = get(DRAFT) || '';
-            inp.addEventListener('input', () => { try { localStorage.setItem(DRAFT, inp.value); } catch (e) { } });
-            document.getElementById('noteAdd').onclick = () => {
-                const t = inp.value.trim(); if (!t) { inp.focus(); return; }
-                if (save([{ id: Date.now(), text: t, at: Date.now() }].concat(notes))) { inp.value = ''; put(DRAFT, ''); }
-            };
+            plus.onclick = () => { editId = 'new'; draw(); };
             // для голосовых заметок
             window.lhNotes = { add: t => { const id = Date.now(); return save([{ id: id, text: t, at: id }].concat(notes)) ? id : 0; }, drop: id => save(notes.filter(x => x.id !== id)) };
             draw();
@@ -8459,6 +8528,7 @@ document.getElementById('todayBtn').onclick = () => { viewDate = new Date(); sel
                 // вопросы и разделы
                 if (/как\S* (?:сегодня )?(?:праздник|день|пост)|что сегодня за/.test(t)) return { go: () => { const n = new Date(), o = getOrtho(n), f = getFastInfo(n); page('calendar'); return ((o.ev || []).map(e => stripIcons(e.m)).join('; ') || 'Большого праздника нет') + '. ' + (f ? cap(f.name) : 'Поста нет') + '.'; } };
                 if (/как\S* (?:сегодня )?блюдо|что (?:сегодня )?(?:приготовить|поесть|на обед|на ужин|можно есть)/.test(t)) return { go: () => { const d = dishFor(strip(new Date())); page('kitchen'); return d.name ? 'Сегодня: ' + d.name : d.msg; } };
+                if (/дневник/.test(t)) return say('Духовный дневник', openDiary);
                 if (/пометк|закладк|выделени/.test(t)) return say('Мои пометки', openMarks);
                 if (/уведомлени|напоминани/.test(t)) return say('Уведомления', openNotify);
                 if (/резервн|копи[яию]/.test(t)) return say('Резервная копия', () => { openBackup(); });
